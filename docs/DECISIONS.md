@@ -1,0 +1,46 @@
+# amuse — decisions and open items
+
+1 December 2026 baseline. Confirmed direction comes from Luis's agreement with the preceding proposals. Editable implementation defaults below make the first preview concrete without claiming prior group approval of each UI detail.
+
+## Confirmed product direction
+
+Frequent visitors first; accessible deeper content; before/during/after journey; timed ordered artwork routes; Madrid focus with one initial route-ready museum and expandable discovery; optional accounts and persistent history; private reflection plus optional shareable summary; English/Spanish initially; calm gallery design; visual preview before functional integrations. Original brand identity retained.
+
+## Provisional choices and defaults
+
+| Item | Current position | Can Phase 0 proceed? |
+| --- | --- | --- |
+| Museum | Thyssen first audit candidate; not yet audited or partnered | Yes, separate fictional demo |
+| Collection size | Real subset provisionally 20–30 if feasible; demo 12 | Yes |
+| Start and route boundary | One museum, one known entrance, connected subset; no city route | Yes |
+| First quiz | Interests, familiarity, minutes, pace, language; depth adjustable | Yes; config-driven |
+| Design tokens/fonts | DESIGN.md defaults pending screen review | Yes |
+| Repository | Inspect actual Lovable/GitHub state; never assume connected | Yes if repo accessible, otherwise local prototype |
+| Backend | Supabase proposed; inspect existing app before connecting | Yes, local adapter |
+| Models | Gemini candidates in AI_AND_RAG.md, not evaluated | Yes, canned labelled replies |
+| Public sharing | Limited revocable summary, no feed; Phase 0 preview only | Yes |
+
+## Dependencies before functional release
+
+- Confirm pilot based on descriptions, images/use terms, display locations and room graph evidence. Choose a different museum if the candidate fails.
+- Provide approved wordmark/artwork assets or agree a temporary prototype treatment; do not mark temporary assets final.
+- Assign content, build, evaluation and submission owners.
+- Agree provider account/budget and deployment target. No credentials in docs.
+- Verify exact course deadline and current submission statuses with the group.
+- Review both initial languages; explicitly name and review any additional language before exposing it as supported.
+
+## Change log
+
+| Date | Change | Impact |
+| --- | --- | --- |
+| 29 Nov | Coursework PRD v0.3 reviewed | Historical submission baseline; no new implementation results |
+| 1 Dec | Frequent-visitor, timed-route and persistent-journey direction approved in chat | v0.4 replaces v0.3 for development |
+| 1 Dec | User requested Claude files and visual-first build | Phase 0 only is the immediate implementation milestone |
+| 1 Dec | Handoff pack created | Specification only; no app or service setup claimed |
+| 1 Dec | Luis: team is building a database of Madrid museums; museum scope will be updated once it is ready | Pilot/coverage choices (F01, Thyssen candidate) pending; Phase 0 keeps fictional fixtures behind a swappable catalogue adapter |
+| 1 Dec | Luis: Lovable project created (TanStack Start template) synced to GitHub `amuse-starter-app`; Claude Code commits locally, Luis pushes via GitHub Desktop, Lovable pulls from `main` | Pack moved to docs/; CLAUDE.md at root. Avoid concurrent Lovable-chat and Claude Code edits |
+| 1 Dec | Approved L1 logo (transparent PNG, Session 05 brand pack) used in app header | Replaces temporary text wordmark |
+| 1 Dec | Fonts default to DESIGN.md (Newsreader headings, Inter UI); brand pack specifies Helvetica — open for Phase 0 review | One-token change if Helvetica chosen |
+| 1 Dec | Stitch not adopted as a code source (recommendation; optional for visual exploration only) | Single source of truth stays the GitHub repo |
+
+For later changes record date, who confirmed, affected requirements, migration/test implications and whether new approval is needed. A completed design iteration is not implicit approval of paid integrations or public sharing.

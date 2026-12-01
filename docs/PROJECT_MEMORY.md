@@ -1,0 +1,49 @@
+# amuse — project memory
+
+Updated 1 December 2026. This is the current development baseline derived from Luis's conversation, not an export of automatic model memory or a claim that every external group decision has been recorded.
+
+## Direction confirmed in the latest exchange
+
+Luis approved the proposals in the preceding project discussion and requested all Markdown files needed for Claude, with the intention to see the app first and then develop features. The initial delivery milestone is therefore a visual prototype; the product scope below guides subsequent functional development.
+
+- Before: visitors can explore what might interest them and decide whether to visit.
+- During: visitors have chosen a museum but need a personalised timed route, deeper explanations and follow-up information.
+- After: visitors can retain their journey and optionally share a summary. Private journal plus sharing is the agreed initial interpretation of posting; public feed/comments/followers are deferred.
+- Primary audience changes from occasional visitors to frequent museum visitors seeking deeper engagement. Frequency does not imply expertise. First-time visitors remain a later audience, with accessible content retained from the start.
+- Route planning is essential, not merely a conditional stop list. It must use verified or explicitly simulated room connections, ordered stops and estimated viewing/walking/buffer time.
+- The amount of time allocated and a pace preference affect the plan; estimates are not promises.
+- Madrid focus. One museum supplies initial complete routes; other venues may be discoverable without route support. Greater coverage is valuable when records can be maintained.
+- Thyssen is the provisional first content-audit candidate; no final dataset, institutional relationship or location verification exists yet.
+- Optional accounts and a persistent database support saved routes, preferences and history. Guest exploration remains available.
+- English and Spanish are the initial reviewed release languages. Other European languages and Mandarin remain later targets until reviewed.
+- Visual direction accepted: calm contemporary gallery guide, prominent artworks, generous spacing, restrained accent colour and welcoming language.
+
+## Brand
+
+Name: amuse, lowercase, no final d. Exact selling line: art at your pace. Approved brand concept: black a and colourful painted muse. Existing palette: white #FFFFFF, near-black #111111, cobalt #244DC5, coral #F16B52, gold #E7AD19, teal #168C8C, magenta #C12278. Do not distribute all accents equally throughout the interface.
+
+Latest recorded selected assets were L1 logo and B5 banner; final package acceptance was pending in that branding log. Later feedback requested more gallery depth, one adult visitor and revised painting treatment. No asset files are included in this pack. Do not infer access to them.
+
+## Development and evidence
+
+Planned development workflow: Claude Code + Lovable through GitHub. No repository connection, live app, data import or model call has been verified here. Supabase and the model candidates are design proposals, not provisioned services. No user interviews, onsite timings, demand validation or app evaluation results have been established. Sample personas and classroom collection records are illustrative.
+
+## Coursework
+
+Sessions 1–5 have project artifacts. Submission status is not inferred from their existence. Session 6 promotional video used Gemini and is confirmed as 10 seconds; audiovisual contents were not successfully reviewed. Sessions 7–10 were explicitly reported unsubmitted on 28 November. Session 10 PRD and questions were prepared on 29 November; the subsequent visible conversation does not explicitly confirm their upload. Do not silently mark them submitted.
+
+The amuse-specific external image-API report v3 was submitted, confirmed by Luis on 28 November. It proposes Recraft/Replicate for Brand Agent marketing production, recommends keeping the built-in generator for current branding, and is separate from the museum guide's runtime architecture. No external image API was connected or purchased.
+
+Final presentation date recorded from the syllabus: 11 December 2026. Separate Industry Challenge 2–4 December; exact current submission arrangements require checking. This is not a new three-week build window.
+
+## Supersession
+
+PRD v0.4 is the development baseline. Keep coursework v0.3 unchanged. Old AGENTS/Brand Foundry rules were revoked by the user. Prior instructions to avoid all app prompts or development were overtaken by the explicit request for this handoff. No new app implementation occurs merely by generating this pack.
+
+## Repository and workflow (1 December update)
+
+Lovable project created from the TanStack Start template and synced to GitHub `murilloluis81-coder/amuse-starter-app` (default branch `main`). Local clone: `amuse dev/starterapp`. Claude Code edits and commits locally; Luis pushes with GitHub Desktop; Lovable syncs from `main`, so local work costs no Lovable credits. The team is building a database of Madrid museums; museum coverage/pilot will be updated when it is ready. The approved L1 logo is used in the app.
+
+## Remaining external dependencies
+
+Real approved images and wordmark; final museum content audit; route-ready room data; any image reuse permissions; provider account and budget; actual repository setup; additional language reviewers; named content/build/evaluation owners. Phase 0 can proceed with declared fixtures while these are resolved.

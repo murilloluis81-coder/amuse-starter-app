@@ -1,0 +1,88 @@
+{
+  "prepared": "2026-12-01",
+  "product": "amuse",
+  "prd_version": "0.4",
+  "immediate_milestone": "Phase 0 interactive visual prototype only",
+  "files": [
+    {
+      "name": "ACCEPTANCE.md",
+      "bytes": 3531,
+      "sha256": "87340f614d31daa66975c5d4d221372de548172625ad262d4392f8fc7c3d0889"
+    },
+    {
+      "name": "AI_AND_RAG.md",
+      "bytes": 5132,
+      "sha256": "09fae909e7dce7a3cf453535db8bc8fabe6dc285a6562925d479a6c52a4c4ccd"
+    },
+    {
+      "name": "ARCHITECTURE.md",
+      "bytes": 5058,
+      "sha256": "4ca42e6ad22e71d468b6da67f5a945252aa0ee7441725f2f42fda64078238188"
+    },
+    {
+      "name": "BUILD_PLAN.md",
+      "bytes": 4435,
+      "sha256": "52197410a459f857ef6811e83ae470dd55cb6f903c6daeeb51c43b325a602dfa"
+    },
+    {
+      "name": "CLAUDE.md",
+      "bytes": 4174,
+      "sha256": "9eefa47515fa755991682d6fd3f3da39ae8fe87fb5a2cdae97aec47c94b9912c"
+    },
+    {
+      "name": "CONTENT_SOURCES.md",
+      "bytes": 2967,
+      "sha256": "51b4bd027913991965a5b0f999d4f4c55bb4b1de49158452d5c7e50ee75316a4"
+    },
+    {
+      "name": "COURSEWORK_MAP.md",
+      "bytes": 3065,
+      "sha256": "9b871d7205de15633ebfcc53d8bbf11cd2d97aad6909d84dcc518ed1fe9ebad2"
+    },
+    {
+      "name": "DATA_SPEC.md",
+      "bytes": 5205,
+      "sha256": "1ab850edcd8e5211cb958de917e9b4c5eeb54b220062b54625374f8174e18b01"
+    },
+    {
+      "name": "DECISIONS.md",
+      "bytes": 3068,
+      "sha256": "e23b3a7af8c0663fc58287c2262d6f5ee4d35bd981531d896fe4ac5fca27d79c"
+    },
+    {
+      "name": "DEMO_CONTENT.md",
+      "bytes": 4958,
+      "sha256": "17f3a901cef903659b9fc8ce6b75b827dfc9a250814182635c87d4804c31c937"
+    },
+    {
+      "name": "DESIGN.md",
+      "bytes": 8262,
+      "sha256": "983cbfdfd48cc8decd105ae337dbc093c618d3e20a0a7f148a2bb1527f982194"
+    },
+    {
+      "name": "PRD.md",
+      "bytes": 11417,
+      "sha256": "4d1472e20a3d5fe0cac74614af8a676142c1a88212cd8a286dcb70056d38fd9c"
+    },
+    {
+      "name": "PROJECT_MEMORY.md",
+      "bytes": 5030,
+      "sha256": "6afcb4730cadc5c8bff0a301d0c46509559047cc7e08de03b02c5e78f9b66d4c"
+    },
+    {
+      "name": "README.md",
+      "bytes": 3906,
+      "sha256": "118deeb93ecf3ae134598ba11f7a7f4c00e0344ad4291148c19aacef948cbace"
+    },
+    {
+      "name": "START_HERE_CLAUDE.md",
+      "bytes": 2053,
+      "sha256": "e82a8b2afc093871a8396a16d60553f59d15eff62cc455496ce578b064a3c693"
+    },
+    {
+      "name": "USER_FLOWS.md",
+      "bytes": 4665,
+      "sha256": "c494404f793a6af509d9897a94c68caaa514d7726678aab26397f1177718f652"
+    }
+  ]
+}
