@@ -43,7 +43,9 @@ Explanation starts concise. Look closer expands verified context. Ask about this
 
 ## Completion and sharing
 
-Finish visit → distinguish visited/skipped/planned → optionally write private reflection → save. Share action opens a field-by-field preview, notes off by default → explicit create → read-only summary. Phase 0 previews the summary only; no real public URL, clipboard success or external posting is simulated as real. Later real sharing supports revocation and an unavailable state. There is no public feed.
+Finish visit → distinguish visited/skipped/planned → optionally write private reflection → save. Share action opens a field-by-field preview, notes off by default → explicit create → read-only summary. Phase 0 previews the summary only; no real public URL, clipboard success or external posting is simulated as real. Later real sharing supports revocation and an unavailable state.
+
+Posting (PRD v0.5): Save visit → optional Create a post → title, caption, cover, stats, audience (default Only me) → Save privately or Publish post. Feed tab shows Following posts with Appreciate; comments, report and block come with the live social slice. Phase 0 saves Only me posts locally and keeps Publish disabled.
 
 ## Required interface states
 

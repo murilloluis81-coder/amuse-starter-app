@@ -44,6 +44,14 @@ Use the checklist for the current phase only. Unimplemented future features are 
 - [ ] Shared endpoint exposes only active allowlisted snapshot fields; revoked link unavailable.
 - [ ] Save/auth/model failure does not display false success; no secrets in browser bundle.
 
+## Posts and feed acceptance (PRD v0.5 F14)
+
+- [ ] New posts default to Only me; publishing requires an explicit action and audience choice.
+- [ ] Feed shows only posts the viewer may see (audience, follow approval, blocks).
+- [ ] Post stats come only from explicit visit actions; hidden stats stay hidden in exports.
+- [ ] Comments, report and block work before followers/public posting is enabled.
+- [ ] Posting failure keeps the draft and shows no published state.
+
 ## Final evidence
 
 - [ ] Genuine end-to-end frontend/backend/AI flow demonstrated.

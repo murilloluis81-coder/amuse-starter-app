@@ -1,8 +1,8 @@
 # amuse — Product Requirements
 
-Version 0.4 | Development baseline | 1 December 2026
+Version 0.5 | Development baseline | 1 December 2026
 
-Approved direction in Luis's latest exchange. Detailed interaction defaults are specified below so development can begin; they remain editable through design review. This document replaces v0.3 for new development, not retrospectively for coursework.
+v0.5 (1 December 2026, confirmed by Luis): visit posts and a Following feed move into product scope, aligned with the group design system v1.1 (DESIGN_SYSTEM.md). Approved direction in Luis's latest exchange. Detailed interaction defaults are specified below so development can begin; they remain editable through design review. This document replaces v0.3 and v0.4 for new development, not retrospectively for coursework.
 
 ## 1 Outcome and audience
 
@@ -14,7 +14,7 @@ Problem hypothesis: even frequent visitors must assemble collection knowledge, r
 
 Before: inspect supported collections, select interests/time/pace/language/depth, generate a route, inspect and adjust stops, optionally sign in to save.
 During: follow ordered stops, identify rooms, read a short explanation, explore deeper supported context, ask questions, skip/complete stops and shorten the remaining plan.
-After: review works actually marked visited, keep a private reflection, retain history and explicitly choose whether to share a limited summary.
+After: review works actually marked visited, keep a private reflection and optional 1–10 rating, retain history, and explicitly choose whether to share a limited summary or turn the visit into a post for followers or the public. A Following feed shows other visitors' visit posts.
 
 ## 3 Scope
 
@@ -25,7 +25,8 @@ After: review works actually marked visited, keep a private reflection, retain h
 | Room labels and simple checked schematic/map reference | Indoor positioning, turn-by-turn navigation and live crowd feeds |
 | Artwork explanations, observation prompts and grounded text questions | Audio, scanning, AR and open-ended unsupported art-history chat |
 | Guest use; optional sign-in; saved routes, preferences and private history | Payments, subscriptions and institutional dashboards |
-| Mark visited/skip; private reflection; shareable summary | Public feed, comments, followers, public uploads and moderation |
+| Mark visited/skip; private reflection; 1–10 rating; shareable summary | Public discovery feed beyond Following, badges/streaks, external social-network integrations |
+| Visit posts (Only me / Followers / Public), Following feed, Appreciate, comments, report and block, share-card export | Rich media beyond visit photos, recommendations from other visitors' activity |
 | English and Spanish | Additional reviewed European languages and Mandarin |
 
 One route-ready collection is the initial end-to-end promise. A discoverable museum can have a summary/source link without route support; the interface must make this distinction clear. Thyssen is a provisional pilot pending a content audit. No exact artwork count is a locked requirement: begin with a sufficiently varied approved subset, provisionally 20–30 route-ready records if feasible, and expand only after data checks. Phase 0 uses 12 declared fixtures, not a purported imported collection.
@@ -47,6 +48,7 @@ One route-ready collection is the initial end-to-end promise. A discoverable mus
 | F11 | Sharing: preview and explicitly create a limited read-only summary; notes excluded by default. Share owner can revoke access. No email, complete chat, private preferences or exact visit timestamp in the public payload by default. |
 | F12 | Languages: static UI and core flows in English/Spanish; generated content follows chosen language while IDs and sources remain stable. Do not call another language supported without review. |
 | F13 | Resilience/accessibility: readable mobile layouts, keyboard operation, source text, useful empty/loading/error states and retained input on failure. No fake success on save, share or model failure. |
+| F14 | Visit posts and feed: after Save visit, an optional composer prefilled only with facts from that visit (title, caption, photos/cover, chosen stats, audience). Audience Only me / Followers / Public, default Only me; publishing is an explicit action and never automatic. Stats are truthful: duration only from explicit start/end, works explored only from explicit marks; hidden stats stay hidden in exports. Following feed, Appreciate with undo, comments, edit/delete/change visibility on own posts, report and block. Comments, reporting and blocking must exist before any public or followers posting launches. Private accounts approve followers. Posting failure keeps a local draft and never shows a published state. No speed, rank or competitive messaging. |
 
 ## 5 Timing and routing
 
@@ -64,7 +66,7 @@ AI interprets free text, suggests relevance and writes/adapts supported explanat
 
 Use curated museum/artwork/source records, room graphs, estimates and verification dates as described in DATA_SPEC.md. Publicly readable content is not automatically licensed for wholesale reuse. Never substitute AI-generated art for a real artwork photograph. Unknown artist/date/location stays unknown. Conflicting display status excludes a work from real routes until resolved.
 
-No matching works: explain limits and offer changed preferences. Missing route evidence: discovery and planning preview may remain available, but no real visit-ready route. Missing answer support: acknowledge limitation with a related supported topic. Model/network failure: preserve prior results and enable retry. Account failure: keep guest plan. Revoked shared link: show unavailable state without leaking content.
+No matching works: explain limits and offer changed preferences. Missing route evidence: discovery and planning preview may remain available, but no real visit-ready route. Missing answer support: acknowledge limitation with a related supported topic. Model/network failure: preserve prior results and enable retry. Account failure: keep guest plan. Revoked shared link: show unavailable state without leaking content. Posting failure: keep the draft and show no published state.
 
 ## 8 Visual and technical delivery
 
@@ -79,16 +81,20 @@ Targets, not achieved results:
 - Formative testing with 5–8 target users against a fixed museum route: planning effort, relevance, comprehension, ease of finding sources and task completion. Report counts, limitations and negative feedback.
 - Record response time, model usage and estimated operating cost per completed journey. Set a response-time target after measurement rather than inventing performance.
 - Test private record isolation, shared-summary minimisation, revocation and guest-to-account save behaviour.
+- Test post audience enforcement (Only me / Followers / Public), private-by-default saving, follower approval, report/block effects, hidden-stat exclusion from exports and draft retention on posting failure.
 - Test English and Spanish factual preservation and UI coverage. Disclose simulated rooms or offsite evaluation.
 
 ## 10 Delivery gates
 
-Phase 0: local interactive visual preview. Phase 1: audited collection and deterministic route planner. Phase 2: grounded AI and multilingual evaluation. Phase 3: accounts/history/sharing. Phase 4: reliability, user evaluation and presentation. BUILD_PLAN.md defines the order; only Phase 0 is currently requested for immediate implementation.
+Phase 0: local interactive visual preview. Phase 1: audited collection and deterministic route planner. Phase 2: grounded AI and multilingual evaluation. Phase 3: accounts/history/sharing, then the social slice (posts, following, feed, comments, report/block) released together. Phase 4: reliability, user evaluation and presentation. BUILD_PLAN.md defines the order; only Phase 0 is currently requested for immediate implementation.
 
 Final presentation is recorded as 11 December 2026, with a separate 2–4 December challenge. Assign owners and adapt dates to actual availability; preserve a feature freeze and rehearsal window. If integration slips, cut expansion features before weakening route/data accuracy. A mock preview alone is not the final functional MVP.
 
-## 11 Revision from v0.3
+## 11 Revision history
 
+v0.5 (1 December 2026): visit posts, Following feed, Appreciate, comments, report/block and share cards added (F14), replacing the v0.4 exclusion of a public feed, comments and followers. Finish visit adds an optional 1–10 rating. Visual and flow details follow DESIGN_SYSTEM.md v1.1 (survey-first Yes/No entry, Discover/Visit/Feed/Profile navigation). The team's Madrid museum database is the planned venue/artwork source once records pass review.
+
+v0.4 from v0.3: 
 Primary audience changed to frequent visitors. Planned timed routes moved into core scope. Before/after journey added. Optional accounts, persistence, private reflections and sharing introduced. One-to-three recommendations replaced by budget-driven stop counts. English/Spanish baseline adopted. Madrid coverage split into discoverable versus route-ready. Earlier submission files remain historical.
 
 ## 12 Evidence and acknowledgement

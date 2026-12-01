@@ -38,7 +38,7 @@ Final presentation date recorded from the syllabus: 11 December 2026. Separate I
 
 ## Supersession
 
-PRD v0.4 is the development baseline. Keep coursework v0.3 unchanged. Old AGENTS/Brand Foundry rules were revoked by the user. Prior instructions to avoid all app prompts or development were overtaken by the explicit request for this handoff. No new app implementation occurs merely by generating this pack.
+PRD v0.5 is the development baseline (v0.4 plus social scope). Keep coursework v0.3 unchanged. Old AGENTS/Brand Foundry rules were revoked by the user. Prior instructions to avoid all app prompts or development were overtaken by the explicit request for this handoff. No new app implementation occurs merely by generating this pack.
 
 ## Repository and workflow (1 December update)
 
@@ -46,7 +46,7 @@ Lovable project created from the TanStack Start template and synced to GitHub `m
 
 ## Design system v1.1 and museum database (1 December update)
 
-The group's design system v1.1 (docs/DESIGN_SYSTEM.md) now leads visual and flow decisions: survey-first entry asking whether the visitor knows their museum, Madrid context, white Helvetica gallery styling, four-tab navigation (Discover, Visit, Feed, Profile), finish-visit rating 1–10 and Strava-style visit posts. The social feed conflicts with PRD v0.4 F11 and is shown only as a labelled preview until the team updates the PRD. The team's Madrid museum database (amuse_Madrid_Museums_MVP.xlsx, 128 venues / 255 records) exists but no record is yet approved for live recommendation; it is not imported into Phase 0.
+The group's design system v1.1 (docs/DESIGN_SYSTEM.md) now leads visual and flow decisions: survey-first entry asking whether the visitor knows their museum, Madrid context, white Helvetica gallery styling, four-tab navigation (Discover, Visit, Feed, Profile), finish-visit rating 1–10 and Strava-style visit posts. Luis confirmed the social feed is in scope; PRD v0.5 adds F14 (visit posts, Following feed, Appreciate, comments, report/block) with posting private by default and no followers/public launch before moderation tools exist. The team's Madrid museum database (amuse_Madrid_Museums_MVP.xlsx, 128 venues / 255 records) exists but no record is yet approved for live recommendation; it is not imported into Phase 0.
 
 ## Remaining external dependencies
 

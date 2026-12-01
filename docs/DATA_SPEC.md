@@ -26,11 +26,15 @@ Source snapshots and current records must be distinguishable. Saved plans retain
 
 ## Share records
 
-A share uses an unguessable token and an explicit allowlisted snapshot: visitor-selected display name if any, collection title, visited artwork titles/images only when reuse permits, optional user-approved note and a broad date label if chosen. No email/auth ID, private profile, raw chat, exact timestamps or unapproved note. Public view must not join back to unrestricted owner tables. Add createdAt/revokedAt and enforce revocation server-side. No public user-content feed or uploads in the first version.
+A share uses an unguessable token and an explicit allowlisted snapshot: visitor-selected display name if any, collection title, visited artwork titles/images only when reuse permits, optional user-approved note and a broad date label if chosen. No email/auth ID, private profile, raw chat, exact timestamps or unapproved note. Public view must not join back to unrestricted owner tables. Add createdAt/revokedAt and enforce revocation server-side. Visit posts (PRD v0.5 F14) are separate records, not share snapshots.
+
+## Social records (PRD v0.5)
+
+Post: id, owner, visit ID, title, caption, cover reference, media references, chosen stats, audience (only-me/followers/public), created/updated/deleted dates. Follow: follower, followee, status (requested/approved) for private accounts. Reaction (Appreciate): post, user. Comment: post, author, text, dates, removal state. Report and Block: reporter/blocker, target, reason, status. Feed queries return only posts the viewer may see by audience, follow status and blocks; never join to private notes, preferences or raw chat. Strip unnecessary photo location metadata on upload.
 
 ## Access boundaries for later implementation
 
-Public approved catalogue readable to guests. Only authorised content administrators write catalogue/source data. Owners alone read/write private profiles, plans, progress and notes. Public share endpoint returns only the share snapshot if active. Never expose a database service-role key. Explicitly test user A cannot read/write user B records and public links cannot enumerate private data. Database existence does not imply access controls are correctly configured.
+Public approved catalogue readable to guests. Only authorised content administrators write catalogue/source data. Owners alone read/write private profiles, plans, progress and notes. Public share endpoint returns only the share snapshot if active. Post visibility is enforced server-side by audience, follow approval and blocks. Never expose a database service-role key. Explicitly test user A cannot read/write user B records and public links cannot enumerate private data. Database existence does not imply access controls are correctly configured.
 
 ## Data ingestion gate
 

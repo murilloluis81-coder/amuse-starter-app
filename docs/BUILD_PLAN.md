@@ -27,7 +27,7 @@ Choose/test the generation model and retrieval approach. Connect backend with se
 
 ## Phase 3 — accounts, journal and sharing
 
-Connect managed auth and private persistence, migrate guest plan after sign-in, save/revalidate routes, record visited/skipped, add private reflection and history. Add optional limited share snapshot, preview and revocation. Test two-user isolation, sign-in failure and revoked public links. Gate: private content never exposed through catalogue/share queries. No social feed.
+Connect managed auth and private persistence, migrate guest plan after sign-in, save/revalidate routes, record visited/skipped, add private reflection and history. Add optional limited share snapshot, preview and revocation. Test two-user isolation, sign-in failure and revoked public links. Then build the social slice as one unit (PRD v0.5 F14): post composer, audiences, follows, Following feed, Appreciate, comments, report and block, share-card export. Gate: private content never exposed through catalogue/share/feed queries; no followers/public posting until comments, reporting and blocking work.
 
 ## Phase 4 — evaluation and final presentation
 
@@ -37,7 +37,7 @@ Run formative tasks with target visitors; compare against a fixed route; review 
 
 Final presentation recorded for 11 December; separate challenge 2–4 December. Target a reviewed preview first, then one functional route+grounded guide by the weekend if feasible, reserving 7–10 December for integration/evaluation/fixes and rehearsal. This is an assumption-based target, not a delivery guarantee. Assign actual owners/hours.
 
-If work slips: defer wider venue discovery, richer sharing and optional visual enhancements first; preserve route validity and grounded answers. Record any functional-scope reduction explicitly instead of pretending mock auth or sharing is complete. Public sharing can remain deferred only if the team records the change to F11.
+If work slips: defer wider venue discovery, richer sharing and optional visual enhancements first; preserve route validity and grounded answers. Record any functional-scope reduction explicitly instead of pretending mock auth or sharing is complete. Public sharing can remain deferred only if the team records the change to F11. If the social slice cannot be completed with moderation, keep posts Only me and record the F14 reduction rather than launching an unmoderated feed.
 
 ## Review evidence
 

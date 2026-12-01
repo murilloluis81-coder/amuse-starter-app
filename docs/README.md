@@ -14,7 +14,7 @@ If a Lovable project already exists, sync and inspect that actual repository fir
 
 1. CLAUDE.md — execution boundaries and working conventions.
 2. PROJECT_MEMORY.md — latest decisions and provenance.
-3. PRD.md — development requirements v0.4.
+3. PRD.md — development requirements v0.5 (adds visit posts and feed).
 4. DESIGN.md — visual and component specification.
 5. USER_FLOWS.md — screens and interactions.
 6. DEMO_CONTENT.md — explicit preview fixtures.
