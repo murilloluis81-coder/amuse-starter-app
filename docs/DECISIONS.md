@@ -42,5 +42,9 @@ Frequent visitors first; accessible deeper content; before/during/after journey;
 | 1 Dec | Approved L1 logo (transparent PNG, Session 05 brand pack) used in app header | Replaces temporary text wordmark |
 | 1 Dec | Fonts default to DESIGN.md (Newsreader headings, Inter UI); brand pack specifies Helvetica — open for Phase 0 review | One-token change if Helvetica chosen |
 | 1 Dec | Stitch not adopted as a code source (recommendation; optional for visual exploration only) | Single source of truth stays the GitHub repo |
+| 1 Dec | Luis: group design system v1.1 (docs/DESIGN_SYSTEM.md) applied to the preview | Supersedes docs/DESIGN.md where they conflict: white canvas, Helvetica Neue only (Newsreader dropped), 6px controls, square artwork, no resting shadows; nav Discover / Visit / Feed / Profile; survey-first Yes/No entry; finish with 1–10 rating; Strava-style visit posts |
+| 1 Dec | Social feed/posting moved into design scope by design system v1.1 | Conflicts with PRD v0.4 F11 (no public feed). Phase 0 shows Feed/composer as labelled previews only; publishing stays disabled. Team to confirm PRD update and release timing |
+| 1 Dec | Team supplied amuse_Madrid_Museums_MVP.xlsx (128 venues, 255 records, all pending review, no images, no room links, eligible_for_live_recommendation = 0) | Not imported in Phase 0. Planned use: venue picker and discovery pages first; guided visits only after records pass the release gate and room data exists |
+| 1 Dec | design.md references assets/amuse/ images and survey.schema.json that were not supplied | Style picture cards and brand artwork use labelled placeholders until files arrive |
 
 For later changes record date, who confirmed, affected requirements, migration/test implications and whether new approval is needed. A completed design iteration is not implicit approval of paid integrations or public sharing.

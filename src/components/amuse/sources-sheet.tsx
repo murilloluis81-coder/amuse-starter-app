@@ -23,10 +23,10 @@ export function SourcesSheet({ sourceIds, trigger }: { sourceIds: string[]; trig
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[80dvh] max-w-2xl rounded-t-2xl bg-surface"
+        className="mx-auto max-h-[80dvh] max-w-2xl rounded-t-[16px] bg-surface"
       >
         <SheetHeader className="text-left">
-          <SheetTitle className="font-serif text-2xl font-medium">{t("sources.title")}</SheetTitle>
+          <SheetTitle className="text-2xl font-bold">{t("sources.title")}</SheetTitle>
           {anyDemo && <SheetDescription>{t("sources.sample")}</SheetDescription>}
         </SheetHeader>
         {docs.length === 0 ? (
@@ -34,7 +34,7 @@ export function SourcesSheet({ sourceIds, trigger }: { sourceIds: string[]; trig
         ) : (
           <ul className="mt-5 space-y-3">
             {docs.map((d) => (
-              <li key={d.id} className="flex gap-3 rounded-[10px] border border-line p-4">
+              <li key={d.id} className="flex gap-3 rounded-[6px] border border-line p-4">
                 <FileText aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-muted" />
                 <div className="min-w-0">
                   <p className="font-medium">{loc(d.title)}</p>

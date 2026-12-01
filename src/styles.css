@@ -86,18 +86,19 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-frame: var(--frame);
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-teal-text: var(--teal-text);
+  --font-serif: "Helvetica Neue", Helvetica, Arial, sans-serif; /* single family by design */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 :root {
-  /* amuse tokens (docs/DESIGN.md §2). Components use these, never raw hex. */
-  --canvas: oklch(0.98 0.006 84.6); /* #FAF8F4 */
+  /* amuse tokens (docs/DESIGN_SYSTEM.md §3, §15). Components use these, never raw hex. */
+  --canvas: oklch(1 0 0); /* #FFFFFF main canvas */
   --surface: oklch(1 0 0); /* #FFFFFF */
   --ink: oklch(0.178 0 0); /* #111111 */
-  --ink-muted: oklch(0.468 0.012 248.1); /* #555B61 */
-  --line: oklch(0.908 0.009 78.3); /* #E4E0DA decorative only */
-  --control-line: oklch(0.647 0.009 248); /* #8A8F94 visible control boundary */
+  --ink-muted: oklch(0.51 0 0); /* #666666 text.secondary, 5.74:1 on white */
+  --line: oklch(0.916 0.007 88.6); /* #E5E3DE border.subtle, decorative only */
+  --control-line: oklch(0.633 0 0); /* #8A8A8A border.control */
   --cobalt: oklch(0.471 0.193 265.1); /* #244DC5 */
   --cobalt-deep: oklch(0.391 0.159 265.5); /* #1B3A99 hover */
   --cobalt-soft: oklch(0.961 0.014 268.5); /* #EEF2FC */
@@ -107,7 +108,8 @@
   --magenta: oklch(0.544 0.204 353.9); /* #C12278 */
   --success: oklch(0.529 0.106 154.6); /* #2E7D4F */
   --danger: oklch(0.5 0.182 29.5); /* #B42318 */
-  --frame: oklch(0.956 0.009 84.6); /* #F3F0EA quiet artwork surround */
+  --frame: oklch(0.97 0.004 91.4); /* #F6F5F2 surface.subtle, image backgrounds */
+  --teal-text: oklch(0.48 0.078 194.9); /* #106B6B accessible teal text */
   --placeholder-leaf: oklch(0.62 0.11 150);
   --placeholder-charcoal: oklch(0.32 0.005 250);
   --placeholder-ochre: oklch(0.72 0.12 70);
@@ -115,7 +117,7 @@
   --placeholder-stone: oklch(0.7 0.012 80);
   --placeholder-night: oklch(0.22 0.03 290);
 
-  --radius: 0.625rem; /* 10px controls; cards use rounded-2xl (16px) */
+  --radius: 0.375rem; /* 6px controls; artwork is square; sheets 16px */
 
   /* shadcn semantic mapping */
   --background: var(--canvas);
@@ -198,16 +200,16 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.5625;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
 
   :focus-visible {
@@ -232,6 +234,6 @@
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
   .measure {
-    max-width: 65ch;
+    max-width: 640px;
   }
 }

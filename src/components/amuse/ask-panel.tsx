@@ -41,8 +41,8 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
   }
 
   return (
-    <section aria-labelledby="ask-title" className="rounded-2xl border border-line bg-surface p-5">
-      <h2 id="ask-title" className="text-[20px] leading-[26px]">
+    <section aria-labelledby="ask-title" className="border-t border-line pt-6">
+      <h2 id="ask-title" className="text-[20px] leading-[1.25]">
         {t("chat.title")}
       </h2>
       {artwork && <p className="mt-1 text-sm text-ink-muted">{loc(artwork.title)}</p>}
@@ -67,7 +67,7 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
         <ol className="mt-5 space-y-4" aria-live="polite">
           {log.map((e, i) => (
             <li key={i} className="space-y-2">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-cobalt px-4 py-2 text-[15px] text-primary-foreground">
+              <p className="ml-auto w-fit max-w-[85%] rounded-[6px] bg-cobalt px-4 py-2 text-[15px] text-primary-foreground">
                 {e.question}
               </p>
               {e.reply === null && !e.error && (
@@ -81,8 +81,8 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
                 </p>
               )}
               {e.reply && (
-                <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-frame px-4 py-3">
-                  <p className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-muted">
+                <div className="max-w-[92%] rounded-[6px] bg-frame px-4 py-3">
+                  <p className="mb-1 text-[12px] font-medium uppercase tracking-wide text-ink-muted">
                     {e.reply.status === "insufficient-evidence"
                       ? t("chat.limited")
                       : t("chat.sample")}
@@ -94,7 +94,7 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
                       trigger={
                         <button
                           type="button"
-                          className="mt-2 rounded-full border border-control-line px-3 py-1 text-xs text-ink hover:border-ink"
+                          className="mt-2 rounded-[6px] border border-control-line px-3 py-1.5 text-[13px] text-ink hover:border-ink"
                         >
                           {t("stop.sources")} · {e.reply.sourceIds.length}
                         </button>
@@ -118,7 +118,7 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
           onChange={(e) => setText(e.target.value)}
           placeholder={t("chat.placeholder")}
           maxLength={300}
-          className="h-11 min-w-0 flex-1 rounded-[10px] border border-control-line bg-surface px-3 text-[15px] placeholder:text-ink-muted"
+          className="h-11 min-w-0 flex-1 rounded-[6px] border border-control-line bg-surface px-3 text-[15px] placeholder:text-ink-muted"
         />
         <Button
           type="submit"

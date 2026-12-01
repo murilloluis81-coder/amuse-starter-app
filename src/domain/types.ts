@@ -51,6 +51,8 @@ export interface Artwork {
   /** Aspect ratio width / height, used to preserve proportions. */
   aspect: number;
   summary: Localized;
+  /** Plain-language version for "Explain more simply". */
+  simple: Localized;
   notice: Localized;
   deeper: Localized;
   demo: boolean;
@@ -133,6 +135,7 @@ export interface RoutePlan {
   /** How the stop list was chosen in this preview. */
   selection: "sample-plan" | "fixture-match";
   started: boolean;
+  startedAt: string | null;
   /** Set when the visitor shortened the remaining visit. */
   shortenedTo: number | null;
   createdAt: string;
@@ -151,7 +154,13 @@ export interface Visit {
   routeId: string | null;
   collectionId: string;
   stops: { artworkId: string; status: StopStatus }[];
+  /** Private note. */
   reflection: string;
+  /** Optional visitor score out of 10; null when not given. */
+  rating: number | null;
+  /** Elapsed minutes between explicit Start and Finish; null when unknown. */
+  durationMinutes: number | null;
+  saved: boolean;
   sample: boolean;
   finishedAt: string;
 }
@@ -161,5 +170,40 @@ export interface QAResponse {
   answerText: string;
   sourceIds: string[];
   /** True for every Phase 0 reply: canned, not model-generated. */
+  sample: boolean;
+}
+
+/* ---------- Planning survey (docs/DESIGN_SYSTEM.md §8.3) ---------- */
+
+export type SurveyBranch = "known" | "help";
+export type Knowledge = "new" | "some" | "deeper";
+export type Exploration = "depth" | "balanced" | "broad" | "unexpected" | "none";
+
+/** Raw survey answers. Converted to planner Preferences in software, never by a model. */
+export interface SurveyDraft {
+  branch: SurveyBranch | null;
+  venueId: string | null;
+  minutes: number;
+  knowledge: Knowledge;
+  styles: string[];
+  subjects: string[];
+  exploration: Exploration;
+  favourite: string;
+  theme: string | null;
+  mood: string | null;
+  goal: string | null;
+  lang: Lang;
+}
+
+export interface Post {
+  id: string;
+  visitId: string;
+  title: string;
+  caption: string;
+  coverArtworkId: string | null;
+  showDuration: boolean;
+  showWorks: boolean;
+  audience: "only-me" | "followers" | "public";
+  createdAt: string;
   sample: boolean;
 }

@@ -12,13 +12,14 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { DEMO_COLLECTION_ID } from "@/data/demo/collection";
 import { useT } from "@/i18n/use-t";
 import { useDemo } from "@/state/demo-store";
 
 /** Review-only controls for exposing states (docs/DESIGN.md §8). Not product UI. */
 export function DemoMenu({ trigger }: { trigger: ReactNode }) {
   const { t } = useT();
-  const { state, reset, loadSampleJourney, setFlag, setDraft } = useDemo();
+  const { state, reset, loadSampleJourney, setFlag, setDraft, setShowSampleFeed } = useDemo();
   const navigate = useNavigate();
 
   return (
@@ -26,7 +27,7 @@ export function DemoMenu({ trigger }: { trigger: ReactNode }) {
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent side="right" className="w-[88vw] max-w-sm bg-surface">
         <SheetHeader>
-          <SheetTitle className="font-serif text-2xl font-medium">{t("demo.menu")}</SheetTitle>
+          <SheetTitle className="text-2xl font-bold">{t("demo.menu")}</SheetTitle>
           <SheetDescription>{t("demo.menuIntro")}</SheetDescription>
         </SheetHeader>
         <div className="mt-6 space-y-5">
@@ -44,14 +45,18 @@ export function DemoMenu({ trigger }: { trigger: ReactNode }) {
               onCheckedChange={(v) => setFlag("saveFailure", v)}
             />
           </label>
+          <label className="flex items-center justify-between gap-4 text-[15px]">
+            {t("demo.sampleFeed")}
+            <Switch checked={state.showSampleFeed} onCheckedChange={setShowSampleFeed} />
+          </label>
           <div className="space-y-2 border-t border-line pt-5">
             <Button
               variant="outline"
               size="touch-sm"
               className="w-full justify-start"
               onClick={() => {
-                setDraft({ minutes: 5 });
-                navigate({ to: "/plan", search: { step: 4 } });
+                setDraft({ minutes: 5, branch: "known", venueId: DEMO_COLLECTION_ID });
+                navigate({ to: "/plan", search: { branch: "known", step: "review" } });
               }}
             >
               {t("demo.showNoFit")}

@@ -1,207 +1,157 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Clock, Loader2, SearchX } from "lucide-react";
-import { useState } from "react";
-
-import { ChoiceChip, HydrationGate, OptionCard, StateMessage } from "@/components/amuse/ui";
-import { Button } from "@/components/ui/button";
-import { DEMO_COLLECTION_ID } from "@/data/demo/collection";
 import {
-  depthOptions,
-  familiarityOptions,
-  interestOptions,
-  paceOptions,
-  timePresets,
-} from "@/data/quiz-config";
-import { validatePreferences } from "@/domain/route";
-import type { Lang, PlanResult } from "@/domain/types";
+  ArrowLeft,
+  Check,
+  Clock,
+  ImageIcon,
+  Landmark,
+  Loader2,
+  Search,
+  SearchX,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import {
+  ChoiceChip,
+  HydrationGate,
+  OptionCard,
+  SelectRow,
+  StateMessage,
+} from "@/components/amuse/ui";
+import { Button } from "@/components/ui/button";
+import {
+  explorationOptions,
+  goalOptions,
+  knowledgeOptions,
+  MAX_STYLES,
+  moodOptions,
+  steps,
+  styleOptions,
+  subjectOptions,
+  themeOptions,
+  timeOptions,
+  type StepId,
+} from "@/data/survey-config";
+import type { Localized, SurveyBranch } from "@/domain/types";
+import { useBuildVisit } from "@/features/use-build-visit";
 import { useT } from "@/i18n/use-t";
-import { plannerService } from "@/services";
+import { cn } from "@/lib/utils";
+import { normalize } from "@/lib/text";
+import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
 
-const TOTAL = 4;
-
 export const Route = createFileRoute("/plan")({
-  validateSearch: (search: Record<string, unknown>): { step: number } => {
-    const n = Number(search["step"]);
-    return { step: Number.isInteger(n) && n >= 1 && n <= TOTAL ? n : 1 };
+  validateSearch: (search: Record<string, unknown>): { branch: SurveyBranch; step: StepId } => {
+    const branch: SurveyBranch = search["branch"] === "help" ? "help" : "known";
+    const list = steps[branch];
+    const step = list.includes(search["step"] as StepId) ? (search["step"] as StepId) : list[0]!;
+    return { branch, step };
   },
   head: () => ({
     meta: [
       { title: "Plan your visit — amuse" },
-      { name: "description", content: "Choose interests, time and pace (design preview)." },
+      {
+        name: "description",
+        content: "A short survey that shapes your museum visit (design preview).",
+      },
     ],
   }),
   component: () => (
     <HydrationGate>
-      <PlanPage />
+      <Survey />
     </HydrationGate>
   ),
 });
 
-type Phase =
-  | { kind: "idle" }
-  | { kind: "generating" }
-  | { kind: "failed"; result: Exclude<PlanResult, { ok: true }> }
-  | { kind: "error" };
-
-function PlanPage() {
-  const { step } = Route.useSearch();
+function Survey() {
+  const { branch, step } = Route.useSearch();
   const navigate = useNavigate();
   const { t, loc } = useT();
-  const { state, setDraft, createRoute } = useDemo();
+  const { state, setDraft } = useDemo();
   const draft = state.draft;
+  const { phase, build, reset } = useBuildVisit();
   const [showErrors, setShowErrors] = useState(false);
-  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [customText, setCustomText] = useState(
-    (timePresets as readonly number[]).includes(draft.minutes) ? "" : String(draft.minutes),
+    (timeOptions as readonly number[]).includes(draft.minutes) ? "" : String(draft.minutes),
   );
 
-  const issues = validatePreferences(draft);
-  const stepIssue =
-    step === 1 ? issues.includes("interests") : step === 3 ? issues.includes("minutes") : false;
-  const goto = (n: number) => {
+  const list = steps[branch];
+  const index = list.indexOf(step);
+  const venue = draft.venueId ? catalogueService.getCollection(draft.venueId) : undefined;
+  const minutesValid = Number.isInteger(draft.minutes) && draft.minutes > 0;
+
+  const goto = (s: StepId, b: SurveyBranch = branch) => {
     setShowErrors(false);
-    setPhase({ kind: "idle" });
-    void navigate({ to: "/plan", search: { step: n } });
+    reset();
+    if (b !== draft.branch) setDraft({ branch: b, venueId: b === "help" ? null : draft.venueId });
+    void navigate({ to: "/plan", search: { branch: b, step: s } });
+  };
+  const next = () => {
+    if (step === "time" && !minutesValid) return setShowErrors(true);
+    const n = list[index + 1];
+    if (n) goto(n);
+  };
+  const back = () => (index > 0 ? goto(list[index - 1]!) : navigate({ to: "/" }));
+  const canSuggest =
+    branch === "help" && index >= list.indexOf("time") && draft.theme !== null && minutesValid;
+
+  const toggle = (key: "styles" | "subjects", id: string, max?: number) => {
+    const cur = draft[key];
+    if (cur.includes(id)) setDraft({ [key]: cur.filter((x) => x !== id) });
+    else if (!max || cur.length < max) setDraft({ [key]: [...cur, id] });
   };
 
-  function next() {
-    if (stepIssue) {
-      setShowErrors(true);
-      return;
-    }
-    goto(step + 1);
-  }
-
-  async function generate() {
-    if (issues.length) {
-      goto(issues.includes("interests") ? 1 : 3);
-      return;
-    }
-    setPhase({ kind: "generating" });
-    try {
-      const result = await plannerService.generate(draft, DEMO_COLLECTION_ID);
-      if (result.ok) {
-        const id = createRoute(result.plan);
-        void navigate({ to: "/routes/$routeId", params: { routeId: id } });
-      } else {
-        setPhase({ kind: "failed", result });
-      }
-    } catch {
-      setPhase({ kind: "error" });
-    }
-  }
-
-  const toggleInterest = (id: string) => {
-    const has = draft.interests.includes(id);
-    const interests = has ? draft.interests.filter((i) => i !== id) : [...draft.interests, id];
-    setDraft({ interests, surpriseMe: interests.length === 0 ? draft.surpriseMe : false });
-  };
+  const optionLabel = (opts: { id: string; label: Localized }[], id: string | null) =>
+    id ? (opts.find((o) => o.id === id)?.label[state.lang] ?? id) : t("common.notSet");
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 pb-32 pt-6 md:pt-10">
+    <div className="mx-auto w-full max-w-2xl px-5 pb-36 pt-4 md:pt-8">
       <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="touch-sm"
-          className="-ml-3"
-          onClick={() => (step > 1 ? goto(step - 1) : navigate({ to: "/" }))}
-        >
+        <Button variant="ghost" size="touch-sm" className="-ml-3" onClick={back}>
           <ArrowLeft aria-hidden /> {t("common.back")}
         </Button>
-        <span className="text-sm text-ink-muted">{t("plan.step", { n: step, total: TOTAL })}</span>
+        <span className="text-[13px] text-ink-muted">
+          {t("survey.progress", { label: t(`stage.${step}`), n: index + 1, total: list.length })}
+        </span>
       </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-line" aria-hidden>
+      <div className="mt-2 h-0.5 bg-line" aria-hidden>
         <div
-          className="h-full rounded-full bg-cobalt transition-[width] duration-200"
-          style={{ width: `${(step / TOTAL) * 100}%` }}
+          className="h-full bg-cobalt transition-[width] duration-200"
+          style={{ width: `${((index + 1) / list.length) * 100}%` }}
         />
       </div>
-      <h1 className="mt-6 font-sans text-sm font-normal tracking-normal text-ink-muted">
-        {t("plan.title")}
-      </h1>
+      <h1 className="sr-only">{branch === "known" ? t("start.yes") : t("start.no")}</h1>
 
-      {step === 1 && (
-        <fieldset className="mt-1">
-          <legend className="font-serif text-[30px] leading-[36px] md:text-[36px] md:leading-[42px]">
-            {t("plan.interests.q")}
-          </legend>
-          <p className="mt-2 text-ink-muted">{t("plan.interests.hint")}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {interestOptions.map((o) => (
-              <ChoiceChip
-                key={o.id}
-                selected={draft.interests.includes(o.id)}
-                onToggle={() => toggleInterest(o.id)}
-              >
-                {loc(o.label)}
-              </ChoiceChip>
-            ))}
-          </div>
-          <div className="mt-6 border-t border-line pt-6">
-            <ChoiceChip
-              selected={draft.surpriseMe && draft.interests.length === 0}
-              onToggle={() =>
-                setDraft({
-                  surpriseMe: !draft.surpriseMe || draft.interests.length > 0,
-                  interests: [],
-                })
-              }
-            >
-              {t("plan.surprise")}
-            </ChoiceChip>
-            <p className="mt-2 text-sm text-ink-muted">{t("plan.surpriseHint")}</p>
-          </div>
-        </fieldset>
+      {branch === "known" && venue && step !== "venue" && (
+        <p className="mt-4 flex items-center gap-2 border-b border-line pb-3 text-[15px]">
+          <Landmark aria-hidden className="size-4 text-ink-muted" />
+          <span className="text-ink-muted">{t("venue.pinned")}</span>
+          <span className="font-bold">{loc(venue.title)}</span>
+          <button
+            type="button"
+            onClick={() => goto("venue")}
+            className="ml-auto min-h-9 px-1 font-medium text-cobalt underline underline-offset-2"
+          >
+            {t("venue.change")}
+          </button>
+        </p>
       )}
 
-      {step === 2 && (
-        <div className="mt-1 space-y-10">
-          <fieldset>
-            <legend className="font-serif text-[30px] leading-[36px] md:text-[36px] md:leading-[42px]">
-              {t("plan.familiarity.q")}
-            </legend>
-            <p className="mt-2 text-ink-muted">{t("plan.familiarity.hint")}</p>
-            <div className="mt-6 grid gap-2">
-              {familiarityOptions.map((o) => (
-                <OptionCard
-                  key={o.id}
-                  name="familiarity"
-                  value={o.id}
-                  checked={draft.familiarity === o.id}
-                  onChange={() => setDraft({ familiarity: o.id })}
-                  label={loc(o.label)}
-                  hint={loc(o.hint)}
-                />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="text-[20px] font-medium">{t("plan.depth.q")}</legend>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {depthOptions.map((o) => (
-                <OptionCard
-                  key={o.id}
-                  name="depth"
-                  value={o.id}
-                  checked={draft.depth === o.id}
-                  onChange={() => setDraft({ depth: o.id })}
-                  label={loc(o.label)}
-                />
-              ))}
-            </div>
-          </fieldset>
-        </div>
-      )}
+      <div className="mt-8">
+        {step === "venue" && (
+          <VenueStep
+            onPick={(id) => {
+              setDraft({ venueId: id });
+              goto("time");
+            }}
+            onHelp={() => goto("theme", "help")}
+          />
+        )}
 
-      {step === 3 && (
-        <div className="mt-1 space-y-10">
-          <fieldset>
-            <legend className="font-serif text-[30px] leading-[36px] md:text-[36px] md:leading-[42px]">
-              {t("plan.time.q")}
-            </legend>
-            <div className="mt-6 grid grid-cols-3 gap-2">
-              {timePresets.map((m) => (
+        {step === "time" && (
+          <Question title={t("q.time")} hint={t("time.hint")}>
+            <div className="grid grid-cols-2 gap-2">
+              {timeOptions.map((m) => (
                 <OptionCard
                   key={m}
                   name="minutes"
@@ -215,205 +165,506 @@ function PlanPage() {
                 />
               ))}
             </div>
-            <label htmlFor="custom-minutes" className="mt-4 block text-[15px] font-medium">
-              {t("plan.time.custom")}
+            <label htmlFor="custom-minutes" className="mt-5 block text-[15px] font-medium">
+              {t("time.custom")}
             </label>
             <input
               id="custom-minutes"
               inputMode="numeric"
               value={customText}
-              aria-invalid={showErrors && issues.includes("minutes")}
-              aria-describedby={
-                showErrors && issues.includes("minutes") ? "minutes-error" : undefined
-              }
+              aria-invalid={showErrors && !minutesValid}
+              aria-describedby={showErrors && !minutesValid ? "minutes-error" : undefined}
               onChange={(e) => {
                 const v = e.target.value.replace(/[^\d]/g, "").slice(0, 3);
                 setCustomText(v);
                 setDraft({ minutes: v === "" ? 0 : Number(v) });
               }}
               placeholder="45"
-              className="mt-2 h-12 w-32 rounded-[10px] border border-control-line bg-surface px-3 text-[16px] aria-[invalid=true]:border-danger"
+              className="mt-2 h-12 w-32 rounded-[6px] border border-control-line bg-canvas px-3 text-[16px] aria-[invalid=true]:border-danger"
             />
-            {showErrors && issues.includes("minutes") && (
-              <p id="minutes-error" role="alert" className="mt-2 text-sm text-danger">
-                {t("plan.error.minutes")}
+            {showErrors && !minutesValid && (
+              <p id="minutes-error" role="alert" className="mt-2 text-[14px] text-danger">
+                {t("error.minutes")}
               </p>
             )}
-          </fieldset>
-          <fieldset>
-            <legend className="text-[20px] font-medium">{t("plan.pace.q")}</legend>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {paceOptions.map((o) => (
+          </Question>
+        )}
+
+        {step === "knowledge" && (
+          <Question title={t("q.knowledge")} hint={t("knowledge.hint")}>
+            <div className="grid gap-2">
+              {knowledgeOptions.map((o) => (
                 <OptionCard
                   key={o.id}
-                  name="pace"
+                  name="knowledge"
                   value={o.id}
-                  checked={draft.pace === o.id}
-                  onChange={() => setDraft({ pace: o.id })}
+                  checked={draft.knowledge === o.id}
+                  onChange={() => setDraft({ knowledge: o.id })}
                   label={loc(o.label)}
-                  hint={loc(o.hint)}
                 />
               ))}
             </div>
-          </fieldset>
-        </div>
-      )}
+          </Question>
+        )}
 
-      {step === 4 && (
-        <div className="mt-1 space-y-8">
-          <fieldset>
-            <legend className="font-serif text-[30px] leading-[36px] md:text-[36px] md:leading-[42px]">
-              {t("plan.lang.q")}
-            </legend>
-            <div className="mt-6 grid grid-cols-2 gap-2">
-              {(["en", "es"] as Lang[]).map((l) => (
+        {step === "styles" && (
+          <Question title={t("q.styles")} hint={t("styles.hint")}>
+            <p className="mb-3 text-[13px] font-medium text-ink-muted">{t("styles.taste")}</p>
+            <ul className="grid grid-cols-2 gap-3">
+              {styleOptions.map((o) => {
+                const selected = draft.styles.includes(o.id);
+                const blocked = !selected && draft.styles.length >= MAX_STYLES;
+                return (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      disabled={blocked}
+                      onClick={() => toggle("styles", o.id, MAX_STYLES)}
+                      className={cn(
+                        "w-full text-left disabled:cursor-not-allowed disabled:opacity-50",
+                        selected && "text-cobalt",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "relative flex aspect-[4/5] flex-col items-center justify-center gap-1 bg-frame text-[12px] text-ink-muted",
+                          selected
+                            ? "outline outline-2 outline-cobalt"
+                            : "outline outline-1 outline-line",
+                        )}
+                      >
+                        <ImageIcon aria-hidden className="size-5" />
+                        {t("styles.pending")}
+                        {selected && (
+                          <span className="absolute right-2 top-2 flex size-6 items-center justify-center bg-cobalt text-primary-foreground">
+                            <Check aria-hidden className="size-4" />
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={cn("mt-2 block text-[15px] leading-5", selected && "font-bold")}
+                      >
+                        {loc(o.label)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {draft.styles.length >= MAX_STYLES && (
+              <p className="mt-3 text-[14px] text-ink-muted">{t("styles.max")}</p>
+            )}
+            <div className="mt-5">
+              <ChoiceChip
+                selected={draft.styles.length === 0}
+                onToggle={() => setDraft({ styles: [] })}
+              >
+                {t("common.open")}
+              </ChoiceChip>
+            </div>
+          </Question>
+        )}
+
+        {step === "subjects" && (
+          <Question title={t("q.subjects")}>
+            <div className="flex flex-wrap gap-2">
+              {subjectOptions.map((o) => (
+                <ChoiceChip
+                  key={o.id}
+                  selected={draft.subjects.includes(o.id)}
+                  onToggle={() => toggle("subjects", o.id)}
+                >
+                  {loc(o.label)}
+                </ChoiceChip>
+              ))}
+              <ChoiceChip
+                selected={draft.subjects.length === 0}
+                onToggle={() => setDraft({ subjects: [] })}
+              >
+                {t("common.open")}
+              </ChoiceChip>
+            </div>
+          </Question>
+        )}
+
+        {step === "exploration" && (
+          <Question title={t("q.exploration")}>
+            <div className="grid gap-2">
+              {explorationOptions.map((o) => (
                 <OptionCard
-                  key={l}
-                  name="lang"
-                  value={l}
-                  checked={draft.lang === l}
-                  onChange={() => setDraft({ lang: l })}
-                  label={l === "en" ? "English" : "Español"}
+                  key={o.id}
+                  name="exploration"
+                  value={o.id}
+                  checked={draft.exploration === o.id}
+                  onChange={() => setDraft({ exploration: o.id })}
+                  label={loc(o.label)}
                 />
               ))}
             </div>
-          </fieldset>
-          <section
-            aria-labelledby="review-title"
-            className="rounded-2xl border border-line bg-surface p-5"
-          >
-            <h2 id="review-title" className="text-[20px] leading-[26px]">
-              {t("plan.review")}
-            </h2>
-            <dl className="mt-3 divide-y divide-line">
+          </Question>
+        )}
+
+        {step === "favourite" && (
+          <Question title={t("q.favourite")} hint={t("favourite.hint")}>
+            <label htmlFor="favourite" className="sr-only">
+              {t("q.favourite")}
+            </label>
+            <input
+              id="favourite"
+              value={draft.favourite}
+              maxLength={120}
+              onChange={(e) => setDraft({ favourite: e.target.value })}
+              placeholder={t("favourite.placeholder")}
+              className="h-12 w-full rounded-[6px] border border-control-line bg-canvas px-3 text-[16px]"
+            />
+            <div className="mt-4">
+              <ChoiceChip
+                selected={draft.favourite === ""}
+                onToggle={() => setDraft({ favourite: "" })}
+              >
+                {t("favourite.none")}
+              </ChoiceChip>
+            </div>
+          </Question>
+        )}
+
+        {step === "theme" && (
+          <SingleChoice
+            title={t("q.theme")}
+            name="theme"
+            options={themeOptions}
+            value={draft.theme}
+            onChange={(v) => setDraft({ theme: v })}
+          />
+        )}
+        {step === "mood" && (
+          <SingleChoice
+            title={t("q.mood")}
+            hint={t("mood.hint")}
+            name="mood"
+            options={moodOptions}
+            value={draft.mood}
+            onChange={(v) => setDraft({ mood: v })}
+          />
+        )}
+        {step === "goal" && (
+          <SingleChoice
+            title={t("q.goal")}
+            name="goal"
+            options={goalOptions}
+            value={draft.goal}
+            onChange={(v) => setDraft({ goal: v })}
+          />
+        )}
+
+        {step === "review" && (
+          <Question title={branch === "known" ? t("review.known") : t("review.help")}>
+            <dl className="border-t border-line">
+              {branch === "known" && (
+                <ReviewRow
+                  label={t("review.museum")}
+                  value={venue ? loc(venue.title) : t("common.notSet")}
+                  onEdit={() => goto("venue")}
+                />
+              )}
+              {branch === "help" && (
+                <>
+                  <ReviewRow
+                    label={t("review.theme")}
+                    value={optionLabel(themeOptions, draft.theme)}
+                    onEdit={() => goto("theme")}
+                  />
+                  <ReviewRow
+                    label={t("review.mood")}
+                    value={optionLabel(moodOptions, draft.mood)}
+                    onEdit={() => goto("mood")}
+                  />
+                  <ReviewRow
+                    label={t("review.goal")}
+                    value={optionLabel(goalOptions, draft.goal)}
+                    onEdit={() => goto("goal")}
+                  />
+                </>
+              )}
               <ReviewRow
-                label={t("plan.summary.interests")}
+                label={t("review.time")}
+                value={t("common.minutes", { n: draft.minutes })}
+                onEdit={() => goto("time")}
+              />
+              <ReviewRow
+                label={t("review.knowledge")}
+                value={optionLabel(knowledgeOptions, draft.knowledge)}
+                onEdit={() => goto("knowledge")}
+              />
+              <ReviewRow
+                label={t("review.styles")}
                 value={
-                  draft.interests.length
-                    ? draft.interests
-                        .map((i) => loc(interestOptions.find((o) => o.id === i)!.label))
-                        .join(", ")
-                    : t("plan.surprise")
+                  draft.styles.length
+                    ? draft.styles.map((s) => optionLabel(styleOptions, s)).join(", ")
+                    : t("common.open")
                 }
-                onEdit={() => goto(1)}
+                onEdit={() => goto("styles")}
               />
               <ReviewRow
-                label={t("plan.summary.familiarity")}
-                value={`${loc(familiarityOptions.find((o) => o.id === draft.familiarity)!.label)} · ${loc(depthOptions.find((o) => o.id === draft.depth)!.label)}`}
-                onEdit={() => goto(2)}
+                label={t("review.subjects")}
+                value={
+                  draft.subjects.length
+                    ? draft.subjects.map((s) => optionLabel(subjectOptions, s)).join(", ")
+                    : t("common.open")
+                }
+                onEdit={() => goto("subjects")}
               />
               <ReviewRow
-                label={`${t("plan.summary.time")} · ${t("plan.summary.pace")}`}
-                value={`${t("common.minutes", { n: draft.minutes })} · ${loc(paceOptions.find((o) => o.id === draft.pace)!.label)}`}
-                onEdit={() => goto(3)}
+                label={t("review.exploration")}
+                value={optionLabel(explorationOptions, draft.exploration)}
+                onEdit={() => goto("exploration")}
+              />
+              <ReviewRow
+                label={t("review.favourite")}
+                value={draft.favourite || t("favourite.none")}
+                onEdit={() => goto("favourite")}
               />
             </dl>
-          </section>
 
-          {phase.kind === "failed" && phase.result.reason === "no-fit" && (
-            <StateMessage
-              tone="warning"
-              icon={<Clock />}
-              title={t("plan.noFit.title", { n: draft.minutes })}
-              body={t("plan.noFit.body", { min: phase.result.minimumMinutes })}
-              action={
-                <>
-                  <Button
-                    size="touch-sm"
-                    onClick={() => {
-                      const min = (phase.result as { minimumMinutes: number }).minimumMinutes;
-                      setDraft({ minutes: min });
-                      setCustomText(String(min));
-                      setPhase({ kind: "idle" });
-                    }}
-                  >
-                    {t("plan.noFit.useMin", { min: phase.result.minimumMinutes })}
-                  </Button>
-                  <Button variant="outline" size="touch-sm" onClick={() => goto(3)}>
-                    {t("plan.edit")}
-                  </Button>
-                </>
-              }
-            />
-          )}
-          {phase.kind === "failed" && phase.result.reason === "no-match" && (
-            <StateMessage
-              tone="warning"
-              icon={<SearchX />}
-              title={t("plan.noMatch.title")}
-              body={t("plan.noMatch.body")}
-              action={
-                <Button variant="outline" size="touch-sm" onClick={() => goto(1)}>
-                  {t("plan.edit")}
-                </Button>
-              }
-            />
-          )}
-          {phase.kind === "error" && (
-            <p role="alert" className="rounded-[10px] bg-frame p-4 text-danger">
-              {t("plan.error.generic")}
+            {phase.kind === "failed" && phase.result.reason === "no-fit" && (
+              <StateMessage
+                tone="warning"
+                icon={<Clock />}
+                title={t("plan.noFit.title", { n: draft.minutes })}
+                body={t("plan.noFit.body", { min: phase.result.minimumMinutes })}
+                action={
+                  <>
+                    <Button
+                      size="touch-sm"
+                      onClick={() => {
+                        const min = (phase.result as { minimumMinutes: number }).minimumMinutes;
+                        setDraft({ minutes: min });
+                        setCustomText(String(min));
+                        reset();
+                      }}
+                    >
+                      {t("plan.noFit.useMin", { min: phase.result.minimumMinutes })}
+                    </Button>
+                    <Button variant="outline" size="touch-sm" onClick={() => goto("time")}>
+                      {t("common.edit")}
+                    </Button>
+                  </>
+                }
+              />
+            )}
+            {phase.kind === "failed" && phase.result.reason !== "no-fit" && (
+              <StateMessage
+                tone="warning"
+                icon={<SearchX />}
+                title={t("plan.noMatch.title")}
+                body={t("plan.noMatch.body")}
+              />
+            )}
+            {phase.kind === "error" && (
+              <p role="alert" className="mt-4 text-danger">
+                {t("plan.error.generic")}
+              </p>
+            )}
+            {showErrors && branch === "known" && !venue && (
+              <p role="alert" className="mt-4 text-danger">
+                {t("plan.needVenue")}
+              </p>
+            )}
+          </Question>
+        )}
+      </div>
+
+      {step !== "venue" && (
+        <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas">
+          <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-end gap-2 px-5 py-3">
+            {canSuggest && step !== "review" && (
+              <Button
+                variant="outline"
+                size="touch"
+                className="flex-1 sm:flex-none"
+                onClick={() => navigate({ to: "/suggestions" })}
+              >
+                {t("survey.showSuggestions")}
+              </Button>
+            )}
+            {step !== "review" ? (
+              <Button size="touch" className="flex-1 sm:flex-none" onClick={next}>
+                {t("common.continue")}
+              </Button>
+            ) : branch === "known" ? (
+              <Button
+                size="touch"
+                className="w-full sm:w-auto"
+                disabled={phase.kind === "building"}
+                onClick={() => (venue ? void build(draft, venue.id) : setShowErrors(true))}
+              >
+                {phase.kind === "building" ? (
+                  <>
+                    <Loader2 aria-hidden className="animate-spin" /> {t("plan.generating")}
+                  </>
+                ) : (
+                  t("review.build")
+                )}
+              </Button>
+            ) : (
+              <Button
+                size="touch"
+                className="w-full sm:w-auto"
+                onClick={() => navigate({ to: "/suggestions" })}
+              >
+                {t("review.find")}
+              </Button>
+            )}
+          </div>
+          {phase.kind === "building" && (
+            <p
+              role="status"
+              className="mx-auto max-w-2xl px-5 pb-2 text-right text-[13px] text-ink-muted"
+            >
+              {t("plan.generatingHint")}
             </p>
           )}
         </div>
       )}
-
-      {showErrors && step === 1 && issues.includes("interests") && (
-        <p role="alert" className="mt-4 text-sm text-danger">
-          {t("plan.error.interests")}
-        </p>
-      )}
-
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-5 py-3">
-          {step < TOTAL ? (
-            <Button size="touch" className="w-full sm:ml-auto sm:w-auto" onClick={next}>
-              {t("common.continue")}
-            </Button>
-          ) : (
-            <Button
-              size="touch"
-              className="w-full sm:ml-auto sm:w-auto"
-              onClick={generate}
-              disabled={phase.kind === "generating"}
-            >
-              {phase.kind === "generating" ? (
-                <>
-                  <Loader2 aria-hidden className="animate-spin" /> {t("plan.generating")}
-                </>
-              ) : (
-                t("plan.generate")
-              )}
-            </Button>
-          )}
-        </div>
-        {phase.kind === "generating" && (
-          <p
-            role="status"
-            className="mx-auto max-w-2xl px-5 pb-2 text-center text-sm text-ink-muted sm:text-right"
-          >
-            {t("plan.generatingHint")}
-          </p>
-        )}
-      </div>
     </div>
+  );
+}
+
+function Question({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-[32px] font-bold leading-[1.12] tracking-[-0.03em] md:text-[40px]">
+        {title}
+      </legend>
+      {hint && <p className="mt-3 text-[15px] text-ink-muted">{hint}</p>}
+      <div className="mt-6">{children}</div>
+    </fieldset>
+  );
+}
+
+function SingleChoice({
+  title,
+  hint,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  title: string;
+  hint?: string;
+  name: string;
+  options: { id: string; label: Localized }[];
+  value: string | null;
+  onChange: (v: string) => void;
+}) {
+  const { loc } = useT();
+  return (
+    <Question title={title} {...(hint ? { hint } : {})}>
+      <div className="grid gap-2">
+        {options.map((o) => (
+          <OptionCard
+            key={o.id}
+            name={name}
+            value={o.id}
+            checked={value === o.id}
+            onChange={() => onChange(o.id)}
+            label={loc(o.label)}
+          />
+        ))}
+      </div>
+    </Question>
+  );
+}
+
+function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: () => void }) {
+  const { t, loc } = useT();
+  const [query, setQuery] = useState("");
+  const q = normalize(query);
+  const all = catalogueService.listCollections();
+  const results = q ? all.filter((c) => normalize(`${c.title.en} ${c.title.es}`).includes(q)) : all;
+
+  return (
+    <Question title={t("q.venue")}>
+      <div className="relative">
+        <label htmlFor="venue-search" className="sr-only">
+          {t("venue.search")}
+        </label>
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-muted"
+        />
+        <input
+          id="venue-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("venue.search")}
+          className="h-12 w-full rounded-[6px] border border-control-line bg-canvas pl-10 pr-3 text-[16px]"
+        />
+      </div>
+      {results.length === 0 ? (
+        <div className="mt-6">
+          <p className="text-[20px] font-bold leading-[1.25]">{t("venue.none")}</p>
+          <p className="mt-1 text-ink-muted">{t("venue.noneHelp")}</p>
+          <Button variant="outline" size="touch-sm" className="mt-4" onClick={onHelp}>
+            {t("venue.helpChoose")}
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-4 border-t border-line">
+          {results.map((c) => {
+            const guided = c.coverageLevel === "route-ready";
+            return (
+              <SelectRow
+                key={c.id}
+                icon={<Landmark />}
+                title={loc(c.title)}
+                hint={guided ? `${loc(c.subtitle)} · Madrid` : t("venue.discoveryNote")}
+                meta={
+                  <span className="mt-1 block text-[13px] text-ink-muted">
+                    {guided ? t("venue.guided") : t("venue.discovery")}
+                  </span>
+                }
+                disabled={!guided}
+                onClick={() => onPick(c.id)}
+              />
+            );
+          })}
+        </div>
+      )}
+      <p className="mt-6 text-[13px] text-ink-muted">{t("venue.dbNote")}</p>
+      <Button variant="link" className="mt-2 h-auto px-0 text-[15px]" onClick={onHelp}>
+        {t("venue.helpChoose")}
+      </Button>
+    </Question>
   );
 }
 
 function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
   const { t } = useT();
   return (
-    <div className="flex items-center gap-3 py-3">
+    <div className="flex items-center gap-3 border-b border-line py-3">
       <div className="min-w-0 flex-1">
-        <dt className="text-sm text-ink-muted">{label}</dt>
-        <dd className="text-[15px]">{value}</dd>
+        <dt className="text-[13px] text-ink-muted">{label}</dt>
+        <dd className="text-[16px]">{value}</dd>
       </div>
       <Button
         variant="ghost"
         size="touch-sm"
+        className="text-cobalt"
         onClick={onEdit}
-        aria-label={`${t("plan.edit")}: ${label}`}
+        aria-label={`${t("common.edit")}: ${label}`}
       >
-        {t("plan.edit")}
+        {t("common.edit")}
       </Button>
     </div>
   );

@@ -1,0 +1,168 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Clock, Loader2, MapPinOff, SearchX } from "lucide-react";
+
+import { ArtworkImage } from "@/components/amuse/artwork-image";
+import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
+import { Button } from "@/components/ui/button";
+import { interestOptions } from "@/data/quiz-config";
+import { moodOptions, toPreferences } from "@/data/survey-config";
+import { useBuildVisit } from "@/features/use-build-visit";
+import { useT } from "@/i18n/use-t";
+import { catalogueService } from "@/services";
+import { useDemo } from "@/state/demo-store";
+
+export const Route = createFileRoute("/suggestions")({
+  head: () => ({
+    meta: [
+      { title: "Suggested for you — amuse" },
+      { name: "description", content: "Museum suggestions from your answers (design preview)." },
+    ],
+  }),
+  component: () => (
+    <HydrationGate>
+      <Suggestions />
+    </HydrationGate>
+  ),
+});
+
+/** "No, help me choose" result: a best-fit supported venue first, then alternatives (DESIGN_SYSTEM §8.3). */
+function Suggestions() {
+  const { t, loc } = useT();
+  const { state, setDraft } = useDemo();
+  const navigate = useNavigate();
+  const { phase, build } = useBuildVisit();
+  const draft = state.draft;
+  const prefs = toPreferences(draft);
+  const all = catalogueService.listCollections();
+  const best = all.find((c) => c.coverageLevel === "route-ready");
+  const others = all.filter((c) => c.id !== best?.id);
+  const themes = prefs.interests
+    .filter((th) => best?.themes.includes(th))
+    .map((th) => interestOptions.find((o) => o.id === th)?.label)
+    .filter((l) => l !== undefined)
+    .map((l) => loc(l).toLowerCase());
+  const mood = moodOptions.find((m) => m.id === draft.mood);
+  const cover = best
+    ? catalogueService.listArtworks(best.id).find((a) => a.id === "d06")
+    : undefined;
+
+  return (
+    <Page className="max-w-3xl">
+      <Link
+        to="/plan"
+        search={{ branch: "help", step: "review" }}
+        className="inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-muted hover:text-ink"
+      >
+        <ArrowLeft aria-hidden className="size-4" /> {t("sugg.edit")}
+      </Link>
+      <h1 className="mt-3 text-[32px] leading-[1.12] md:text-[44px]">{t("sugg.title")}</h1>
+
+      {!best ? (
+        <StateMessage
+          icon={<SearchX />}
+          title={t("plan.noMatch.title")}
+          body={t("plan.noMatch.body")}
+        />
+      ) : (
+        <section aria-labelledby="best-title" className="mt-8">
+          {cover && <ArtworkImage artwork={cover} size="card" className="aspect-[16/9]" />}
+          <p className="mt-4 text-[13px] font-medium text-ink-muted">
+            {t("sugg.best")} · {t("venue.guided")}
+          </p>
+          <h2 id="best-title" className="mt-1 text-[24px] leading-[1.2] md:text-[30px]">
+            {loc(best.title)}
+          </h2>
+          <p className="text-[15px] text-ink-muted">{loc(best.subtitle)} · Madrid</p>
+
+          <h3 className="mt-6 text-[17px]">{t("sugg.why")}</h3>
+          <p className="mt-1 max-w-[640px]">
+            {themes.length
+              ? t("sugg.reason", { themes: themes.join(", "), minutes: draft.minutes })
+              : t("sugg.reasonOpen", { minutes: draft.minutes })}
+            {mood && (
+              <>
+                {" "}
+                {t("sugg.mood", {
+                  mood: loc(mood.label).toLowerCase(),
+                  tone: mood.id === "calm" ? t("sugg.tone.calm") : t("sugg.tone.other"),
+                })}
+              </>
+            )}
+          </p>
+
+          <Button
+            size="touch"
+            className="mt-6"
+            disabled={phase.kind === "building"}
+            onClick={() => {
+              setDraft({ venueId: best.id });
+              void build({ ...draft, venueId: best.id }, best.id);
+            }}
+          >
+            {phase.kind === "building" ? (
+              <>
+                <Loader2 aria-hidden className="animate-spin" /> {t("plan.generating")}
+              </>
+            ) : (
+              t("sugg.choose")
+            )}
+          </Button>
+          {phase.kind === "failed" && phase.result.reason === "no-fit" && (
+            <StateMessage
+              tone="warning"
+              icon={<Clock />}
+              title={t("plan.noFit.title", { n: draft.minutes })}
+              body={t("plan.noFit.body", { min: phase.result.minimumMinutes })}
+              action={
+                <Button
+                  variant="outline"
+                  size="touch-sm"
+                  onClick={() =>
+                    navigate({ to: "/plan", search: { branch: "help", step: "time" } })
+                  }
+                >
+                  {t("common.edit")}
+                </Button>
+              }
+            />
+          )}
+          {phase.kind === "error" && (
+            <p role="alert" className="mt-4 text-danger">
+              {t("plan.error.generic")}
+            </p>
+          )}
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section aria-labelledby="alt-title" className="mt-12 border-t border-line pt-6">
+          <h2 id="alt-title" className="text-[20px] leading-[1.25]">
+            {t("sugg.alternatives")}
+          </h2>
+          <ul className="mt-3">
+            {others.map((c) => (
+              <li key={c.id} className="border-b border-line py-4">
+                <Link
+                  to="/collections/$collectionId"
+                  params={{ collectionId: c.id }}
+                  className="group flex items-start gap-3"
+                >
+                  <MapPinOff aria-hidden className="mt-1 size-5 shrink-0 text-ink-muted" />
+                  <span>
+                    <span className="block text-[17px] font-bold group-hover:text-cobalt">
+                      {loc(c.title)}
+                    </span>
+                    <span className="block text-[14px] text-ink-muted">
+                      {t("venue.discovery")} — {t("venue.discoveryNote")}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="mt-6 text-[13px] text-ink-muted">{t("sugg.limit")}</p>
+    </Page>
+  );
+}

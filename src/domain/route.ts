@@ -197,6 +197,7 @@ export function planRoute(
     startRoomId: catalogue.startRoomId,
     availableMinutes: prefs.minutes,
     started: false,
+    startedAt: null,
     shortenedTo: null,
   } as const;
 

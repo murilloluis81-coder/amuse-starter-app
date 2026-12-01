@@ -10,13 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as JournalRouteImport } from './routes/journal'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as FeedRouteImport } from './routes/feed'
 import { Route as PlanRouteImport } from './routes/plan'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as SuggestionsRouteImport } from './routes/suggestions'
+import { Route as VisitRouteImport } from './routes/visit'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
-import { Route as RoutesIndexRouteImport } from './routes/routes/index'
 import { Route as SharedTokenRouteImport } from './routes/shared/$token'
-import { Route as VisitsVisitIdRouteImport } from './routes/visits/$visitId'
 import { Route as RoutesRouteIdIndexRouteImport } from './routes/routes/$routeId/index'
+import { Route as VisitsVisitIdIndexRouteImport } from './routes/visits/$visitId/index'
+import { Route as VisitsVisitIdPostRouteImport } from './routes/visits/$visitId/post'
 import { Route as RoutesRouteIdStopsStopIdRouteImport } from './routes/routes/$routeId/stops/$stopId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,9 +28,14 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JournalRoute = JournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedRoute = FeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -34,14 +43,24 @@ const PlanRoute = PlanRouteImport.update({
   path: '/plan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuggestionsRoute = SuggestionsRouteImport.update({
+  id: '/suggestions',
+  path: '/suggestions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisitRoute = VisitRouteImport.update({
+  id: '/visit',
+  path: '/visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   id: '/collections/$collectionId',
   path: '/collections/$collectionId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RoutesIndexRoute = RoutesIndexRouteImport.update({
-  id: '/routes/',
-  path: '/routes/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SharedTokenRoute = SharedTokenRouteImport.update({
@@ -49,14 +68,19 @@ const SharedTokenRoute = SharedTokenRouteImport.update({
   path: '/shared/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VisitsVisitIdRoute = VisitsVisitIdRouteImport.update({
-  id: '/visits/$visitId',
-  path: '/visits/$visitId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RoutesRouteIdIndexRoute = RoutesRouteIdIndexRouteImport.update({
   id: '/routes/$routeId/',
   path: '/routes/$routeId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisitsVisitIdIndexRoute = VisitsVisitIdIndexRouteImport.update({
+  id: '/visits/$visitId/',
+  path: '/visits/$visitId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisitsVisitIdPostRoute = VisitsVisitIdPostRouteImport.update({
+  id: '/visits/$visitId/post',
+  path: '/visits/$visitId/post',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoutesRouteIdStopsStopIdRoute =
@@ -68,83 +92,111 @@ const RoutesRouteIdStopsStopIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/journal': typeof JournalRoute
+  '/discover': typeof DiscoverRoute
+  '/feed': typeof FeedRoute
   '/plan': typeof PlanRoute
+  '/profile': typeof ProfileRoute
+  '/suggestions': typeof SuggestionsRoute
+  '/visit': typeof VisitRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/shared/$token': typeof SharedTokenRoute
-  '/visits/$visitId': typeof VisitsVisitIdRoute
-  '/routes/': typeof RoutesIndexRoute
+  '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
   '/routes/$routeId/': typeof RoutesRouteIdIndexRoute
+  '/visits/$visitId/': typeof VisitsVisitIdIndexRoute
   '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/journal': typeof JournalRoute
+  '/discover': typeof DiscoverRoute
+  '/feed': typeof FeedRoute
   '/plan': typeof PlanRoute
+  '/profile': typeof ProfileRoute
+  '/suggestions': typeof SuggestionsRoute
+  '/visit': typeof VisitRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/shared/$token': typeof SharedTokenRoute
-  '/visits/$visitId': typeof VisitsVisitIdRoute
-  '/routes': typeof RoutesIndexRoute
+  '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
   '/routes/$routeId': typeof RoutesRouteIdIndexRoute
+  '/visits/$visitId': typeof VisitsVisitIdIndexRoute
   '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/journal': typeof JournalRoute
+  '/discover': typeof DiscoverRoute
+  '/feed': typeof FeedRoute
   '/plan': typeof PlanRoute
+  '/profile': typeof ProfileRoute
+  '/suggestions': typeof SuggestionsRoute
+  '/visit': typeof VisitRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/shared/$token': typeof SharedTokenRoute
-  '/visits/$visitId': typeof VisitsVisitIdRoute
-  '/routes/': typeof RoutesIndexRoute
+  '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
   '/routes/$routeId/': typeof RoutesRouteIdIndexRoute
+  '/visits/$visitId/': typeof VisitsVisitIdIndexRoute
   '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/journal'
+    | '/discover'
+    | '/feed'
     | '/plan'
+    | '/profile'
+    | '/suggestions'
+    | '/visit'
     | '/collections/$collectionId'
     | '/shared/$token'
-    | '/visits/$visitId'
-    | '/routes/'
+    | '/visits/$visitId/post'
     | '/routes/$routeId/'
+    | '/visits/$visitId/'
     | '/routes/$routeId/stops/$stopId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/journal'
+    | '/discover'
+    | '/feed'
     | '/plan'
+    | '/profile'
+    | '/suggestions'
+    | '/visit'
     | '/collections/$collectionId'
     | '/shared/$token'
-    | '/visits/$visitId'
-    | '/routes'
+    | '/visits/$visitId/post'
     | '/routes/$routeId'
+    | '/visits/$visitId'
     | '/routes/$routeId/stops/$stopId'
   id:
     | '__root__'
     | '/'
-    | '/journal'
+    | '/discover'
+    | '/feed'
     | '/plan'
+    | '/profile'
+    | '/suggestions'
+    | '/visit'
     | '/collections/$collectionId'
     | '/shared/$token'
-    | '/visits/$visitId'
-    | '/routes/'
+    | '/visits/$visitId/post'
     | '/routes/$routeId/'
+    | '/visits/$visitId/'
     | '/routes/$routeId/stops/$stopId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  JournalRoute: typeof JournalRoute
+  DiscoverRoute: typeof DiscoverRoute
+  FeedRoute: typeof FeedRoute
   PlanRoute: typeof PlanRoute
+  ProfileRoute: typeof ProfileRoute
+  SuggestionsRoute: typeof SuggestionsRoute
+  VisitRoute: typeof VisitRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   SharedTokenRoute: typeof SharedTokenRoute
-  VisitsVisitIdRoute: typeof VisitsVisitIdRoute
-  RoutesIndexRoute: typeof RoutesIndexRoute
+  VisitsVisitIdPostRoute: typeof VisitsVisitIdPostRoute
   RoutesRouteIdIndexRoute: typeof RoutesRouteIdIndexRoute
+  VisitsVisitIdIndexRoute: typeof VisitsVisitIdIndexRoute
   RoutesRouteIdStopsStopIdRoute: typeof RoutesRouteIdStopsStopIdRoute
 }
 
@@ -157,11 +209,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/journal': {
-      id: '/journal'
-      path: '/journal'
-      fullPath: '/journal'
-      preLoaderRoute: typeof JournalRouteImport
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed': {
+      id: '/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof FeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -171,18 +230,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suggestions': {
+      id: '/suggestions'
+      path: '/suggestions'
+      fullPath: '/suggestions'
+      preLoaderRoute: typeof SuggestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visit': {
+      id: '/visit'
+      path: '/visit'
+      fullPath: '/visit'
+      preLoaderRoute: typeof VisitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/collections/$collectionId': {
       id: '/collections/$collectionId'
       path: '/collections/$collectionId'
       fullPath: '/collections/$collectionId'
       preLoaderRoute: typeof CollectionsCollectionIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/routes/': {
-      id: '/routes/'
-      path: '/routes'
-      fullPath: '/routes/'
-      preLoaderRoute: typeof RoutesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shared/$token': {
@@ -192,18 +265,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SharedTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/visits/$visitId': {
-      id: '/visits/$visitId'
-      path: '/visits/$visitId'
-      fullPath: '/visits/$visitId'
-      preLoaderRoute: typeof VisitsVisitIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/routes/$routeId/': {
       id: '/routes/$routeId/'
       path: '/routes/$routeId'
       fullPath: '/routes/$routeId/'
       preLoaderRoute: typeof RoutesRouteIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visits/$visitId/': {
+      id: '/visits/$visitId/'
+      path: '/visits/$visitId'
+      fullPath: '/visits/$visitId/'
+      preLoaderRoute: typeof VisitsVisitIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visits/$visitId/post': {
+      id: '/visits/$visitId/post'
+      path: '/visits/$visitId/post'
+      fullPath: '/visits/$visitId/post'
+      preLoaderRoute: typeof VisitsVisitIdPostRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/routes/$routeId/stops/$stopId': {
@@ -218,13 +298,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  JournalRoute: JournalRoute,
+  DiscoverRoute: DiscoverRoute,
+  FeedRoute: FeedRoute,
   PlanRoute: PlanRoute,
+  ProfileRoute: ProfileRoute,
+  SuggestionsRoute: SuggestionsRoute,
+  VisitRoute: VisitRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   SharedTokenRoute: SharedTokenRoute,
-  VisitsVisitIdRoute: VisitsVisitIdRoute,
-  RoutesIndexRoute: RoutesIndexRoute,
+  VisitsVisitIdPostRoute: VisitsVisitIdPostRoute,
   RoutesRouteIdIndexRoute: RoutesRouteIdIndexRoute,
+  VisitsVisitIdIndexRoute: VisitsVisitIdIndexRoute,
   RoutesRouteIdStopsStopIdRoute: RoutesRouteIdStopsStopIdRoute,
 }
 export const routeTree = rootRouteImport

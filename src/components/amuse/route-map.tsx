@@ -19,15 +19,15 @@ export function RouteMap({ plan }: { plan: RoutePlan }) {
   const px = (x: number) => (x / 100) * (W - 40) + 20;
 
   return (
-    <figure className="rounded-2xl border border-line bg-surface p-4">
+    <figure className="border-t border-line pt-4">
       <figcaption className="mb-2 flex items-center justify-between text-sm">
-        <span className="font-medium">{t("route.schematic")}</span>
+        <span className="font-medium">{t("visit.schematic")}</span>
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
         role="img"
-        aria-label={t("route.schematic")}
+        aria-label={t("visit.schematic")}
       >
         <line
           x1={px(rooms[0]?.position.x ?? 0)}
@@ -48,7 +48,7 @@ export function RouteMap({ plan }: { plan: RoutePlan }) {
                 y={36}
                 width={52}
                 height={48}
-                rx={8}
+                rx={0}
                 fill={stops ? "var(--cobalt-soft)" : "var(--surface)"}
                 stroke={stops ? "var(--cobalt)" : "var(--control-line)"}
                 strokeWidth={1.5}
@@ -80,7 +80,7 @@ export function RouteMap({ plan }: { plan: RoutePlan }) {
           );
         })}
       </svg>
-      <p className="mt-2 text-sm text-ink-muted">{t("route.mapNote")}</p>
+      <p className="mt-2 text-sm text-ink-muted">{t("visit.mapNote")}</p>
     </figure>
   );
 }

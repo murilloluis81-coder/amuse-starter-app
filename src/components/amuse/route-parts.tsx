@@ -36,9 +36,9 @@ export function useWhyLine() {
         .map((id) => interestOptions.find((o) => o.id === id))
         .filter((o) => o !== undefined)
         .map((o) => loc(o.label).toLowerCase());
-      return t("route.matched", { themes: names.join(", ") });
+      return t("visit.matched", { themes: names.join(", ") });
     }
-    return plan.selection === "sample-plan" ? t("route.why.sample") : t("route.why.time");
+    return plan.selection === "sample-plan" ? t("visit.whySample") : t("visit.whyTimeOnly");
   };
 }
 
@@ -51,9 +51,7 @@ export function FinishVisitDialog({ routeId, trigger }: { routeId: string; trigg
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent className="bg-surface">
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-serif text-2xl font-medium">
-            {t("finish.title")}
-          </AlertDialogTitle>
+          <AlertDialogTitle className="text-2xl font-bold">{t("finish.title")}</AlertDialogTitle>
           <AlertDialogDescription>{t("finish.body")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -84,7 +82,7 @@ export function SaveRouteSheet({ routeId }: { routeId: string }) {
   if (saved) {
     return (
       <p role="status" className="flex min-h-12 items-center gap-2 text-[15px] text-success">
-        <Check aria-hidden className="size-4" /> {t("route.saved")}
+        <Check aria-hidden className="size-4" /> {t("visit.saved")}
       </p>
     );
   }
@@ -110,16 +108,16 @@ export function SaveRouteSheet({ routeId }: { routeId: string }) {
     >
       <SheetTrigger asChild>
         <Button variant="outline" size="touch">
-          {t("route.save")}
+          {t("visit.save")}
         </Button>
       </SheetTrigger>
-      <SheetContent side="bottom" className="mx-auto max-w-lg rounded-t-2xl bg-surface">
+      <SheetContent side="bottom" className="mx-auto max-w-lg rounded-t-[16px] bg-surface">
         <SheetHeader className="text-left">
-          <SheetTitle className="font-serif text-2xl font-medium">{t("save.title")}</SheetTitle>
+          <SheetTitle className="text-2xl font-bold">{t("save.title")}</SheetTitle>
           <SheetDescription>{t("save.body")}</SheetDescription>
         </SheetHeader>
         {status === "failed" && (
-          <p role="alert" className="mt-4 rounded-[10px] bg-danger/10 p-3 text-[15px] text-danger">
+          <p role="alert" className="mt-4 rounded-[6px] bg-danger/10 p-3 text-[15px] text-danger">
             {t("save.failed")}
           </p>
         )}

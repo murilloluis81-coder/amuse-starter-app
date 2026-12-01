@@ -1,5 +1,5 @@
 /**
- * Phase 0 preview state. Lives in this browser only (localStorage "amuse-demo-v1").
+ * Phase 0 preview state. Lives in this browser only (localStorage "amuse-demo-v2").
  * This is demo state, never a real account or cloud save (docs/DEMO_CONTENT.md).
  */
 import {
@@ -14,35 +14,43 @@ import {
 } from "react";
 
 import { DEMO_COLLECTION_ID } from "@/data/demo/collection";
-import { defaultPreferences } from "@/data/quiz-config";
-import type { Lang, Preferences, RoutePlan, StopStatus, Visit } from "@/domain/types";
+import { defaultDraft } from "@/data/survey-config";
+import type { Lang, Post, RoutePlan, StopStatus, SurveyDraft, Visit } from "@/domain/types";
 
-const STORAGE_KEY = "amuse-demo-v1";
+const STORAGE_KEY = "amuse-demo-v2";
 
 export interface DemoState {
-  v: 1;
+  v: 2;
   lang: Lang;
-  draft: Preferences;
+  draft: SurveyDraft;
   routes: Record<string, RoutePlan>;
   activeRouteId: string | null;
   savedRouteIds: string[];
+  savedArtworkIds: string[];
   visits: Record<string, Visit>;
+  posts: Record<string, Post>;
   demoProfile: boolean;
   noticeDismissed: boolean;
+  showSampleFeed: boolean;
+  appreciated: string[];
   flags: { imageMissing: boolean; saveFailure: boolean };
   seq: number;
 }
 
 const initialState: DemoState = {
-  v: 1,
+  v: 2,
   lang: "en",
-  draft: defaultPreferences,
+  draft: defaultDraft,
   routes: {},
   activeRouteId: null,
   savedRouteIds: [],
+  savedArtworkIds: [],
   visits: {},
+  posts: {},
   demoProfile: false,
   noticeDismissed: false,
+  showSampleFeed: false,
+  appreciated: [],
   flags: { imageMissing: false, saveFailure: false },
   seq: 0,
 };
@@ -52,7 +60,7 @@ function load(): DemoState | null {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<DemoState>;
-    return parsed.v === 1 ? { ...initialState, ...parsed } : null;
+    return parsed.v === 2 ? { ...initialState, ...parsed } : null;
   } catch {
     return null;
   }
@@ -66,20 +74,28 @@ function persist(state: DemoState) {
   }
 }
 
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 export interface DemoStore {
   state: DemoState;
   hydrated: boolean;
   setLang(lang: Lang): void;
-  setDraft(patch: Partial<Preferences>): void;
+  setDraft(patch: Partial<SurveyDraft>): void;
+  resetDraft(): void;
   createRoute(plan: Omit<RoutePlan, "id" | "createdAt">): string;
   updateRoute(plan: RoutePlan): void;
   setStopStatus(routeId: string, index: number, status: StopStatus): void;
   startRoute(routeId: string): void;
   /** Simulated save; rejects when the "save failure" preview flag is on. */
   saveRoute(routeId: string): Promise<void>;
+  toggleSavedArtwork(artworkId: string): void;
+  /** Ends the visit and creates an unsaved visit record for review. */
   finishRoute(routeId: string): string;
-  setReflection(visitId: string, text: string): Promise<void>;
+  saveVisit(visitId: string, patch: { reflection: string; rating: number | null }): Promise<void>;
+  createPost(post: Omit<Post, "id" | "createdAt" | "sample">): Promise<string>;
+  toggleAppreciate(postId: string): void;
   loadSampleJourney(): void;
+  setShowSampleFeed(v: boolean): void;
   reset(): void;
   dismissNotice(): void;
   setFlag(flag: keyof DemoState["flags"], value: boolean): void;
@@ -115,23 +131,28 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const nextId = (prefix: string) => {
+    const seq = ref.current.seq + 1;
+    update((s) => ({ ...s, seq }));
+    return `${prefix}${seq}`;
+  };
+
+  const failIfFlagged = () => {
+    if (ref.current.flags.saveFailure) throw new Error("simulated save failure");
+  };
+
   const store = useMemo<DemoStore>(
     () => ({
       state,
       hydrated,
       setLang: (lang) => update((s) => ({ ...s, lang, draft: { ...s.draft, lang } })),
       setDraft: (patch) =>
-        update((s) => ({
-          ...s,
-          draft: { ...s.draft, ...patch },
-          lang: patch.lang ?? s.lang,
-        })),
+        update((s) => ({ ...s, draft: { ...s.draft, ...patch }, lang: patch.lang ?? s.lang })),
+      resetDraft: () => update((s) => ({ ...s, draft: { ...defaultDraft, lang: s.lang } })),
       createRoute: (plan) => {
-        const seq = ref.current.seq + 1;
-        const id = `r${seq}`;
+        const id = nextId("r");
         update((s) => ({
           ...s,
-          seq,
           activeRouteId: id,
           routes: { ...s.routes, [id]: { ...plan, id, createdAt: new Date().toISOString() } },
         }));
@@ -143,7 +164,18 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           const route = s.routes[routeId];
           if (!route) return s;
           const stops = route.stops.map((st, i) => (i === index ? { ...st, status } : st));
-          return { ...s, routes: { ...s.routes, [routeId]: { ...route, stops, started: true } } };
+          return {
+            ...s,
+            routes: {
+              ...s.routes,
+              [routeId]: {
+                ...route,
+                stops,
+                started: true,
+                startedAt: route.startedAt ?? new Date().toISOString(),
+              },
+            },
+          };
         }),
       startRoute: (routeId) =>
         update((s) => {
@@ -152,12 +184,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           return {
             ...s,
             activeRouteId: routeId,
-            routes: { ...s.routes, [routeId]: { ...route, started: true } },
+            routes: {
+              ...s.routes,
+              [routeId]: {
+                ...route,
+                started: true,
+                startedAt: route.startedAt ?? new Date().toISOString(),
+              },
+            },
           };
         }),
       saveRoute: async (routeId) => {
-        await new Promise((r) => setTimeout(r, 600));
-        if (ref.current.flags.saveFailure) throw new Error("simulated save failure");
+        await delay(600);
+        failIfFlagged();
         update((s) => ({
           ...s,
           demoProfile: true,
@@ -166,14 +205,23 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             : [...s.savedRouteIds, routeId],
         }));
       },
-      finishRoute: (routeId) => {
-        const route = ref.current.routes[routeId];
-        const seq = ref.current.seq + 1;
-        const id = `v${seq}`;
-        if (!route) return id;
+      toggleSavedArtwork: (artworkId) =>
         update((s) => ({
           ...s,
-          seq,
+          savedArtworkIds: s.savedArtworkIds.includes(artworkId)
+            ? s.savedArtworkIds.filter((id) => id !== artworkId)
+            : [...s.savedArtworkIds, artworkId],
+        })),
+      finishRoute: (routeId) => {
+        const route = ref.current.routes[routeId];
+        const id = nextId("v");
+        if (!route) return id;
+        const now = new Date();
+        const duration = route.startedAt
+          ? Math.max(1, Math.round((now.getTime() - new Date(route.startedAt).getTime()) / 60000))
+          : null;
+        update((s) => ({
+          ...s,
           activeRouteId: s.activeRouteId === routeId ? null : s.activeRouteId,
           visits: {
             ...s.visits,
@@ -183,22 +231,45 @@ export function DemoProvider({ children }: { children: ReactNode }) {
               collectionId: route.collectionId,
               stops: route.stops.map((st) => ({ artworkId: st.artworkId, status: st.status })),
               reflection: "",
+              rating: null,
+              durationMinutes: duration,
+              saved: false,
               sample: false,
-              finishedAt: new Date().toISOString(),
+              finishedAt: now.toISOString(),
             },
           },
         }));
         return id;
       },
-      setReflection: async (visitId, text) => {
-        await new Promise((r) => setTimeout(r, 400));
-        if (ref.current.flags.saveFailure) throw new Error("simulated save failure");
+      saveVisit: async (visitId, patch) => {
+        await delay(500);
+        failIfFlagged();
         update((s) => {
           const visit = s.visits[visitId];
           if (!visit) return s;
-          return { ...s, visits: { ...s.visits, [visitId]: { ...visit, reflection: text } } };
+          return { ...s, visits: { ...s.visits, [visitId]: { ...visit, ...patch, saved: true } } };
         });
       },
+      createPost: async (post) => {
+        await delay(500);
+        failIfFlagged();
+        const id = nextId("p");
+        update((s) => ({
+          ...s,
+          posts: {
+            ...s.posts,
+            [id]: { ...post, id, createdAt: new Date().toISOString(), sample: false },
+          },
+        }));
+        return id;
+      },
+      toggleAppreciate: (postId) =>
+        update((s) => ({
+          ...s,
+          appreciated: s.appreciated.includes(postId)
+            ? s.appreciated.filter((id) => id !== postId)
+            : [...s.appreciated, postId],
+        })),
       loadSampleJourney: () =>
         update((s) => ({
           ...s,
@@ -219,11 +290,15 @@ export function DemoProvider({ children }: { children: ReactNode }) {
                 s.lang === "es"
                   ? "Visita de muestra: me quedé más tiempo con los azules de Patio azul."
                   : "Sample visit: I stayed longest with the blues in Blue Courtyard.",
+              rating: 8,
+              durationMinutes: 48,
+              saved: true,
               sample: true,
               finishedAt: "2026-11-28T12:00:00.000Z",
             },
           },
         })),
+      setShowSampleFeed: (v) => update((s) => ({ ...s, showSampleFeed: v })),
       reset: () => {
         try {
           window.localStorage.removeItem(STORAGE_KEY);
@@ -233,12 +308,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         update((s) => ({
           ...initialState,
           lang: s.lang,
-          draft: { ...defaultPreferences, lang: s.lang },
+          draft: { ...defaultDraft, lang: s.lang },
         }));
       },
       dismissNotice: () => update((s) => ({ ...s, noticeDismissed: true })),
       setFlag: (flag, value) => update((s) => ({ ...s, flags: { ...s.flags, [flag]: value } })),
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [state, hydrated, update],
   );
 

@@ -33,8 +33,8 @@ export function ArtworkImage({
           {size === "thumb" && <span className="sr-only">{t("stop.imageMissing")}</span>}
         </div>
       ) : (
-        // drop-shadow follows the painted area only, so the "frame" hugs the contained artwork.
-        <div className="h-full w-full [filter:drop-shadow(0_6px_14px_rgb(0_0_0/0.14))]">
+        // Square, unshadowed artwork in original proportions (DESIGN_SYSTEM §6).
+        <div className="h-full w-full">
           <ArtworkPlaceholder
             imageKey={artwork.imageKey as string}
             aspect={artwork.aspect}

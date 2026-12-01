@@ -392,8 +392,61 @@ const seeds: ArtworkSeed[] = [
   },
 ];
 
+/** Plain-language versions (demo content; observation only, no factual claims). */
+const simple: Record<string, Artwork["simple"]> = {
+  d01: {
+    en: "Warm blocks of colour with one bright patch at the top, like light coming through a window.",
+    es: "Bloques de color cálido con una zona clara arriba, como luz que entra por una ventana.",
+  },
+  d02: {
+    en: "Four blue arches in a row. One is a little darker: see if you can spot it.",
+    es: "Cuatro arcos azules en fila. Uno es algo más oscuro: intenta encontrarlo.",
+  },
+  d03: {
+    en: "Two simple shapes lean towards each other, like two people talking.",
+    es: "Dos formas sencillas se inclinan una hacia otra, como dos personas hablando.",
+  },
+  d04: {
+    en: "A grid of lines, like a city map, with one thick line cutting across it.",
+    es: "Una cuadrícula de líneas, como un plano de ciudad, con una línea gruesa que la cruza.",
+  },
+  d05: {
+    en: "Red rectangles overlap. Where they meet, the colour gets stronger.",
+    es: "Rectángulos rojos superpuestos. Donde se cruzan, el color se intensifica.",
+  },
+  d06: {
+    en: "Stripes of blue-green with one bright line, like a horizon after rain.",
+    es: "Franjas verde azulado con una línea luminosa, como un horizonte tras la lluvia.",
+  },
+  d07: {
+    en: "Three simple figures of different heights standing together.",
+    es: "Tres figuras sencillas de distintas alturas, juntas.",
+  },
+  d08: {
+    en: "A wide, quiet picture with one thin gold line near the bottom.",
+    es: "Una imagen amplia y tranquila con una fina línea dorada abajo.",
+  },
+  d09: {
+    en: "Simple shapes on a table: they start to look like everyday objects.",
+    es: "Formas simples sobre una mesa que empiezan a parecer objetos cotidianos.",
+  },
+  d10: {
+    en: "Pink marks on a dark background, repeating like a rhythm.",
+    es: "Trazos rosas sobre fondo oscuro que se repiten como un ritmo.",
+  },
+  d11: {
+    en: "A dark doorway with light inside and a hint of another room.",
+    es: "Una puerta oscura con luz dentro y la sugerencia de otra habitación.",
+  },
+  d12: {
+    en: "Green and coral shapes like a garden seen from above, with a path through it.",
+    es: "Formas verdes y coral como un jardín visto desde arriba, con un camino.",
+  },
+};
+
 export const artworks: Artwork[] = seeds.map((s) => ({
   ...s,
+  simple: simple[s.id] ?? s.notice,
   collectionId: DEMO_COLLECTION_ID,
   dateLabel: null,
   medium: null,
