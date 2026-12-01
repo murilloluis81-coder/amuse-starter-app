@@ -22,6 +22,10 @@ const buttonVariants = cva(
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        // amuse touch sizes (docs/DESIGN.md §5: ≥44px targets, 48–52px preferred for primary)
+        touch: "h-12 rounded-[10px] px-6 text-[15px]",
+        "touch-sm": "h-11 rounded-[10px] px-4 text-[15px]",
+        "icon-touch": "h-11 w-11 rounded-[10px]",
       },
     },
     defaultVariants: {

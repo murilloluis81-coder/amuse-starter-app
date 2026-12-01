@@ -10,33 +10,142 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as JournalRouteImport } from './routes/journal'
+import { Route as PlanRouteImport } from './routes/plan'
+import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
+import { Route as RoutesIndexRouteImport } from './routes/routes/index'
+import { Route as SharedTokenRouteImport } from './routes/shared/$token'
+import { Route as VisitsVisitIdRouteImport } from './routes/visits/$visitId'
+import { Route as RoutesRouteIdIndexRouteImport } from './routes/routes/$routeId/index'
+import { Route as RoutesRouteIdStopsStopIdRouteImport } from './routes/routes/$routeId/stops/$stopId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JournalRoute = JournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
+  id: '/collections/$collectionId',
+  path: '/collections/$collectionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutesIndexRoute = RoutesIndexRouteImport.update({
+  id: '/routes/',
+  path: '/routes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedTokenRoute = SharedTokenRouteImport.update({
+  id: '/shared/$token',
+  path: '/shared/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisitsVisitIdRoute = VisitsVisitIdRouteImport.update({
+  id: '/visits/$visitId',
+  path: '/visits/$visitId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutesRouteIdIndexRoute = RoutesRouteIdIndexRouteImport.update({
+  id: '/routes/$routeId/',
+  path: '/routes/$routeId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutesRouteIdStopsStopIdRoute =
+  RoutesRouteIdStopsStopIdRouteImport.update({
+    id: '/routes/$routeId/stops/$stopId',
+    path: '/routes/$routeId/stops/$stopId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/journal': typeof JournalRoute
+  '/plan': typeof PlanRoute
+  '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/shared/$token': typeof SharedTokenRoute
+  '/visits/$visitId': typeof VisitsVisitIdRoute
+  '/routes/': typeof RoutesIndexRoute
+  '/routes/$routeId/': typeof RoutesRouteIdIndexRoute
+  '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/journal': typeof JournalRoute
+  '/plan': typeof PlanRoute
+  '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/shared/$token': typeof SharedTokenRoute
+  '/visits/$visitId': typeof VisitsVisitIdRoute
+  '/routes': typeof RoutesIndexRoute
+  '/routes/$routeId': typeof RoutesRouteIdIndexRoute
+  '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/journal': typeof JournalRoute
+  '/plan': typeof PlanRoute
+  '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/shared/$token': typeof SharedTokenRoute
+  '/visits/$visitId': typeof VisitsVisitIdRoute
+  '/routes/': typeof RoutesIndexRoute
+  '/routes/$routeId/': typeof RoutesRouteIdIndexRoute
+  '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/journal'
+    | '/plan'
+    | '/collections/$collectionId'
+    | '/shared/$token'
+    | '/visits/$visitId'
+    | '/routes/'
+    | '/routes/$routeId/'
+    | '/routes/$routeId/stops/$stopId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/journal'
+    | '/plan'
+    | '/collections/$collectionId'
+    | '/shared/$token'
+    | '/visits/$visitId'
+    | '/routes'
+    | '/routes/$routeId'
+    | '/routes/$routeId/stops/$stopId'
+  id:
+    | '__root__'
+    | '/'
+    | '/journal'
+    | '/plan'
+    | '/collections/$collectionId'
+    | '/shared/$token'
+    | '/visits/$visitId'
+    | '/routes/'
+    | '/routes/$routeId/'
+    | '/routes/$routeId/stops/$stopId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  JournalRoute: typeof JournalRoute
+  PlanRoute: typeof PlanRoute
+  CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
+  SharedTokenRoute: typeof SharedTokenRoute
+  VisitsVisitIdRoute: typeof VisitsVisitIdRoute
+  RoutesIndexRoute: typeof RoutesIndexRoute
+  RoutesRouteIdIndexRoute: typeof RoutesRouteIdIndexRoute
+  RoutesRouteIdStopsStopIdRoute: typeof RoutesRouteIdStopsStopIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +157,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journal': {
+      id: '/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof JournalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$collectionId': {
+      id: '/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/collections/$collectionId'
+      preLoaderRoute: typeof CollectionsCollectionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routes/': {
+      id: '/routes/'
+      path: '/routes'
+      fullPath: '/routes/'
+      preLoaderRoute: typeof RoutesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared/$token': {
+      id: '/shared/$token'
+      path: '/shared/$token'
+      fullPath: '/shared/$token'
+      preLoaderRoute: typeof SharedTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visits/$visitId': {
+      id: '/visits/$visitId'
+      path: '/visits/$visitId'
+      fullPath: '/visits/$visitId'
+      preLoaderRoute: typeof VisitsVisitIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routes/$routeId/': {
+      id: '/routes/$routeId/'
+      path: '/routes/$routeId'
+      fullPath: '/routes/$routeId/'
+      preLoaderRoute: typeof RoutesRouteIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routes/$routeId/stops/$stopId': {
+      id: '/routes/$routeId/stops/$stopId'
+      path: '/routes/$routeId/stops/$stopId'
+      fullPath: '/routes/$routeId/stops/$stopId'
+      preLoaderRoute: typeof RoutesRouteIdStopsStopIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  JournalRoute: JournalRoute,
+  PlanRoute: PlanRoute,
+  CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
+  SharedTokenRoute: SharedTokenRoute,
+  VisitsVisitIdRoute: VisitsVisitIdRoute,
+  RoutesIndexRoute: RoutesIndexRoute,
+  RoutesRouteIdIndexRoute: RoutesRouteIdIndexRoute,
+  RoutesRouteIdStopsStopIdRoute: RoutesRouteIdStopsStopIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
