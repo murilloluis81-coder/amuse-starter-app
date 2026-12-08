@@ -51,14 +51,15 @@ async function withModel(
   if (!geminiConfigured()) return fallback();
   if (!allow()) return { ...fallback(), fallback: "rate-limit" };
   try {
+    let draft: unknown;
+    let searchFailed = false;
     if (questionLanguage) {
       let webAnswer: { text: string; research: GuideWebResearch | undefined } | undefined;
       if (tavilyConfigured()) {
-        try {
-          webAnswer = await researchWithTavily(prompt, questionLanguage);
-        } catch (err) {
-          console.error("[guide] web research failed:", err instanceof Error ? err.name : "unknown error");
-        }
+        const planned = await researchWithTavily(prompt, questionLanguage);
+        draft = planned?.draft;
+        webAnswer = planned?.webAnswer;
+        searchFailed = planned?.searchFailed === true;
       } else if (geminiWebSearchEnabled()) {
         webAnswer = await generateWebAnswer(prompt);
       }
@@ -75,8 +76,14 @@ async function withModel(
     }
     const allowOpenQuestions = questionLanguage !== undefined;
     const schema = allowOpenQuestions ? ASK_ANSWER_SCHEMA : ANSWER_SCHEMA;
-    const checked = validateAnswer(ctx, await generateJson(prompt, schema), allowOpenQuestions);
+    const checkedDraft = validateAnswer(ctx, draft, allowOpenQuestions);
+    const checked = checkedDraft.ok
+      ? checkedDraft
+      : validateAnswer(ctx, await generateJson(prompt, schema), allowOpenQuestions);
     if (!checked.ok) return { ...fallback(), fallback: "invalid-output" };
+    if (searchFailed && checked.status === "insufficient-evidence") {
+      return { ...fallback(), fallback: "error" };
+    }
     const mode =
       checked.status === "historical-context"
         ? "historical-context"
@@ -124,7 +131,7 @@ export const askGuide = createServerFn({ method: "POST" })
     const ctx = buildContext(data.artworkId);
     if (!ctx) return NOT_FOUND;
     const fallback = (): GuideReply => {
-      const hit = extractiveAnswer(ctx, data.question);
+      const hit = extractiveAnswer(ctx, data.question, data.lang);
       return hit
         ? {
             status: "answered",
