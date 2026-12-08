@@ -191,3 +191,55 @@ export const personalizeVisit = createServerFn({ method: "POST" })
       return deterministic;
     }
   });
+
+const DRAFT_SCHEMA = {
+  type: "object",
+  properties: { title: { type: "string" }, caption: { type: "string" } },
+  required: ["title", "caption"],
+  additionalProperties: false,
+} as const;
+
+export interface DraftReply {
+  title: string;
+  caption: string;
+  ok: boolean;
+}
+
+/**
+ * Editable post suggestion from the works the visitor explored. Only public artwork records
+ * are sent (titles, artists, short descriptions); the private note never leaves the device.
+ */
+export const draftPost = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      collectionId: z.string().max(200),
+      artworkIds: z.array(z.string().max(200)).max(12),
+      lang: langSchema,
+    }),
+  )
+  .handler(async ({ data }): Promise<DraftReply> => {
+    const venue = getCollection(data.collectionId);
+    const works = data.artworkIds
+      .map((id) => allArtworks.find((a) => a.id === id && a.collectionId === venue?.id))
+      .filter((a) => a !== undefined);
+    const empty = { title: "", caption: "", ok: false };
+    if (!venue || !works.length) return empty;
+    const { geminiConfigured, generateJson } = await import("./gemini.server");
+    if (!geminiConfigured() || !allow()) return empty;
+    const prompt = `Suggest a post title and caption for a museum visit, for the visitor to edit before sharing.
+Museum: ${venue.title.en}, Madrid.
+Works the visitor marked as explored:
+${works.map((a) => `- ${a.title.en} by ${a.creator ?? "unknown artist"}: ${a.summary.en.slice(0, 200)}`).join("\n")}
+
+Rules: write in ${data.lang === "es" ? "Spanish" : "English"}. Title at most 60 characters, warm and specific, no emojis. Caption at most 2 sentences (max 220 characters), mentioning one or two of the works by title; describe what can be seen, using only the details above; do not invent feelings, people or events; no hashtags.
+Return JSON {"title": "...", "caption": "..."}.`;
+    try {
+      const raw = (await generateJson(prompt, DRAFT_SCHEMA)) as Partial<DraftReply>;
+      const title = typeof raw.title === "string" ? raw.title.trim().slice(0, 80) : "";
+      const caption = typeof raw.caption === "string" ? raw.caption.trim().slice(0, 600) : "";
+      return title ? { title, caption, ok: true } : empty;
+    } catch (err) {
+      console.error("[guide] draft failed:", err instanceof Error ? err.message : err);
+      return empty;
+    }
+  });

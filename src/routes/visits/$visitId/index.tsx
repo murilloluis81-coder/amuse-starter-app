@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, ImagePlus, Loader2, Lock, SearchX, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { DataBadge } from "@/components/amuse/app-shell";
 import { HydrationGate, Page, Stat, StateMessage } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { StopStatus } from "@/domain/types";
+import { downscale, loadPhotos, MAX_PHOTOS, savePhotos } from "@/features/visit-photos";
 import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 import { catalogueService } from "@/services";
@@ -37,12 +38,16 @@ function VisitReview() {
   const visit = state.visits[visitId];
   const [note, setNote] = useState(visit?.reflection ?? "");
   const [rating, setRating] = useState<number | null>(visit?.rating ?? null);
-  const [photos, setPhotos] = useState<string[]>([]);
+  // Photos are downscaled on the device and kept for this browser session (never uploaded),
+  // so they are still there when the visitor creates a post.
+  const [photos, setPhotosState] = useState<string[]>(() => loadPhotos(visitId));
+  const setPhotos = (update: (p: string[]) => string[]) =>
+    setPhotosState((p) => {
+      const next = update(p);
+      savePhotos(visitId, next);
+      return next;
+    });
   const [status, setStatus] = useState<"idle" | "saving" | "failed">("idle");
-
-  // Photo previews live in memory only; every URL created is released when leaving the page.
-  const created = useRef<string[]>([]);
-  useEffect(() => () => created.current.forEach((p) => URL.revokeObjectURL(p)), []);
 
   if (!visit) {
     return (
@@ -235,7 +240,7 @@ function VisitReview() {
             {photos.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {photos.map((src, i) => (
-                  <li key={src} className="relative">
+                  <li key={i} className="relative">
                     <img src={src} alt="" className="size-20 object-cover" />
                     <button
                       type="button"
@@ -261,14 +266,14 @@ function VisitReview() {
                 accept="image/*"
                 multiple
                 className="sr-only"
-                onChange={(e) => {
-                  const room = Math.max(0, 6 - photos.length);
-                  const urls = Array.from(e.target.files ?? [])
-                    .slice(0, room)
-                    .map((f) => URL.createObjectURL(f));
-                  created.current.push(...urls);
-                  setPhotos((p) => [...p, ...urls]);
+                onChange={async (e) => {
+                  const room = Math.max(0, MAX_PHOTOS - photos.length);
+                  const files = Array.from(e.target.files ?? []).slice(0, room);
                   e.target.value = "";
+                  const added = (await Promise.allSettled(files.map((f) => downscale(f))))
+                    .filter((r): r is PromiseFulfilledResult<string> => r.status === "fulfilled")
+                    .map((r) => r.value);
+                  if (added.length) setPhotos((p) => [...p, ...added]);
                 }}
               />
             </label>

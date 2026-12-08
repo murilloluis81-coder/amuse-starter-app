@@ -54,7 +54,7 @@ function useNavItems() {
       label: t("nav.visit"),
       icon: RouteIcon,
       match: (p: string) =>
-        p === "/" || p.startsWith("/visit") || p.startsWith("/routes") || p.startsWith("/plan"),
+        p === "/" || p === "/visit" || p.startsWith("/routes") || p.startsWith("/plan"),
     },
     {
       to: "/feed",

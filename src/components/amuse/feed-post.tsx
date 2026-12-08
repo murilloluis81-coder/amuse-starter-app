@@ -17,6 +17,8 @@ export interface FeedPostData {
   title: string;
   museum: string;
   coverArtworkId: string | null;
+  /** A visitor photo used as the cover instead of an artwork. */
+  coverPhoto?: string | null;
   stats: { value: string; label: string }[];
   caption: string;
   artworkIds: string[];
@@ -75,7 +77,11 @@ export function FeedPost({
       <h3 className="mt-4 text-[20px] leading-[1.25] md:text-[24px]">{post.title}</h3>
       <p className="text-[14px] text-ink-muted">{post.museum}</p>
 
-      {cover && <ArtworkImage artwork={cover} size="card" className="mt-4 aspect-[4/3]" />}
+      {post.coverPhoto ? (
+        <img src={post.coverPhoto} alt="" className="mt-4 aspect-[4/3] w-full object-cover" />
+      ) : (
+        cover && <ArtworkImage artwork={cover} size="card" className="mt-4 aspect-[4/3]" />
+      )}
 
       {post.stats.length > 0 && (
         <dl className="mt-4 flex gap-10">

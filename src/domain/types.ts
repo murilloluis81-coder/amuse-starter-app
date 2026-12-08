@@ -274,6 +274,8 @@ export interface Post {
   title: string;
   caption: string;
   coverArtworkId: string | null;
+  /** Visitor photo chosen as cover (downscaled data URL, kept on this device). */
+  coverPhoto?: string | null;
   showDuration: boolean;
   showWorks: boolean;
   audience: "only-me" | "followers" | "public";

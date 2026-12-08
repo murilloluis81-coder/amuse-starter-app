@@ -1,15 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, SearchX } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Download, Loader2, SearchX, Share2, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
-import { Logo } from "@/components/amuse/app-shell";
 import { FeedPost, type FeedPostData } from "@/components/amuse/feed-post";
 import { HydrationGate, OptionCard, Page, StateMessage } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { Post } from "@/domain/types";
+import { renderShareCard, saveBlob, shareOrSave } from "@/features/share-card";
+import { loadPhotos } from "@/features/visit-photos";
+import { draftPost } from "@/guide/guide.functions";
 import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 import { catalogueService } from "@/services";
@@ -18,8 +20,8 @@ import { useDemo } from "@/state/demo-store";
 export const Route = createFileRoute("/visits/$visitId/post")({
   head: () => ({
     meta: [
-      { title: "Create a post — amuse" },
-      { name: "description", content: "Turn a visit into a post (design preview)." },
+      { title: "Share your visit — amuse" },
+      { name: "description", content: "Turn a visit into a share card or a private post." },
     ],
   }),
   component: () => (
@@ -29,21 +31,81 @@ export const Route = createFileRoute("/visits/$visitId/post")({
   ),
 });
 
-/** Composer prefilled only from facts of this visit; nothing posts automatically (DESIGN_SYSTEM §10). */
+type Cover = { kind: "photo"; index: number } | { kind: "artwork"; id: string } | null;
+
+/**
+ * One place to finish sharing: pick a cover (your photos or a work you explored), edit the
+ * title and caption (optionally AI-suggested), choose stats, then share the card through the
+ * device's share sheet or save it. Nothing posts automatically (DESIGN_SYSTEM §10).
+ */
 function Composer() {
   const { visitId } = Route.useParams();
-  const { t, loc } = useT();
+  const { t, loc, lang } = useT();
   const navigate = useNavigate();
   const { state, createPost } = useDemo();
   const visit = state.visits[visitId];
   const explored = visit?.stops.filter((s) => s.status === "visited").map((s) => s.artworkId) ?? [];
+  const photos = useMemo(() => loadPhotos(visitId), [visitId]);
+  const firstArtWithImage = explored.find((id) => catalogueService.getArtwork(id)?.image);
+  const [cover, setCover] = useState<Cover>(
+    photos.length
+      ? { kind: "photo", index: 0 }
+      : explored.length
+        ? { kind: "artwork", id: firstArtWithImage ?? explored[0]! }
+        : null,
+  );
   const [title, setTitle] = useState("");
   const [caption, setCaption] = useState("");
-  const [cover, setCover] = useState<string | null>(explored[0] ?? null);
   const [showDuration, setShowDuration] = useState(visit?.durationMinutes != null);
   const [showWorks, setShowWorks] = useState(true);
   const [audience, setAudience] = useState<Post["audience"]>("only-me");
   const [status, setStatus] = useState<"idle" | "saving" | "failed" | "needTitle">("idle");
+  const [drafting, setDrafting] = useState<"idle" | "busy" | "failed">("idle");
+  const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
+  const [sharing, setSharing] = useState(false);
+
+  const collection = visit ? catalogueService.getCollection(visit.collectionId) : undefined;
+  const museum = `${collection ? loc(collection.title) : ""} · Madrid`;
+  const stats: FeedPostData["stats"] = [];
+  if (visit && showDuration && visit.durationMinutes != null) {
+    stats.push({
+      value: t("common.minutes", { n: visit.durationMinutes }),
+      label: t("review.duration"),
+    });
+  }
+  if (showWorks) stats.push({ value: String(explored.length), label: t("review.works") });
+  const coverArt = cover?.kind === "artwork" ? catalogueService.getArtwork(cover.id) : undefined;
+  const coverSrc =
+    cover?.kind === "photo" ? (photos[cover.index] ?? null) : (coverArt?.image?.url ?? null);
+  const cardTitle = title.trim() || t("post.titlePlaceholder");
+  const statsKey = JSON.stringify(stats);
+
+  // Re-render the share card (debounced) whenever its inputs change.
+  useEffect(() => {
+    let cancelled = false;
+    const id = setTimeout(async () => {
+      try {
+        const blob = await renderShareCard({
+          coverSrc,
+          coverKind: cover?.kind ?? null,
+          title: cardTitle,
+          museum,
+          stats: JSON.parse(statsKey) as FeedPostData["stats"],
+        });
+        if (cancelled) return;
+        setCard((old) => {
+          if (old) URL.revokeObjectURL(old.url);
+          return { blob, url: URL.createObjectURL(blob) };
+        });
+      } catch {
+        if (!cancelled) setCard(null);
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [coverSrc, cover?.kind, cardTitle, museum, statsKey]);
 
   if (!visit) {
     return (
@@ -64,30 +126,31 @@ function Composer() {
     );
   }
 
-  const collection = catalogueService.getCollection(visit.collectionId);
-  const museum = `${collection ? loc(collection.title) : ""} · Madrid`;
-  const stats: FeedPostData["stats"] = [];
-  if (showDuration && visit.durationMinutes != null) {
-    stats.push({
-      value: t("common.minutes", { n: visit.durationMinutes }),
-      label: t("review.duration"),
-    });
-  }
-  if (showWorks) stats.push({ value: String(explored.length), label: t("review.works") });
+  const filename = `amuse-${(collection?.title.en ?? "visit").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
 
-  const preview: FeedPostData = {
-    id: "preview",
-    author: state.demoProfile ? t("profile.demo") : t("profile.guest"),
-    initials: "Y",
-    date: visit.finishedAt,
-    audience,
-    title: title || t("post.titlePlaceholder"),
-    museum,
-    coverArtworkId: cover,
-    stats,
-    caption,
-    artworkIds: explored,
-  };
+  async function share() {
+    if (!card) return;
+    setSharing(true);
+    const result = await shareOrSave(card.blob, filename, cardTitle);
+    setSharing(false);
+    if (result === "saved") toast(t("post.cardSaved"));
+  }
+
+  async function suggest() {
+    setDrafting("busy");
+    try {
+      const r = await draftPost({
+        data: { collectionId: visit!.collectionId, artworkIds: explored.slice(0, 12), lang },
+      });
+      if (!r.ok) return setDrafting("failed");
+      setTitle(r.title);
+      setCaption(r.caption);
+      setDrafting("idle");
+      if (status === "needTitle") setStatus("idle");
+    } catch {
+      setDrafting("failed");
+    }
+  }
 
   async function savePrivately() {
     if (!title.trim()) return setStatus("needTitle");
@@ -97,7 +160,8 @@ function Composer() {
         visitId,
         title: title.trim(),
         caption: caption.trim(),
-        coverArtworkId: cover,
+        coverArtworkId: cover?.kind === "artwork" ? cover.id : null,
+        coverPhoto: cover?.kind === "photo" ? (photos[cover.index] ?? null) : null,
         showDuration,
         showWorks,
         audience: "only-me",
@@ -109,6 +173,21 @@ function Composer() {
     }
   }
 
+  const preview: FeedPostData = {
+    id: "preview",
+    author: state.demoProfile ? t("profile.demo") : t("profile.guest"),
+    initials: "Y",
+    date: visit.finishedAt,
+    audience,
+    title: cardTitle,
+    museum,
+    coverArtworkId: cover?.kind === "artwork" ? cover.id : null,
+    coverPhoto: cover?.kind === "photo" ? (photos[cover.index] ?? null) : null,
+    stats,
+    caption,
+    artworkIds: explored,
+  };
+
   return (
     <Page>
       <Link
@@ -118,15 +197,105 @@ function Composer() {
       >
         <ArrowLeft aria-hidden className="size-4" /> {t("review.title")}
       </Link>
-      <h1 className="mt-2 text-[32px] leading-[1.12] md:text-[44px]">{t("post.title")}</h1>
-      <p className="mt-2 max-w-[640px] text-ink-muted">{t("post.intro")}</p>
+      <h1 className="mt-2 text-[32px] leading-[1.12] md:text-[44px]">{t("post.shareTitle")}</h1>
+      <p className="mt-2 max-w-[640px] text-ink-muted">{t("post.shareIntro")}</p>
 
       <div className="mt-8 grid gap-12 md:grid-cols-[1fr_1fr]">
-        <form className="space-y-7" onSubmit={(e) => e.preventDefault()}>
+        <div className="space-y-8">
+          {/* 1. Cover */}
+          <fieldset>
+            <legend className="text-[20px] font-bold tracking-[-0.02em]">{t("post.cover")}</legend>
+            <p className="text-[14px] text-ink-muted">{t("post.coverHint2")}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {photos.map((src, i) => (
+                <label
+                  key={`p${i}`}
+                  className="cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cobalt"
+                >
+                  <input
+                    type="radio"
+                    name="cover"
+                    className="sr-only"
+                    checked={cover?.kind === "photo" && cover.index === i}
+                    onChange={() => setCover({ kind: "photo", index: i })}
+                  />
+                  <span className="sr-only">{t("post.yourPhoto", { n: i + 1 })}</span>
+                  <img
+                    src={src}
+                    alt=""
+                    className={cn(
+                      "size-20 object-cover",
+                      cover?.kind === "photo" &&
+                        cover.index === i &&
+                        "outline outline-2 outline-offset-2 outline-cobalt",
+                    )}
+                  />
+                </label>
+              ))}
+              {explored.map((id) => {
+                const art = catalogueService.getArtwork(id);
+                if (!art) return null;
+                const on = cover?.kind === "artwork" && cover.id === id;
+                return (
+                  <label
+                    key={id}
+                    className="cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cobalt"
+                  >
+                    <input
+                      type="radio"
+                      name="cover"
+                      className="sr-only"
+                      checked={on}
+                      onChange={() => setCover({ kind: "artwork", id })}
+                    />
+                    <span className="sr-only">{loc(art.title)}</span>
+                    <ArtworkImage
+                      artwork={art}
+                      size="thumb"
+                      className={cn(
+                        "size-20",
+                        on && "outline outline-2 outline-offset-2 outline-cobalt",
+                      )}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+            {!photos.length && (
+              <p className="mt-2 text-[13px] text-ink-muted">
+                {t("post.noPhotos")}{" "}
+                <Link
+                  to="/visits/$visitId"
+                  params={{ visitId }}
+                  className="text-cobalt underline underline-offset-2"
+                >
+                  {t("review.addPhotos")}
+                </Link>
+              </p>
+            )}
+          </fieldset>
+
+          {/* 2. Words */}
           <div>
-            <label htmlFor="post-title" className="block text-[15px] font-bold">
-              {t("post.fieldTitle")}
-            </label>
+            <div className="flex items-end justify-between gap-3">
+              <label htmlFor="post-title" className="block text-[15px] font-bold">
+                {t("post.fieldTitle")}
+              </label>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 text-cobalt"
+                onClick={suggest}
+                disabled={drafting === "busy" || !explored.length}
+              >
+                {drafting === "busy" ? (
+                  <Loader2 aria-hidden className="animate-spin" />
+                ) : (
+                  <Sparkles aria-hidden />
+                )}
+                {t("post.suggest")}
+              </Button>
+            </div>
             <input
               id="post-title"
               value={title}
@@ -140,14 +309,17 @@ function Composer() {
               placeholder={t("post.titlePlaceholder")}
               className="mt-2 h-12 w-full rounded-[6px] border border-control-line bg-canvas px-3 text-[16px] aria-[invalid=true]:border-danger"
             />
+            {drafting === "failed" && (
+              <p role="status" className="mt-2 text-[13px] text-ink-muted">
+                {t("post.suggestFailed")}
+              </p>
+            )}
             {status === "needTitle" && (
               <p id="title-error" role="alert" className="mt-2 text-[14px] text-danger">
                 {t("post.needTitle")}
               </p>
             )}
-          </div>
-          <div>
-            <label htmlFor="post-caption" className="block text-[15px] font-bold">
+            <label htmlFor="post-caption" className="mt-5 block text-[15px] font-bold">
               {t("post.caption")}
             </label>
             <textarea
@@ -160,42 +332,7 @@ function Composer() {
             />
           </div>
 
-          {explored.length > 0 && (
-            <fieldset>
-              <legend className="text-[15px] font-bold">{t("post.cover")}</legend>
-              <p className="text-[14px] text-ink-muted">{t("post.coverHint")}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {explored.map((id) => {
-                  const art = catalogueService.getArtwork(id);
-                  if (!art) return null;
-                  return (
-                    <label
-                      key={id}
-                      className="cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cobalt"
-                    >
-                      <input
-                        type="radio"
-                        name="cover"
-                        className="sr-only"
-                        checked={cover === id}
-                        onChange={() => setCover(id)}
-                      />
-                      <span className="sr-only">{loc(art.title)}</span>
-                      <ArtworkImage
-                        artwork={art}
-                        size="thumb"
-                        className={cn(
-                          "size-20",
-                          cover === id ? "outline outline-2 outline-offset-2 outline-cobalt" : "",
-                        )}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-
+          {/* 3. Stats */}
           <fieldset>
             <legend className="text-[15px] font-bold">{t("post.stats")}</legend>
             <div className="mt-3 space-y-3">
@@ -211,128 +348,104 @@ function Composer() {
               </label>
             </div>
           </fieldset>
+        </div>
 
-          <fieldset>
-            <legend className="text-[15px] font-bold">{t("post.audience")}</legend>
-            <div className="mt-3 grid gap-2">
-              <OptionCard
-                name="audience"
-                value="only-me"
-                checked={audience === "only-me"}
-                onChange={() => setAudience("only-me")}
-                label={t("post.onlyMe")}
-              />
-              <OptionCard
-                name="audience"
-                value="followers"
-                checked={audience === "followers"}
-                onChange={() => setAudience("followers")}
-                label={t("post.followers")}
-              />
-              <OptionCard
-                name="audience"
-                value="public"
-                checked={audience === "public"}
-                onChange={() => setAudience("public")}
-                label={t("post.public")}
-              />
-            </div>
-            {audience !== "only-me" && (
-              <p className="mt-3 text-[14px] text-ink-muted">{t("post.notConnected")}</p>
-            )}
-          </fieldset>
-
-          {status === "failed" && (
-            <p role="alert" className="text-danger">
-              {t("save.failed")}
-            </p>
-          )}
-          {audience === "only-me" ? (
-            <Button size="touch" onClick={savePrivately} disabled={status === "saving"}>
-              {status === "saving" && <Loader2 aria-hidden className="animate-spin" />}
-              {status === "failed" ? t("common.retry") : t("post.savePrivately")}
-            </Button>
-          ) : (
-            <Button size="touch" disabled aria-describedby="publish-note">
-              {t("post.publish")}
-            </Button>
-          )}
-          {audience !== "only-me" && (
-            <p id="publish-note" className="sr-only">
-              {t("post.notConnected")}
-            </p>
-          )}
-        </form>
-
-        <div className="space-y-10">
-          <section aria-labelledby="preview-title">
-            <h2
-              id="preview-title"
-              className="mb-4 text-[13px] font-bold tracking-normal text-ink-muted"
-            >
-              {t("post.preview")}
-            </h2>
-            <FeedPost post={preview} interactive={false} />
-          </section>
-
+        {/* Share card: the main output */}
+        <div className="space-y-6">
           <section aria-labelledby="card-title">
-            <h2
-              id="card-title"
-              className="mb-4 text-[13px] font-bold tracking-normal text-ink-muted"
-            >
-              {t("post.shareCard")}
+            <h2 id="card-title" className="text-[20px] leading-[1.25]">
+              {t("post.shareCard2")}
             </h2>
-            <ShareCard title={preview.title} museum={museum} stats={stats} artworkIds={explored} />
-            <p className="mt-3 text-[13px] text-ink-muted">{t("post.shareCardNote")}</p>
+            <div className="mx-auto mt-3 aspect-[4/5] w-full max-w-[360px] border border-line bg-frame">
+              {card ? (
+                <img
+                  src={card.url}
+                  alt={t("post.cardAlt", { title: cardTitle })}
+                  className="size-full object-contain"
+                />
+              ) : (
+                <div className="flex size-full items-center justify-center text-ink-muted">
+                  <Loader2 aria-hidden className="size-5 animate-spin" />
+                </div>
+              )}
+            </div>
+            <div className="mx-auto mt-4 flex max-w-[360px] gap-2">
+              <Button size="touch" className="flex-1" onClick={share} disabled={!card || sharing}>
+                <Share2 aria-hidden /> {t("post.shareCardBtn")}
+              </Button>
+              <Button
+                size="touch"
+                variant="outline"
+                onClick={() => card && saveBlob(card.blob, filename)}
+                disabled={!card}
+              >
+                <Download aria-hidden /> {t("post.saveImage")}
+              </Button>
+            </div>
+            <p className="mx-auto mt-2 max-w-[360px] text-[13px] text-ink-muted">
+              {t("post.instagramHint")}
+            </p>
           </section>
+
+          <details className="border-t border-line pt-4">
+            <summary className="min-h-11 cursor-pointer text-[15px] font-bold">
+              {t("post.alsoSave")}
+            </summary>
+            <div className="mt-4 space-y-4">
+              <FeedPost post={preview} interactive={false} />
+              <fieldset>
+                <legend className="text-[15px] font-bold">{t("post.audience")}</legend>
+                <div className="mt-3 grid gap-2">
+                  <OptionCard
+                    name="audience"
+                    value="only-me"
+                    checked={audience === "only-me"}
+                    onChange={() => setAudience("only-me")}
+                    label={t("post.onlyMe")}
+                  />
+                  <OptionCard
+                    name="audience"
+                    value="followers"
+                    checked={audience === "followers"}
+                    onChange={() => setAudience("followers")}
+                    label={t("post.followers")}
+                  />
+                  <OptionCard
+                    name="audience"
+                    value="public"
+                    checked={audience === "public"}
+                    onChange={() => setAudience("public")}
+                    label={t("post.public")}
+                  />
+                </div>
+                {audience !== "only-me" && (
+                  <p className="mt-3 text-[14px] text-ink-muted">{t("post.notConnected")}</p>
+                )}
+              </fieldset>
+              {status === "failed" && (
+                <p role="alert" className="text-danger">
+                  {t("save.failed")}
+                </p>
+              )}
+              {audience === "only-me" ? (
+                <Button
+                  size="touch"
+                  variant="outline"
+                  onClick={savePrivately}
+                  disabled={status === "saving"}
+                >
+                  {status === "saving" && <Loader2 aria-hidden className="animate-spin" />}
+                  {status === "failed" ? t("common.retry") : t("post.savePrivately")}
+                </Button>
+              ) : (
+                <Button size="touch" disabled>
+                  {t("post.publish")}
+                </Button>
+              )}
+            </div>
+          </details>
         </div>
       </div>
     </Page>
-  );
-}
-
-/** "Visit sequence" template at 4:5 (1080 × 1350): white, thumbnails, one cobalt connecting line. */
-function ShareCard({
-  title,
-  museum,
-  stats,
-  artworkIds,
-}: {
-  title: string;
-  museum: string;
-  stats: FeedPostData["stats"];
-  artworkIds: string[];
-}) {
-  return (
-    <div className="mx-auto flex aspect-[4/5] max-w-[340px] flex-col border border-line bg-canvas p-[6%]">
-      <p className="text-[22px] font-bold leading-[1.1] tracking-[-0.03em]">{title}</p>
-      <p className="mt-1 text-[12px] text-ink-muted">{museum}</p>
-      <div className="relative mt-5 flex-1">
-        <span aria-hidden className="absolute bottom-3 left-[18px] top-3 w-0.5 bg-cobalt" />
-        <ol className="relative flex h-full flex-col justify-around">
-          {artworkIds.slice(0, 4).map((id) => {
-            const art = catalogueService.getArtwork(id);
-            return art ? (
-              <li key={id} className="flex items-center gap-3">
-                <ArtworkImage artwork={art} size="thumb" className="size-10 shrink-0" />
-              </li>
-            ) : null;
-          })}
-        </ol>
-      </div>
-      {stats.length > 0 && (
-        <dl className="mt-4 flex gap-6">
-          {stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse">
-              <dt className="text-[10px] text-ink-muted">{s.label}</dt>
-              <dd className="text-[18px] font-bold leading-none">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div className="mt-4 border-t border-line pt-3">
-        <Logo className="w-[88px] md:w-[88px]" />
-      </div>
-    </div>
   );
 }
