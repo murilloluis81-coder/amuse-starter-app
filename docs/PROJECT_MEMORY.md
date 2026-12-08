@@ -66,6 +66,16 @@ Louisa initially asked to omit pictures pending permission, then confirmed on 8 
 
 Validation: 41 tests passed, including the 12 gallery-rule tests; desktop/mobile browser checks exercised discovery, known and recommendation survey branches, holidays, closing time, general and exhibition guides, step completion, artwork sources and preserved Prado selection. Official-picture follow-up: all 18 images loaded in the browser, including an artwork detail page; desktop/mobile screenshots checked, 41 tests passed and lint passed with existing warnings. Latest app build passed. Live display verification remains an external dependency.
 
+## Reina Sofía Madrid (8 December update)
+
+Louisa supplied a checked research pack with one main-site venue, 12 existing object updates, three optional illustrated works, three dated exhibitions and five editorial guides, plus four JPEGs and an image-credit file. The local repeatable import uses `madrid-reina-sofia`, merges by registration number or official URL and retains all 12 legacy public artwork IDs. The Fair is room hint 205.11; Spanish Dancer I is catalogue-only. The two Gathering records remain distinct.
+
+Discovery, the known-venue picker and the help recommendation branch now lead to a separate Reina Sofía collection looking experience. Survey interests and 30/45/60/90-minute budgets choose a guide that fits Europe/Madrid hours, Tuesday/annual closures, local-holiday rechecks, reduced Sunday hours, last admission 30 minutes before close and required gallery exit 15 minutes before close. Time is inside only; travel is separate. Explicitly selected other venues remain unchanged, and La Menesunda is excluded from automatic quick visits. Dated exhibition labels include their closing day. Published rooms remain hints, not navigation or live display confirmation.
+
+The Sabatini venue photo and Blanchard, Solana and Gris artwork photos use exact supplied `asset_path` matches, alt text, Wikimedia credits, source terms, licence links and resize-only notes. Works without a licensed bundle link to the museum; Guernica uses its official gigapixel viewer. Looking-guide completion is temporary and never becomes saved visit history.
+
+Validation: 53 tests passed, including repeated import, retained IDs, Guernica 30, Tuesday closure, Sunday admission/exit, ended exhibitions and survey-interest selection. Desktop/mobile browser checks covered discovery, the venue picker, all 15 records, guide checklist, closures, existing Guernica/Spanish Dancer links, supplied image loading/credits and horizontal overflow. No console errors; lint passed with eight pre-existing fast-refresh warnings.
+
 ## Remaining external dependencies
 
 Real approved images and wordmark; final museum content audit; route-ready room data; any image reuse permissions; provider account and budget; actual repository setup; additional language reviewers; named content/build/evaluation owners. Phase 0 can proceed with declared fixtures while these are resolved.

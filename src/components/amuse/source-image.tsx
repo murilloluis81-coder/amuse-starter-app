@@ -41,6 +41,33 @@ export function SourceImage({
       </div>
       <figcaption className="mt-2 text-[11px] leading-snug text-ink-muted">
         {image.credit}
+        {image.licenceLabel && (
+          <>
+            {" · "}
+            {image.licenceUrl ? (
+              <a
+                href={image.licenceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                {image.licenceLabel}
+              </a>
+            ) : (
+              image.licenceLabel
+            )}
+          </>
+        )}
+        {" · "}
+        <a
+          href={image.sourcePage}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
+        >
+          {t("image.originalTerms")}
+        </a>
+        {image.changes && <span className="mt-1 block">{image.changes}</span>}
       </figcaption>
     </figure>
   );

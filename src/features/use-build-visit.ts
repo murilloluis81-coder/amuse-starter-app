@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 
 import { toPreferences } from "@/data/survey-config";
 import { OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
 import type { PlanResult, SurveyDraft } from "@/domain/types";
 import { plannerService } from "@/services";
 import { useDemo } from "@/state/demo-store";
@@ -21,8 +22,8 @@ export function useBuildVisit() {
   const busy = useRef(false);
 
   async function build(draft: SurveyDraft, venueId: string) {
-    if (venueId === OPERA_ID) {
-      void navigate({ to: "/collections/$collectionId", params: { collectionId: OPERA_ID } });
+    if (venueId === OPERA_ID || venueId === REINA_ID) {
+      void navigate({ to: "/collections/$collectionId", params: { collectionId: venueId } });
       return;
     }
     if (busy.current) return;

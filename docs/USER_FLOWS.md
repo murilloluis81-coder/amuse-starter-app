@@ -4,16 +4,16 @@ Editable routes below are implementation defaults. User-facing views must remain
 
 ## Routes
 
-| View | Suggested path | Contents and primary action |
-| --- | --- | --- |
-| Explore | / | Route-ready collection, discovery-only coverage, Plan my visit |
-| Collection | /collections/:id | Scope, themes, source access, coverage, start planning |
-| Preferences | /plan | Interests, familiarity, time, pace, language; Generate my route |
-| Route | /routes/:id | Stops, rooms, estimated breakdown; Start visit / Save |
-| Artwork stop | /routes/:id/stops/:stopId | Explanation, observation, deeper context, sources, chat |
-| Journal | /journal | Planned routes and completed visits |
-| Visit summary | /visits/:id | Visited/skipped works, reflection, share preview |
-| Shared summary | /shared/:token | Explicitly shared read-only fields only; unavailable state |
+| View           | Suggested path            | Contents and primary action                                     |
+| -------------- | ------------------------- | --------------------------------------------------------------- |
+| Explore        | /                         | Route-ready collection, discovery-only coverage, Plan my visit  |
+| Collection     | /collections/:id          | Scope, themes, source access, coverage, start planning          |
+| Preferences    | /plan                     | Interests, familiarity, time, pace, language; Generate my route |
+| Route          | /routes/:id               | Stops, rooms, estimated breakdown; Start visit / Save           |
+| Artwork stop   | /routes/:id/stops/:stopId | Explanation, observation, deeper context, sources, chat         |
+| Journal        | /journal                  | Planned routes and completed visits                             |
+| Visit summary  | /visits/:id               | Visited/skipped works, reflection, share preview                |
+| Shared summary | /shared/:token            | Explicitly shared read-only fields only; unavailable state      |
 
 Account and sources can be sheets rather than full pages. Chat is anchored to the current artwork. Avoid a detached generic chatbot page.
 
@@ -56,3 +56,11 @@ Guest and demo profile; valid/invalid quiz; route loading and no fit; selected/v
 Discover Madrid → Opera Gallery Madrid → choose Madrid date, optional time and minutes inside → longest fitting looking guide → Start looking guide → explicitly mark/unmark looking steps. This is a separate temporary self-guided checklist, not the room-route planner or saved visit history. The known-venue survey accepts Opera and hands off to this view. The help branch offers Quick gallery visit for a fitting 15–45-minute slot; closed/holiday/too-short slots omit it without hiding discovery. Optional date/time also appears on the shared time question.
 
 Exhibitions derive On view / Upcoming / Past from the selected date, including closing days. Outside a listed exhibition show the current-display reminder and, if open long enough, the general 15-minute guide. Artwork-example links open `/artworks/:artworkId` with medium/dimensions, artist/exhibition context, supplied looking prompts and source sheets. Always ask visitors to confirm display on arrival. Official gallery, exhibition and artwork pictures with visible source credits, following Louisa’s permission confirmation; no live inventory, indoor navigation, travel estimate, ticket price or accessibility promise.
+
+## Reina Sofía self-guided collection visit (8 December)
+
+Discover Madrid → Reina Sofía → selected Madrid date, optional time and 30/45/60/90 minutes inside → best interest-matched fitting editorial guide → optional temporary checklist. The known-venue branch retains Reina Sofía when selected; the help branch only suggests it when a guide fits. Another explicitly selected venue is never replaced.
+
+The collection page shows the Sabatini photograph and licence, main address, both entrances, published hours, €12 general ticket link, map, directions and dated temporary exhibitions. Tuesday/annual closures, local-holiday rechecks, Sunday hours, last admission and required gallery exit constrain suggestions. Time is inside the museum and travel is separate. La Menesunda is not automatically included in a quick guide.
+
+All 15 artwork records open at `/artworks/:artworkId`, retaining the 12 legacy IDs and adding three illustrated supplements. The Fair is room hint 205.11; Spanish Dancer I remains browsable but catalogue-only. Room labels do not provide navigation. The three supplied artwork images and venue photo show their exact alt text, credit, licence and original terms. Other records link to the museum; Guernica uses its official gigapixel viewer. Guide completion is temporary and is not saved visit history.

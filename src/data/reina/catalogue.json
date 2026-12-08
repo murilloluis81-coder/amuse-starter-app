@@ -1,0 +1,1807 @@
+{
+  "version": "1.0",
+  "language": "en",
+  "checked_on": "2026-12-08",
+  "coverage": {
+    "venues": 1,
+    "website_artworks": 12,
+    "optional_illustrated_artworks": 3,
+    "selected_temporary_exhibitions": 3,
+    "visit_guides": 5,
+    "bundled_images": 4,
+    "full_inventory": false,
+    "live_installation_status_verified": false
+  },
+  "venues": [
+    {
+      "id": "madrid-reina-sofia",
+      "name": "Museo Nacional Centro de Arte Reina Sofía",
+      "short_name": "Reina Sofía",
+      "aliases": [
+        "Reina Sofia",
+        "Reina Sophia",
+        "Museo Reina Sofía"
+      ],
+      "type": "museum",
+      "city": "Madrid",
+      "description": "The main site of Museo Reina Sofía spans the Sabatini and Nouvel buildings. Start with Guernica or choose a focused visit on Surrealism, Cubism or Spanish modern art.",
+      "official_url": "https://www.museoreinasofia.es/en/visit/main-site/",
+      "editorial_theme_tags": [
+        "modern_art",
+        "contemporary_art",
+        "surrealism",
+        "cubism",
+        "spanish_art",
+        "painting",
+        "sculpture",
+        "history"
+      ],
+      "source_ids": [
+        "reina-main-site",
+        "reina-tickets",
+        "reina-map",
+        "reina-collection",
+        "reina-calendar"
+      ],
+      "partnership_status": "none",
+      "requested_surfaces": [
+        "discovery",
+        "known_venue_picker",
+        "guided_collection_guide",
+        "survey_recommendations"
+      ],
+      "integration_status": "not_connected_to_mvp",
+      "coverage_status": "partial_research",
+      "hero_image": null,
+      "checked_on": "2026-12-08",
+      "country_code": "ES",
+      "timezone": "Europe/Madrid",
+      "collection_url": "https://www.museoreinasofia.es/en/collections/",
+      "tickets_url": "https://entradas.museoreinasofia.es/en/?lang=en",
+      "exhibitions_url": "https://www.museoreinasofia.es/en/exhibitions/",
+      "map_url": "https://recursos.museoreinasofia.es/Visita/map.pdf",
+      "address": {
+        "street": "Calle de Santa Isabel, 52",
+        "postal_code": "28012",
+        "city": "Madrid",
+        "country": "Spain"
+      },
+      "entrances": [
+        {
+          "building": "Sabatini",
+          "address": "Calle de Santa Isabel, 52, 28012 Madrid",
+          "note": "Published general-admission entrance."
+        },
+        {
+          "building": "Nouvel",
+          "address": "Ronda de Atocha, 2, Madrid",
+          "note": "Museum recommends this entrance for visitors who purchased tickets online."
+        }
+      ],
+      "directions_url": "https://www.google.com/maps/search/?api=1&query=Museo+Reina+Sof%C3%ADa%2C+Calle+de+Santa+Isabel+52%2C+Madrid",
+      "weekly_hours": {
+        "monday": [
+          [
+            "10:00",
+            "21:00"
+          ]
+        ],
+        "tuesday": [],
+        "wednesday": [
+          [
+            "10:00",
+            "21:00"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:00",
+            "21:00"
+          ]
+        ],
+        "friday": [
+          [
+            "10:00",
+            "21:00"
+          ]
+        ],
+        "saturday": [
+          [
+            "10:00",
+            "21:00"
+          ]
+        ],
+        "sunday": [
+          [
+            "10:00",
+            "14:30"
+          ]
+        ]
+      },
+      "closures": {
+        "annual_month_days": [
+          "01-01",
+          "01-06",
+          "05-01",
+          "12-24",
+          "12-25",
+          "12-31"
+        ],
+        "local_holidays_to_recheck": [
+          "05-15",
+          "11-09"
+        ],
+        "note": "Museum-specific closures. Confirm its holiday calendar and any exceptions for the requested date."
+      },
+      "last_admission_minutes_before_close": 30,
+      "visitor_exit_minutes_before_close": 15,
+      "admission": {
+        "general_adult_price": 12,
+        "currency": "EUR",
+        "checked_on": "2026-12-08",
+        "ticket_required_even_during_free_hours": true,
+        "free_individual_windows": {
+          "monday_wednesday_to_saturday": [
+            "19:00",
+            "21:00"
+          ],
+          "sunday": [
+            "12:30",
+            "14:30"
+          ]
+        },
+        "free_days_month_day": [
+          "04-18",
+          "05-18",
+          "05-22",
+          "10-12",
+          "12-06"
+        ],
+        "check_official_ticket_conditions": true
+      },
+      "image": {
+        "asset_path": "images/reina-sofia-sabatini-exterior.jpg",
+        "asset_url": null,
+        "alt": "The stone façade of the Reina Sofía’s Sabatini Building in Madrid.",
+        "permission_status": "creative_commons_with_terms",
+        "licence_label": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Nemo / Wikimedia Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Museo_Reina_Sofia-exterior.jpg",
+        "source_ids": [
+          "reina-photo-exterior"
+        ],
+        "changes": "Resized and re-encoded as JPEG for the website; no creative edits.",
+        "width": 1800,
+        "height": 1042
+      }
+    }
+  ],
+  "artists": [
+    {
+      "id": "santos",
+      "name": "Ángeles Santos",
+      "context": "Santos produced Un mundo and Tertulia in Valladolid in 1929. Un mundo attracted attention at Madrid’s Autumn Salon while she was still a teenager. The museum connects her early work with modern visual culture encountered through publications, rather than assuming direct study of European collections.",
+      "source_ids": [
+        "un-mundo",
+        "tertulia"
+      ],
+      "perspective": null
+    },
+    {
+      "id": "picasso",
+      "name": "Pablo Picasso",
+      "context": "For Guernica, Picasso developed a public commission through numerous studies and changes. The museum’s dedicated research project traces both the work’s making and its later political life. These are distinct from an explanation of what every symbol was intended to mean.",
+      "source_ids": [
+        "guernica-research"
+      ],
+      "perspective": null
+    },
+    {
+      "id": "dali",
+      "name": "Salvador Dalí",
+      "source_ids": [
+        "reina-sofia-as11140-object"
+      ]
+    },
+    {
+      "id": "miro",
+      "name": "Joan Miró",
+      "source_ids": [
+        "reina-sofia-as11019-object"
+      ]
+    },
+    {
+      "id": "mallo",
+      "name": "Maruja Mallo",
+      "source_ids": [
+        "reina-sofia-as01985-object"
+      ]
+    },
+    {
+      "id": "de-velasco",
+      "name": "Rosario de Velasco",
+      "source_ids": [
+        "reina-sofia-as00614-object"
+      ]
+    },
+    {
+      "id": "ernst",
+      "name": "Max Ernst",
+      "source_ids": [
+        "reina-sofia-as11063-object"
+      ]
+    },
+    {
+      "id": "magritte",
+      "name": "René Magritte",
+      "source_ids": [
+        "reina-sofia-ad04763-object"
+      ]
+    },
+    {
+      "id": "blanchard",
+      "name": "María Blanchard",
+      "source_ids": [
+        "reina-sofia-ad00176-object"
+      ]
+    },
+    {
+      "id": "solana",
+      "name": "José Gutiérrez Solana",
+      "source_ids": [
+        "reina-sofia-as00915-object"
+      ]
+    },
+    {
+      "id": "gris",
+      "name": "Juan Gris",
+      "source_ids": [
+        "reina-sofia-de00111-object"
+      ]
+    }
+  ],
+  "exhibitions": [
+    {
+      "id": "reina-exhibition-eli-cortinas",
+      "venue_id": "madrid-reina-sofia",
+      "title": "The Machine Dreams of Smoke",
+      "artist_name": "Eli Cortiñas",
+      "starts_on": "2026-09-23",
+      "ends_on": "2027-03-08",
+      "building": "Sabatini",
+      "location": "Espacio 1",
+      "context": "Cortiñas revisits a three-channel video work to examine relationships between cinema, museums, digital images and colonial ways of looking.",
+      "context_type": "museum_based_paraphrase",
+      "source_ids": [
+        "reina-exhibition-eli-cortinas"
+      ],
+      "access_note": null,
+      "date_status": "derive_from_visit_date",
+      "live_verified": false,
+      "image": {
+        "asset_path": null,
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/exhibition/eli-cortinas/"
+      }
+    },
+    {
+      "id": "reina-exhibition-miguel-angel-rojas",
+      "venue_id": "madrid-reina-sofia",
+      "title": "The Night",
+      "artist_name": "Miguel Ángel Rojas",
+      "starts_on": "2026-11-11",
+      "ends_on": "2027-03-15",
+      "building": "Sabatini",
+      "location": "Floor 0",
+      "context": "The exhibition brings together work across photography and other media, connecting darkroom experimentation with social and environmental questions in Colombia.",
+      "context_type": "museum_based_paraphrase",
+      "source_ids": [
+        "reina-exhibition-miguel-angel-rojas"
+      ],
+      "access_note": null,
+      "date_status": "derive_from_visit_date",
+      "live_verified": false,
+      "image": {
+        "asset_path": null,
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/exhibition/miguel-angel-rojas/"
+      }
+    },
+    {
+      "id": "reina-exhibition-la-menesunda-according-marta-minujin",
+      "venue_id": "madrid-reina-sofia",
+      "title": "La Menesunda According to Marta Minujín",
+      "artist_name": "Marta Minujín",
+      "starts_on": "2026-11-18",
+      "ends_on": "2027-03-08",
+      "building": "Nouvel",
+      "location": "Floor 0",
+      "context": "A reconstruction of the 1965 immersive installation forms part of an exhibition about Minujín’s participatory practice.",
+      "context_type": "museum_based_paraphrase",
+      "source_ids": [
+        "reina-exhibition-la-menesunda-according-marta-minujin"
+      ],
+      "access_note": "The installation has individual entry, possible waits and physical accessibility limitations. Check the museum’s current access instructions. Exclude from automatic short-visit suggestions.",
+      "date_status": "derive_from_visit_date",
+      "live_verified": false,
+      "image": {
+        "asset_path": null,
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/exhibition/la-menesunda-according-marta-minujin/"
+      }
+    }
+  ],
+  "artworks": [
+    {
+      "id": "reina-sofia-de00050",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "picasso",
+      "title": "Guernica",
+      "date_display": "1937, 1 May–4 June, Paris",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "349.3 × 776.6 cm",
+      "source_native_id": "DE00050",
+      "source_ids": [
+        "guernica",
+        "guernica-research",
+        "guernica-conservation",
+        "guernica-gigapixel",
+        "guernica-image-credits"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": null,
+      "record_status": "research_draft",
+      "sections": [
+        {
+          "title": "About the work",
+          "text": "Picasso made Guernica for the Spanish Pavilion at the 1937 Paris exhibition. News of the bombing of Gernika prompted the work. People and animals appear amid a fractured, largely grey world. The museum reads the painting as a response to war whose significance extends beyond one event.",
+          "source_ids": [
+            "guernica"
+          ],
+          "content_type": "museum_based_paraphrase"
+        },
+        {
+          "title": "How the picture holds together",
+          "text": "The museum identifies a pyramidal organisation beneath the apparent disorder. Reduced colour and sharp changes of tone intensify the scene. The horse, bull and mother with a dead child belong to a visual language whose individual meanings have been contested; the guide should not assign each a supposedly definitive explanation.",
+          "source_ids": [
+            "guernica"
+          ],
+          "content_type": "museum_based_paraphrase"
+        },
+        {
+          "title": "Making and afterlife",
+          "text": "The museum’s research project follows a commission that developed through about fifty studies and substantial changes. After appearing in Paris, the painting travelled through Europe and the Americas. It reached Spain in 1981 and Reina Sofía in 1992. Its later public use as a political symbol is part of its history, distinct from the original commission.",
+          "source_ids": [
+            "guernica-research"
+          ],
+          "content_type": "museum_based_paraphrase"
+        },
+        {
+          "title": "Beyond the visible surface",
+          "text": "A museum conservation project used automated imaging, including visible, ultraviolet and infrared techniques, to investigate materials and condition without touching the canvas. Technical evidence can reveal construction and alteration; it cannot by itself establish what the artist privately thought.",
+          "source_ids": [
+            "guernica-conservation"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Take in the whole canvas first. Where does its strongest contrast pull your attention?",
+        "Trace the central triangular grouping. Then follow mouths, hands and changing body directions.",
+        "Compare the different lights. Describe what each reveals before deciding what it might symbolise.",
+        "Choose one figure. Look for its connections to neighbouring forms rather than reading it in isolation."
+      ],
+      "reflection_question": "Which visual choices make the scene feel public and collective rather than like one private tragedy?",
+      "derived_preference_tags": [
+        "history",
+        "politics",
+        "conflict",
+        "modern art",
+        "composition"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://museoreinasofia.es/en/collections/artwork/guernica-0/",
+        "view_on_museum_url": "https://guernica.museoreinasofia.es/gigapixel/en/",
+        "asset_path": null,
+        "published_rights_credit": "© Sucesión Pablo Picasso, VEGAP, Madrid"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.10",
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "building": "Sabatini",
+        "floor": 2
+      },
+      "artist_perspective": {
+        "evidence_type": "museum_documented_artist_decision",
+        "text": "The museum records Picasso’s decision to keep the painting at MoMA and his 1958 extension of the loan until democracy returned to Spain. This documents a condition on its return, not a complete explanation of its symbols.",
+        "source_ids": [
+          "guernica"
+        ]
+      },
+      "website_label": "Guernica",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/colecciones/obra/guernica/"
+    },
+    {
+      "id": "reina-sofia-as11140",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "dali",
+      "title": "Visage du Grand Masturbateur (Face of the Great Masturbator)",
+      "date_display": "1929",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "110 × 150 cm",
+      "source_native_id": "AS11140",
+      "source_ids": [
+        "reina-sofia-as11140-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "The museum situates this Surrealist painting in the summer Dalí met Gala in Cadaqués, and connects its shifting figures and unsettling grasshopper to the artist’s personal associations.",
+          "source_ids": [
+            "reina-sofia-as11140-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Begin with the large tilted head. Trace how smaller scenes branch from it and look for the contrast between precise details and improbable combinations."
+      ],
+      "reflection_question": "What feels most dreamlike here, a single motif or the way the motifs are connected?",
+      "derived_preference_tags": [
+        "surrealism",
+        "expressive",
+        "dreams"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/visage-du-grand-masturbateur-face-great-masturbator/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/visage-du-grand-masturbateur-face-great-masturbator/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.13",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Face of the Great Masturbator",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/visage-du-grand-masturbateur-face-great-masturbator/"
+    },
+    {
+      "id": "reina-sofia-as11019",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "miro",
+      "title": "Danseuse espagnole I (Spanish Dancer I)",
+      "date_display": "1928 (Paris)",
+      "artwork_type": "collage",
+      "medium": "Grease pencil, collage (sandpaper and printed paper) and steel nails on card stock prepared on board",
+      "dimensions_display": "105 × 73.5 cm",
+      "source_native_id": "AS11019",
+      "source_ids": [
+        "reina-sofia-as11019-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "This is one of four 1928 dancer collages in which Miró explored how everyday materials and spare signs can suggest a body in motion.",
+          "source_ids": [
+            "reina-sofia-as11019-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Look at the rough paper, the small image of a shoe and the vertical line. Imagine how little you need to suggest a dancer."
+      ],
+      "reflection_question": "Which small detail most convincingly suggests movement?",
+      "derived_preference_tags": [
+        "surrealism",
+        "loose_layered",
+        "collage"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/danseuse-espagnole-i-spanish-dancer-i/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/danseuse-espagnole-i-spanish-dancer-i/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "not_exhibited_according_to_source",
+        "room": null,
+        "building": null,
+        "floor": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Spanish Dancer I",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/danseuse-espagnole-i-spanish-dancer-i/"
+    },
+    {
+      "id": "reina-sofia-ad00038",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "santos",
+      "title": "Un mundo (A World)",
+      "date_display": "1929, Valladolid",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "290 × 310 cm",
+      "source_native_id": "AD00038",
+      "source_ids": [
+        "un-mundo",
+        "un-mundo-restoration"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": null,
+      "record_status": "research_draft",
+      "sections": [
+        {
+          "title": "About the work",
+          "text": "Santos painted this monumental work in Valladolid while still a teenager. Its appearance at Madrid’s 1929 Autumn Salon drew considerable attention. The museum links its invention to her immediate surroundings and to avant-garde images encountered through publications, including a book by Franz Roh.",
+          "source_ids": [
+            "un-mundo"
+          ],
+          "content_type": "museum_based_paraphrase"
+        },
+        {
+          "title": "An imagined world in a physical object",
+          "text": "The painting’s nearly three-metre dimensions matter to how it is encountered. Rather than reducing it to a small illustration, begin with its scale and then choose a detail. The museum’s 2019 restoration account places the work between Surrealist approaches and Magic Realism; these are contextual categories, not a statement that every feature has one encoded meaning.",
+          "source_ids": [
+            "un-mundo",
+            "un-mundo-restoration"
+          ],
+          "content_type": "museum_based_paraphrase"
+        },
+        {
+          "title": "Care and conservation",
+          "text": "The museum reports a full restoration during 2019. That gives the app a useful route into questions about paintings as physical objects: surfaces, materials and display histories can change even when a digital thumbnail appears fixed. Do not infer specific treatments that the available account does not describe.",
+          "source_ids": [
+            "un-mundo-restoration"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Notice the physical scale before attempting to name everything depicted.",
+        "Select one area and describe its spatial rules. Then compare it with another area.",
+        "Alternate between the entire composition and a small incident. Does the relationship between the parts become clearer or stranger?"
+      ],
+      "reflection_question": "What makes a painted place feel like an entire world rather than one scene?",
+      "derived_preference_tags": [
+        "fantasy",
+        "discovery",
+        "scale",
+        "modern art"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/un-mundo-world/",
+        "view_on_museum_url": "https://gigapixel.museoreinasofia.es/en/un-mundo-angeles-santos/",
+        "asset_path": null
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.06",
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "building": "Sabatini",
+        "floor": 2
+      },
+      "artist_perspective": {
+        "evidence_type": "not_found_in_reviewed_sources",
+        "text": "No work-specific first-person explanation was verified in this research. Interpretations must be attributed.",
+        "source_ids": []
+      },
+      "website_label": "Un mundo",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/colecciones/obra/un-mundo/"
+    },
+    {
+      "id": "reina-sofia-as02157",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "dali",
+      "title": "Figura en una finestra (Figure at the Window)",
+      "date_display": "1925",
+      "artwork_type": "painting",
+      "medium": "Oil on papier-mâché",
+      "dimensions_display": "105 × 74.5 cm",
+      "source_native_id": "AS02157",
+      "source_ids": [
+        "reina-sofia-as02157-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Dalí depicts his sister Anna Maria facing the bay at Cadaqués. The museum links its balance and stillness to the Realist and classical interests of his early work.",
+          "source_ids": [
+            "reina-sofia-as02157-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Compare the horizontal sea and sill with the vertical window frame. Notice how the turned figure directs you towards the bay."
+      ],
+      "reflection_question": "What gives the scene its sense of stillness?",
+      "derived_preference_tags": [
+        "classical_figurative",
+        "portrait",
+        "landscape"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/figura-en-una-finestra-figure-window/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/figura-en-una-finestra-figure-window/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.06",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Figure at the Window",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/figura-en-una-finestra-figure-window/"
+    },
+    {
+      "id": "reina-sofia-ad00129",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "santos",
+      "title": "Tertulia (The Gathering)",
+      "date_display": "1929, Valladolid",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "130 × 193 cm",
+      "source_native_id": "AD00129",
+      "source_ids": [
+        "tertulia"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": null,
+      "record_status": "research_draft",
+      "sections": [
+        {
+          "title": "About the work",
+          "text": "Four women share an interior, but their gazes do not meet. The title suggests sociability while the painting withholds the conversation one might expect. The museum relates this tension to isolation and to inequalities surrounding women’s place in intellectual culture.",
+          "source_ids": [
+            "tertulia"
+          ],
+          "content_type": "museum_based_paraphrase"
+        },
+        {
+          "title": "Modern appearance, uncertain connection",
+          "text": "Clothing and styling connect the figures with images of modern, independent women. That context need not reduce each sitter to a symbol. Attend to the differences between their positions and the uneasy experience of occupying one space without visible mutual engagement.",
+          "source_ids": [
+            "tertulia"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Move from one face to another. Can you find a gaze that is returned?",
+        "Compare the shapes of the bodies with the space around them. Does the group feel open or compressed?",
+        "Set the title aside for a moment and invent a purely descriptive title of your own."
+      ],
+      "reflection_question": "Does being physically together necessarily look like being connected?",
+      "derived_preference_tags": [
+        "people",
+        "women",
+        "identity",
+        "interiors",
+        "modern art"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/tertulia-gathering/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/tertulia-gathering/",
+        "asset_path": null
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.11",
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "building": "Sabatini",
+        "floor": 2
+      },
+      "artist_perspective": {
+        "evidence_type": "artist_comment_reported_by_museum",
+        "text": "The museum reports that Santos associated the four women with human isolation in an interview. The original interview was not independently inspected here; retain that attribution. The museum also notes that she did not choose her works’ titles.",
+        "source_ids": [
+          "tertulia"
+        ]
+      },
+      "website_label": "The Gathering",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/tertulia-gathering/"
+    },
+    {
+      "id": "reina-sofia-as01985",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "mallo",
+      "title": "La verbena (The Fair)",
+      "date_display": "1927 (September)",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "119 × 165 cm",
+      "source_native_id": "AS01985",
+      "source_ids": [
+        "reina-sofia-as01985-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Part of Mallo’s Madrid Fair series, this crowded scene mixes recognisable fairground entertainment with strange figures and sharp social satire.",
+          "source_ids": [
+            "reina-sofia-as01985-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Pick one familiar fairground detail and one strange detail. Trace how repetition and colour pull your eye between them."
+      ],
+      "reflection_question": "Where does celebration tip into something unsettling?",
+      "derived_preference_tags": [
+        "bold_graphic",
+        "surrealism",
+        "social_life"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/la-verbena-fair-0/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/la-verbena-fair-0/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.11",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "reconciliation_note": "Website input said 205.06. The linked museum object record lists 205.11."
+      },
+      "website_label": "The Fair",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/la-verbena-fair-0/"
+    },
+    {
+      "id": "reina-sofia-as00614",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "de-velasco",
+      "title": "Adán y Eva (Adam and Eve)",
+      "date_display": "1932",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "109 × 134 cm",
+      "source_native_id": "AS00614",
+      "source_ids": [
+        "reina-sofia-as00614-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Two figures recline amid dense vegetation. The museum relates the work’s clarity to European interwar realism and records that it earned a medal in Madrid in 1932.",
+          "source_ids": [
+            "reina-sofia-as00614-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Notice how leaves repeat, then compare their shapes with the curves of the two figures."
+      ],
+      "reflection_question": "Do the figures stand apart from the plants or seem to belong to the same pattern?",
+      "derived_preference_tags": [
+        "classical_figurative",
+        "landscape",
+        "composition"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/adan-y-eva-adam-and-eve/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/adan-y-eva-adam-and-eve/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.06",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Adam and Eve",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/adan-y-eva-adam-and-eve/"
+    },
+    {
+      "id": "reina-sofia-as08886",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "miro",
+      "title": "Peinture (Hirondelle) (Painting [Swallow])",
+      "date_display": "1937 (September)",
+      "artwork_type": "painting",
+      "medium": "Oil on Celotex",
+      "dimensions_display": "122 × 91 cm",
+      "source_native_id": "AS08886",
+      "source_ids": [
+        "reina-sofia-as08886-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "In this group of works on Celotex, Miró leaves areas of the textured board visible between fine lines and soft patches of colour.",
+          "source_ids": [
+            "reina-sofia-as08886-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Follow one thin line as though it were a path. See where the support’s texture becomes part of the picture."
+      ],
+      "reflection_question": "How much does the title change what you see in the marks?",
+      "derived_preference_tags": [
+        "loose_layered",
+        "abstract",
+        "texture"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/peinture-hirondelle-painting-swallow/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/peinture-hirondelle-painting-swallow/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.13",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Painting [Swallow]",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/peinture-hirondelle-painting-swallow/"
+    },
+    {
+      "id": "reina-sofia-as11063",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "ernst",
+      "title": "Oiseaux rouges (Red Birds)",
+      "date_display": "1926",
+      "artwork_type": "painting",
+      "medium": "Grattage on canvas",
+      "dimensions_display": "50 × 61 cm",
+      "source_native_id": "AS11063",
+      "source_ids": [
+        "reina-sofia-as11063-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Ernst used grattage, a scraping technique that transfers unpredictable textures into paint, then worked the textures into a compact group of bird forms.",
+          "source_ids": [
+            "reina-sofia-as11063-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Find a passage where the scraped texture dominates and another where a bird is easier to distinguish."
+      ],
+      "reflection_question": "At what point does a rough mark start to look like a creature?",
+      "derived_preference_tags": [
+        "loose_layered",
+        "surrealism",
+        "texture"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/oiseaux-rouges-red-birds/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/oiseaux-rouges-red-birds/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.13",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Red Birds",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/oiseaux-rouges-red-birds/"
+    },
+    {
+      "id": "reina-sofia-ad04763",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "magritte",
+      "title": "Grelots roses, ciels en lambeaux (Pink Bells, Tattered Skies)",
+      "date_display": "1930",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "73 × 100 cm",
+      "source_native_id": "AD04763",
+      "source_ids": [
+        "reina-sofia-ad04763-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Magritte sets sharply described floating bells against a contrasting cloudy sky. The familiar objects become strange through their placement and apparent weightlessness.",
+          "source_ids": [
+            "reina-sofia-ad04763-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Compare the smooth forms of the bells with the changing cloud shapes. Look closely at where the composition changes from one area to the other."
+      ],
+      "reflection_question": "Which part feels more improbable, the objects or the space they inhabit?",
+      "derived_preference_tags": [
+        "surrealism",
+        "bold_graphic",
+        "composition"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/grelots-roses-ciels-en-lambeaux-pink-bells-tattered-skies/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/grelots-roses-ciels-en-lambeaux-pink-bells-tattered-skies/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.13",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Pink Bells, Tattered Skies",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/grelots-roses-ciels-en-lambeaux-pink-bells-tattered-skies/"
+    },
+    {
+      "id": "reina-sofia-de00547",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "picasso",
+      "title": "La femme au jardin (Woman in the Garden)",
+      "date_display": "c. 1930–1932",
+      "artwork_type": "sculpture",
+      "medium": "Welded, patinated bronze",
+      "dimensions_display": "209.6 × 116.8 × 81.3 cm",
+      "source_native_id": "DE00547",
+      "source_ids": [
+        "reina-sofia-de00547-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "This bronze version follows Picasso’s iron design. The museum documents Julio González’s role in making the welded bronze version and the work’s connection to Picasso’s tribute to the poet Guillaume Apollinaire.",
+          "source_ids": [
+            "reina-sofia-de00547-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "From two permitted viewpoints, compare the sculpture’s outline and the open spaces between its joined pieces."
+      ],
+      "reflection_question": "Where does the sculpture behave like a drawing in space?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "asset_path": null,
+        "source_page": "https://www.museoreinasofia.es/en/collections/artwork/la-femme-au-jardin-woman-garden/",
+        "view_on_museum_url": "https://www.museoreinasofia.es/en/collections/artwork/la-femme-au-jardin-woman-garden/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "205.13",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "website_label": "Woman in the Garden",
+      "catalogue_scope": "existing_website_artwork",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/la-femme-au-jardin-woman-garden/"
+    },
+    {
+      "id": "reina-sofia-ad00176",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "blanchard",
+      "title": "Composición cubista (Cubist Composition)",
+      "date_display": "1916–1919",
+      "artwork_type": "painting",
+      "medium": "Oil and collage on canvas",
+      "dimensions_display": "154 × 114 cm",
+      "source_native_id": "AD00176",
+      "source_ids": [
+        "reina-sofia-ad00176-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Blanchard uses interlocking colour planes to partially conceal everyday objects. The museum singles out a more detailed decorative motif within the fragmented structure.",
+          "source_ids": [
+            "reina-sofia-ad00176-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Look for a recognisable detail, then follow the colour planes around it."
+      ],
+      "reflection_question": "How does finding one detail change the rest of the picture?",
+      "derived_preference_tags": [
+        "cubism",
+        "abstract_geometric",
+        "composition"
+      ],
+      "image": {
+        "asset_path": "images/ad00176-cubist-composition.jpg",
+        "asset_url": null,
+        "alt": "Cubist composition with overlapping coloured shapes and patterned fragments.",
+        "permission_status": "creative_commons_with_terms",
+        "licence_label": "CC BY 2.0",
+        "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Artwork by María Blanchard. Photo by Ángel M. Felicísimo / Wikimedia Commons.",
+        "source_page": "https://commons.wikimedia.org/wiki/File:AD00176_Mar%C3%ADa_Blanchard,_1916-1919_(52394681098).jpg",
+        "source_ids": [
+          "reina-photo-blanchard"
+        ],
+        "changes": "Resized and re-encoded as JPEG for the website; no creative edits.",
+        "width": 1328,
+        "height": 1800
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "204.02",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "catalogue_scope": "optional_illustrated_supplement",
+      "official_url": "https://www.museoreinasofia.es/en/collections/artwork/composicion-cubista-cubist-composition/"
+    },
+    {
+      "id": "reina-sofia-as00915",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "solana",
+      "title": "La tertulia del Café de Pombo (The Gathering at the Café de Pombo)",
+      "date_display": "1920",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "161.5 × 211.5 cm",
+      "source_native_id": "AS00915",
+      "source_ids": [
+        "reina-sofia-as00915-object",
+        "reina-pombo-conservation"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Solana depicts members of Ramón Gómez de la Serna’s literary gathering. The standing figure at the centre is Gómez de la Serna, and Solana included himself among the regulars.",
+          "source_ids": [
+            "reina-sofia-as00915-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Look at how the standing figure, seated group and table organise attention."
+      ],
+      "reflection_question": "What makes this feel like a public portrait of a group?",
+      "derived_preference_tags": [
+        "classical_figurative",
+        "social_life",
+        "history"
+      ],
+      "image": {
+        "asset_path": "images/as00915-cafe-de-pombo.jpg",
+        "asset_url": null,
+        "alt": "A group of men gather around a café table, with a man standing in the centre.",
+        "permission_status": "public_domain_source_record",
+        "licence_label": "Public Domain Mark 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "credit": "José Gutiérrez Solana / Wikimedia Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Solana_(La_tertulia_del_Caf%C3%A9_de_Pombo).jpg",
+        "source_ids": [
+          "reina-photo-pombo"
+        ],
+        "changes": "Resized and re-encoded as JPEG for the website; no creative edits.",
+        "width": 1395,
+        "height": 1062
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "201.03",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "catalogue_scope": "optional_illustrated_supplement",
+      "official_url": "https://www.museoreinasofia.es/colecciones/obra/la-tertulia-del-cafe-de-pombo/"
+    },
+    {
+      "id": "reina-sofia-de00111",
+      "venue_id": "madrid-reina-sofia",
+      "artist_id": "gris",
+      "title": "Violon et guitare (Violin and Guitar)",
+      "date_display": "1913 (April)",
+      "artwork_type": "painting",
+      "medium": "Oil on canvas",
+      "dimensions_display": "81 × 60 cm",
+      "source_native_id": "DE00111",
+      "source_ids": [
+        "reina-sofia-de00111-object"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_museum_object_record",
+      "sections": [
+        {
+          "title": "About this work",
+          "text": "Gris breaks the still life into intersecting verticals and horizontals. The museum identifies the guitar as a main motif amid the flattened forms.",
+          "source_ids": [
+            "reina-sofia-de00111-object"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Find part of an instrument and use that fragment to trace the surrounding grid."
+      ],
+      "reflection_question": "How much of the original object can you reconstruct from its fragments?",
+      "derived_preference_tags": [
+        "cubism",
+        "abstract_geometric",
+        "composition"
+      ],
+      "image": {
+        "asset_path": "images/de00111-violin-and-guitar.jpg",
+        "asset_url": null,
+        "alt": "Fragmented instruments and angular planes in a Cubist still life.",
+        "permission_status": "public_domain_source_record",
+        "licence_label": "Public Domain Mark 1.0",
+        "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "credit": "Artwork by Juan Gris. Reproduction by Anagoria / Wikimedia Commons.",
+        "source_page": "https://commons.wikimedia.org/wiki/File:1913_Gris_violin_and_guitar_anagoria.JPG",
+        "source_ids": [
+          "reina-photo-gris"
+        ],
+        "changes": "Resized and re-encoded as JPEG for the website; no creative edits.",
+        "width": 1416,
+        "height": 1800
+      },
+      "display": {
+        "source_status": "exhibited_according_to_source",
+        "room": "204.01",
+        "building": "Sabatini",
+        "floor": 2,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true
+      },
+      "catalogue_scope": "optional_illustrated_supplement",
+      "official_url": "https://museoreinasofia.es/colecciones/obra/violon-et-guitare-violin-y-guitarra/"
+    }
+  ],
+  "visit_guides": [
+    {
+      "id": "reina-guide-guernica-30",
+      "venue_id": "madrid-reina-sofia",
+      "title": "Guernica in 30 minutes",
+      "duration_minutes": 30,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "exhibition_id": null,
+      "interest_tags": [
+        "history",
+        "expressive"
+      ],
+      "steps": [
+        {
+          "minutes": 10,
+          "instruction": "Enter and allow time to find the Sabatini second-floor collection using museum signs.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 15,
+          "instruction": "Pause with Guernica if available. Compare the composition at a distance with one detail you can see clearly.",
+          "suggested_artwork_ids": [
+            "reina-sofia-de00050"
+          ]
+        },
+        {
+          "minutes": 5,
+          "instruction": "Use the final minutes to reflect or make your way towards the exit.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "reina-collection",
+        "reina-map"
+      ]
+    },
+    {
+      "id": "reina-guide-surrealism-45",
+      "venue_id": "madrid-reina-sofia",
+      "title": "Surrealism in one room",
+      "duration_minutes": 45,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "exhibition_id": null,
+      "interest_tags": [
+        "surrealism",
+        "loose_layered",
+        "bold_graphic"
+      ],
+      "steps": [
+        {
+          "minutes": 12,
+          "instruction": "Allow time to reach the second-floor collection and check whether 205.13 is accessible.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 11,
+          "instruction": "Compare Miró’s fine marks with the scraped texture of Ernst’s birds.",
+          "suggested_artwork_ids": [
+            "reina-sofia-as08886",
+            "reina-sofia-as11063"
+          ]
+        },
+        {
+          "minutes": 12,
+          "instruction": "Compare Dalí’s shifting figures with Magritte’s precise rendering of an impossible scene.",
+          "suggested_artwork_ids": [
+            "reina-sofia-as11140",
+            "reina-sofia-ad04763"
+          ]
+        },
+        {
+          "minutes": 10,
+          "instruction": "If time allows, look at how Picasso’s bronze uses open space, then allow time to leave.",
+          "suggested_artwork_ids": [
+            "reina-sofia-de00547"
+          ]
+        }
+      ],
+      "source_ids": [
+        "reina-collection",
+        "reina-map"
+      ]
+    },
+    {
+      "id": "reina-guide-modern-60",
+      "venue_id": "madrid-reina-sofia",
+      "title": "Modern Madrid on canvas",
+      "duration_minutes": 60,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "exhibition_id": null,
+      "interest_tags": [
+        "classical_figurative",
+        "social_life",
+        "expressive"
+      ],
+      "steps": [
+        {
+          "minutes": 12,
+          "instruction": "Enter and allow time to find the second-floor collection.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 16,
+          "instruction": "Compare the way Dalí, Santos and Velasco use space to position figures and landscapes. Pick two available works.",
+          "suggested_artwork_ids": [
+            "reina-sofia-as02157",
+            "reina-sofia-ad00038",
+            "reina-sofia-as00614"
+          ]
+        },
+        {
+          "minutes": 14,
+          "instruction": "Compare the social scenes in Santos and Mallo when both works are available.",
+          "suggested_artwork_ids": [
+            "reina-sofia-ad00129",
+            "reina-sofia-as01985"
+          ]
+        },
+        {
+          "minutes": 13,
+          "instruction": "Spend time with the composition and historical context of Guernica.",
+          "suggested_artwork_ids": [
+            "reina-sofia-de00050"
+          ]
+        },
+        {
+          "minutes": 5,
+          "instruction": "Review your favourite detail and allow time for the exit.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "reina-collection",
+        "reina-map"
+      ]
+    },
+    {
+      "id": "reina-guide-cubism-60",
+      "venue_id": "madrid-reina-sofia",
+      "title": "Cubism, collage and the still life",
+      "duration_minutes": 60,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "exhibition_id": null,
+      "interest_tags": [
+        "cubism",
+        "abstract_geometric",
+        "composition"
+      ],
+      "steps": [
+        {
+          "minutes": 12,
+          "instruction": "Use the museum map and signs to reach the Cubism rooms.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 13,
+          "instruction": "Look for fragments of everyday objects within Juan Gris’s grid.",
+          "suggested_artwork_ids": [
+            "reina-sofia-de00111"
+          ]
+        },
+        {
+          "minutes": 13,
+          "instruction": "Find where Blanchard’s collage and planes of colour meet.",
+          "suggested_artwork_ids": [
+            "reina-sofia-ad00176"
+          ]
+        },
+        {
+          "minutes": 15,
+          "instruction": "If available, compare their use of fragmented forms with Guernica.",
+          "suggested_artwork_ids": [
+            "reina-sofia-de00050"
+          ]
+        },
+        {
+          "minutes": 7,
+          "instruction": "Record one difference in how each work uses a familiar object or figure.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "reina-collection",
+        "reina-map"
+      ]
+    },
+    {
+      "id": "reina-guide-highlights-90",
+      "venue_id": "madrid-reina-sofia",
+      "title": "From a quiet window to Guernica",
+      "duration_minutes": 90,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "exhibition_id": null,
+      "interest_tags": [
+        "modern_art",
+        "surrealism",
+        "history"
+      ],
+      "steps": [
+        {
+          "minutes": 15,
+          "instruction": "Enter and check which second-floor rooms are open today.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 20,
+          "instruction": "Compare two contrasting approaches to figures and space in 205.06.",
+          "suggested_artwork_ids": [
+            "reina-sofia-as02157",
+            "reina-sofia-ad00038",
+            "reina-sofia-as00614"
+          ]
+        },
+        {
+          "minutes": 15,
+          "instruction": "Look at depictions of social life and choose one detail to return to.",
+          "suggested_artwork_ids": [
+            "reina-sofia-ad00129",
+            "reina-sofia-as01985"
+          ]
+        },
+        {
+          "minutes": 20,
+          "instruction": "Spend time with Guernica and the visual cues that organise its large surface.",
+          "suggested_artwork_ids": [
+            "reina-sofia-de00050"
+          ]
+        },
+        {
+          "minutes": 15,
+          "instruction": "If available, finish with one or two of the Surrealist works.",
+          "suggested_artwork_ids": [
+            "reina-sofia-as08886",
+            "reina-sofia-as11063",
+            "reina-sofia-ad04763",
+            "reina-sofia-as11140"
+          ]
+        },
+        {
+          "minutes": 5,
+          "instruction": "Allow time to finish and leave the gallery areas.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "reina-collection",
+        "reina-map"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "reina-collection",
+      "title": "Reina Sofía collection",
+      "url": "https://www.museoreinasofia.es/en/collections/",
+      "source_type": "institution_record",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "guernica",
+      "title": "Picasso: Guernica, DE00050",
+      "url": "https://museoreinasofia.es/en/collections/artwork/guernica-0/",
+      "source_type": "institution_record",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "guernica-research",
+      "title": "Rethinking Guernica",
+      "url": "https://guernica.museoreinasofia.es/en",
+      "source_type": "museum_research",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "guernica-conservation",
+      "title": "Journey to the interior of Guernica",
+      "url": "https://www.museoreinasofia.es/en/collections/restoration/project/journey-inside-guernica/",
+      "source_type": "museum_conservation",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "tertulia",
+      "title": "Santos: Tertulia, AD00129",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/tertulia-gathering/",
+      "source_type": "institution_record",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "un-mundo",
+      "title": "Santos: Un mundo, AD00038",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/un-mundo-world/",
+      "source_type": "institution_record",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "un-mundo-restoration",
+      "title": "Restoration of Un mundo",
+      "url": "https://museoreinasofia.es/en/multimedia/restoration-mundo-world-angeles-santos/",
+      "source_type": "museum_conservation",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "reina-main-site",
+      "title": "Main site, entrances, opening hours and admission",
+      "url": "https://www.museoreinasofia.es/en/visit/main-site/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-tickets",
+      "title": "Official museum tickets",
+      "url": "https://entradas.museoreinasofia.es/en/?lang=en",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-map",
+      "title": "Official visitor map and admission cutoff, October 2026 to February 2027",
+      "url": "https://recursos.museoreinasofia.es/Visita/map.pdf",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-calendar",
+      "title": "Museum exhibitions",
+      "url": "https://www.museoreinasofia.es/en/exhibitions/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-image-requests",
+      "title": "Reina Sofía photographic archive and image requests",
+      "url": "https://www.museoreinasofia.es/colecciones/peticion-imagenes/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "guernica-image-credits",
+      "title": "Rethinking Guernica image credits",
+      "url": "https://guernica.museoreinasofia.es/en/credits",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "guernica-gigapixel",
+      "title": "Guernica gigapixel viewer",
+      "url": "https://guernica.museoreinasofia.es/gigapixel/en/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-avant-garde",
+      "title": "Avant-garde Territories. City, Architecture and Magazines",
+      "url": "https://www.museoreinasofia.es/en/collections/avant-garde-territories/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-pombo-conservation",
+      "title": "Technical study of La tertulia del café de Pombo",
+      "url": "https://www.museoreinasofia.es/en/collections/restoration/project/tertulia-cafe-pombo/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-photo-exterior",
+      "title": "Image and licence information: reina-sofia-sabatini-exterior",
+      "url": "https://commons.wikimedia.org/wiki/File:Museo_Reina_Sofia-exterior.jpg",
+      "source_type": "commons_image_licence_record",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-photo-blanchard",
+      "title": "Image and licence information: ad00176-cubist-composition",
+      "url": "https://commons.wikimedia.org/wiki/File:AD00176_Mar%C3%ADa_Blanchard,_1916-1919_(52394681098).jpg",
+      "source_type": "commons_image_licence_record",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-photo-pombo",
+      "title": "Image and licence information: as00915-cafe-de-pombo",
+      "url": "https://commons.wikimedia.org/wiki/File:Solana_(La_tertulia_del_Caf%C3%A9_de_Pombo).jpg",
+      "source_type": "commons_image_licence_record",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-photo-gris",
+      "title": "Image and licence information: de00111-violin-and-guitar",
+      "url": "https://commons.wikimedia.org/wiki/File:1913_Gris_violin_and_guitar_anagoria.JPG",
+      "source_type": "commons_image_licence_record",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as11140-object",
+      "title": "Visage du Grand Masturbateur (Face of the Great Masturbator) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/visage-du-grand-masturbateur-face-great-masturbator/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as11019-object",
+      "title": "Danseuse espagnole I (Spanish Dancer I) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/danseuse-espagnole-i-spanish-dancer-i/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as02157-object",
+      "title": "Figura en una finestra (Figure at the Window) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/figura-en-una-finestra-figure-window/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as01985-object",
+      "title": "La verbena (The Fair) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/la-verbena-fair-0/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as00614-object",
+      "title": "Adán y Eva (Adam and Eve) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/adan-y-eva-adam-and-eve/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as08886-object",
+      "title": "Peinture (Hirondelle) (Painting [Swallow]) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/peinture-hirondelle-painting-swallow/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as11063-object",
+      "title": "Oiseaux rouges (Red Birds) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/oiseaux-rouges-red-birds/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-ad04763-object",
+      "title": "Grelots roses, ciels en lambeaux (Pink Bells, Tattered Skies) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/grelots-roses-ciels-en-lambeaux-pink-bells-tattered-skies/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-de00547-object",
+      "title": "La femme au jardin (Woman in the Garden) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/la-femme-au-jardin-woman-garden/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-ad00176-object",
+      "title": "Composición cubista (Cubist Composition) — collection record",
+      "url": "https://www.museoreinasofia.es/en/collections/artwork/composicion-cubista-cubist-composition/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-as00915-object",
+      "title": "La tertulia del Café de Pombo (The Gathering at the Café de Pombo) — collection record",
+      "url": "https://www.museoreinasofia.es/colecciones/obra/la-tertulia-del-cafe-de-pombo/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-sofia-de00111-object",
+      "title": "Violon et guitare (Violin and Guitar) — collection record",
+      "url": "https://museoreinasofia.es/colecciones/obra/violon-et-guitare-violin-y-guitarra/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-exhibition-eli-cortinas",
+      "title": "The Machine Dreams of Smoke",
+      "url": "https://www.museoreinasofia.es/en/exhibition/eli-cortinas/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-exhibition-miguel-angel-rojas",
+      "title": "The Night",
+      "url": "https://www.museoreinasofia.es/en/exhibition/miguel-angel-rojas/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "reina-exhibition-la-menesunda-according-marta-minujin",
+      "title": "La Menesunda According to Marta Minujín",
+      "url": "https://www.museoreinasofia.es/en/exhibition/la-menesunda-according-marta-minujin/",
+      "source_type": "official_museum",
+      "checked_on": "2026-12-08"
+    }
+  ],
+  "recommendation_rules": {
+    "venue_id": "madrid-reina-sofia",
+    "city_id": "madrid",
+    "budget_input": "timeMinutes",
+    "honour_known_venue_choice": true,
+    "minutes_inside_only": true,
+    "short_visit_badge": "Focused museum visit",
+    "short_visit_budget_min_minutes": 30,
+    "short_visit_budget_max_minutes": 45,
+    "prefer_matching_interest_then_guide_that_fits": true,
+    "exhibition_dates_inclusive": true,
+    "exclude_catalogue_only_works_from_suggestions": true,
+    "exclude_la_menesunda_from_short_visit_recommendations": true,
+    "named_works_and_rooms_are_optional_published_references": true,
+    "require_fresh_room_confirmation_for_navigation": true,
+    "availability_note": "Check the museum’s current room openings and artwork locations before visiting.",
+    "closure_note": "Use the museum’s own date exceptions, weekly hours, last admission and required exit time."
+  }
+}

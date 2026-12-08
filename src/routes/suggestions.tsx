@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { interestOptions } from "@/data/quiz-config";
 import { moodOptions, toPreferences } from "@/data/survey-config";
 import { OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
 import { recommendOpera } from "@/domain/opera-visit";
+import { recommendReina } from "@/domain/reina-visit";
+import { SourceImage } from "@/components/amuse/source-image";
 import { useBuildVisit } from "@/features/use-build-visit";
 import { useT } from "@/i18n/use-t";
 import { venueLabel } from "@/i18n/venue-label";
@@ -46,7 +49,7 @@ function Suggestions() {
   const all = catalogueService.listCollections();
   // Rank guided venues by how many of their works match the visitor's themes (catalogue
   // tags only); ties keep catalogue order. Discovery-only venues are never "best fit".
-  const guided = all.filter((c) => c.coverageLevel !== "discovery");
+  const guided = all.filter((c) => c.coverageLevel !== "discovery" || c.id === REINA_ID);
   const score = (id: string) =>
     catalogueService
       .listArtworks(id)
@@ -55,10 +58,15 @@ function Suggestions() {
           a.displayStatus !== "unavailable" && a.themes.some((th) => prefs.interests.includes(th)),
       ).length;
   const quickVisit = recommendOpera(draft);
+  const reinaQuickVisit = recommendReina(draft);
   const opera = all.find((c) => c.id === OPERA_ID);
+  const reina = all.find((c) => c.id === REINA_ID);
   const ranked = [
     ...(quickVisit && opera ? [opera] : []),
-    ...[...guided].sort((a, b) => score(b.id) - score(a.id)),
+    ...(reinaQuickVisit && reina ? [reina] : []),
+    ...[...guided]
+      .filter((c) => c.id !== REINA_ID || !reinaQuickVisit)
+      .sort((a, b) => score(b.id) - score(a.id)),
   ];
   const best = ranked[0];
   const others = ranked.slice(1);
@@ -92,6 +100,14 @@ function Suggestions() {
       ) : (
         <section aria-labelledby="best-title" className="mt-8">
           {cover && <ArtworkImage artwork={cover} size="card" className="aspect-[16/9]" />}
+          {best.image && (
+            <SourceImage
+              image={best.image}
+              alt={best.image.alt ?? loc(best.title)}
+              className="aspect-[16/9]"
+              priority
+            />
+          )}
           <p className="mt-4 text-[13px] font-medium text-ink-muted">
             {t("sugg.best")} · {venueLabel(best, t)}
           </p>
@@ -128,6 +144,49 @@ function Suggestions() {
                 {state.lang === "es"
                   ? "Confirma las obras expuestas al llegar"
                   : "Confirm what’s on display when you arrive"}
+              </p>
+            </div>
+          )}
+
+          {best.id === REINA_ID && reinaQuickVisit?.guide && (
+            <div className="mt-4 border border-line p-4">
+              <h3 className="text-[17px]">
+                {draft.minutes <= 45
+                  ? state.lang === "es"
+                    ? "Visita centrada al museo"
+                    : "Focused museum visit"
+                  : state.lang === "es"
+                    ? "Guía de la colección"
+                    : "Collection looking guide"}
+              </h3>
+              <p className="mt-1">
+                {reinaQuickVisit.guide.title} · {reinaQuickVisit.guide.duration_minutes}{" "}
+                {state.lang === "es" ? "minutos" : "minutes"}
+              </p>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                {reinaQuickVisit.date}
+                {reinaQuickVisit.time ? ` · ${reinaQuickVisit.time} Europe/Madrid` : ""} ·{" "}
+                {state.lang === "es"
+                  ? "Tiempo dentro del museo; desplazamiento aparte."
+                  : "Time inside the venue; travel is separate."}
+              </p>
+              <p className="mt-2 text-[14px]">
+                {state.lang === "es" ? "Última admisión" : "Last admission"}:{" "}
+                {reinaQuickVisit.lastAdmission} ·{" "}
+                {state.lang === "es" ? "salida de salas" : "leave gallery areas"}:{" "}
+                {reinaQuickVisit.requiredExit}
+              </p>
+              {reinaQuickVisit.dateOnly && (
+                <p className="mt-2 text-[14px] text-ink-muted">
+                  {state.lang === "es"
+                    ? "Consulta los cambios de horario para esta fecha antes de visitar."
+                    : "Check date-specific hours before visiting."}
+                </p>
+              )}
+              <p className="mt-2 text-[14px]">
+                {state.lang === "es"
+                  ? "Salas y obras son referencias publicadas; confirma su disponibilidad al llegar."
+                  : "Rooms and works are published references; confirm availability on arrival."}
               </p>
             </div>
           )}
