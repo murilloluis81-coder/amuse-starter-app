@@ -10,9 +10,7 @@ const ctx = buildContext("mad-2058:las-meninas")!;
 describe("guide retrieval", () => {
   it("retrieves the work's record, description and museum with their sources", () => {
     expect(ctx).not.toBeNull();
-    expect(ctx.passages.map((p) => p.kind)).toEqual(
-      expect.arrayContaining(["record", "description", "museum"]),
-    );
+    expect(ctx.passages.map((p) => p.kind)).toEqual(expect.arrayContaining(["record", "description", "museum"]));
     for (const p of ctx.passages) expect(p.sourceIds.length).toBeGreaterThan(0);
   });
 
@@ -43,15 +41,38 @@ describe("answer validation", () => {
   });
 
   it("rejects invented passage IDs", () => {
-    expect(
-      validateAnswer(ctx, { status: "answered", answer: "x", passage_ids: ["P99"] }),
-    ).toMatchObject({ ok: false });
+    expect(validateAnswer(ctx, { status: "answered", answer: "x", passage_ids: ["P99"] })).toMatchObject({ ok: false });
   });
 
   it("rejects an answer with no citation", () => {
-    expect(validateAnswer(ctx, { status: "answered", answer: "x", passage_ids: [] })).toMatchObject(
-      { ok: false },
-    );
+    expect(validateAnswer(ctx, { status: "answered", answer: "x", passage_ids: [] })).toMatchObject({ ok: false });
+  });
+
+  it("allows historical context only for questions and without museum citations", () => {
+    const answer = {
+      status: "historical-context",
+      answer: "In 1656, Rembrandt declared insolvency in Amsterdam.",
+      passage_ids: [],
+    };
+    expect(validateAnswer(ctx, answer, true)).toMatchObject({
+      ok: true,
+      status: "historical-context",
+      sourceIds: [],
+    });
+    expect(validateAnswer(ctx, answer)).toMatchObject({ ok: false });
+    expect(validateAnswer(ctx, { ...answer, passage_ids: ["P2"] }, true)).toMatchObject({
+      ok: false,
+    });
+    const historicalPassage = ctx.passages.find((p) => p.kind === "historical")!;
+    expect(validateAnswer(ctx, { ...answer, passage_ids: [historicalPassage.id] }, true)).toMatchObject({
+      ok: true,
+      sourceIds: ["rijksmuseum-valenciennes-1656"],
+    });
+    expect(
+      validateAnswer(ctx, { ...answer, status: "answered", passage_ids: [historicalPassage.id] }, true),
+    ).toMatchObject({
+      ok: false,
+    });
   });
 
   it("strips inline citation markers from the visitor text", () => {
