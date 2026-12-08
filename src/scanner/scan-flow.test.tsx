@@ -152,7 +152,7 @@ describe("Art Scanner", () => {
     fireEvent.click(await screen.findByRole("button", { name: label }));
     const answer = await screen.findByText("The mirror shows the royal couple.");
     expect(answer).toBeVisible();
-    expect(screen.getByText("Researched with Google Search")).toBeVisible();
+    expect(screen.getByText("Researched using web sources")).toBeVisible();
     expect(screen.getByRole("link", { name: "Museum catalogue" })).toHaveAttribute(
       "href",
       "https://museum.example/las-meninas",
