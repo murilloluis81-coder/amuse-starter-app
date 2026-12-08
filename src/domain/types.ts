@@ -241,8 +241,8 @@ export interface QAResponse {
   sourceIds: string[];
   /** True for canned demo replies. */
   sample: boolean;
-  /** How the answer was produced: canned sample, database text only, a language model, or a written scanner edition. */
-  mode?: "sample" | "extractive" | "model" | "editorial";
+  /** How the guide produced the answer and where its information came from. */
+  mode?: "sample" | "extractive" | "model" | "historical-context" | "editorial";
   /** Set when the model was configured but this reply fell back to database text. */
   fallback?: "rate-limit" | "error" | "invalid-output";
 }
