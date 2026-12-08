@@ -15,6 +15,19 @@ export const lasMeninasSource: SourceDocument = {
   demo: false,
 };
 
+export const valenciennesSource: SourceDocument = {
+  id: "rijksmuseum-valenciennes-1656",
+  title: {
+    en: "Siege and relief of Valenciennes, 1656",
+    es: "Asedio y socorro de Valenciennes, 1656",
+  },
+  institution: { en: "Rijksmuseum", es: "Rijksmuseum" },
+  kind: "official",
+  url: "https://www.rijksmuseum.nl/en/collection/object/Beleg-en-ontzet-van-Valenciennes-1656--ffa98125b6d24025b123f480fb146279",
+  checkedAt: "2026-12-08",
+  demo: false,
+};
+
 interface Detail {
   title: Localized;
   text: Localized;
