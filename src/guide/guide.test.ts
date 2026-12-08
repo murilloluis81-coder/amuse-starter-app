@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { operaArtworks } from "@/data/opera";
 
 import { buildContext, extractiveAnswer } from "./context";
-import { generateWebAnswer, readWebResearch } from "./gemini.server";
+import { generateWebAnswer, readWebResearch, researchWithTavily } from "./gemini.server";
 import { validateAnswer } from "./prompt";
 
 const ctx = buildContext("mad-2058:las-meninas")!;
@@ -61,6 +61,65 @@ describe("Google Search grounding", () => {
     const request = fetch.mock.calls[0]?.[1];
     expect(JSON.parse(String(request?.body)).tools).toEqual([{ googleSearch: {} }]);
     expect(readWebResearch({})).toBeUndefined();
+  });
+});
+
+describe("Tavily web research with Gemini", () => {
+  it.each(["W1", "W99"])("shows only links Gemini cites from the real result set (%s)", async (citation) => {
+    vi.stubEnv("GEMINI_API_KEY", "mock-only-key");
+    vi.stubEnv("TAVILY_API_KEY", "mock-tavily-key");
+    vi.stubEnv("GEMINI_WEB_SEARCH", "false");
+    const modelReply = (data: object) =>
+      Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(data) }] } }] });
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(modelReply({ query: "Rijksmuseum siege of Valenciennes 1656" }))
+      .mockResolvedValueOnce(
+        Response.json({
+          results: [
+            {
+              title: "Rijksmuseum",
+              url: "https://museum.example/valenciennes",
+              content: "Spanish troops lifted the siege in 1656.",
+            },
+            {
+              title: "Another page",
+              url: "https://museum.example/another",
+              content: "A different event.",
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        modelReply({
+          answer: "Spanish troops lifted the siege in 1656.",
+          source_ids: [citation],
+        }),
+      );
+    vi.stubGlobal("fetch", fetch);
+
+    const answer = await researchWithTavily("What happened in the year Las Meninas was painted?", "en");
+    if (citation === "W1") {
+      expect(answer).toEqual({
+        text: "Spanish troops lifted the siege in 1656.",
+        research: {
+          sources: [{ title: "Rijksmuseum", url: "https://museum.example/valenciennes" }],
+          suggestions: [],
+        },
+      });
+    } else {
+      expect(answer).toBeUndefined();
+    }
+    expect(fetch).toHaveBeenCalledTimes(3);
+    const [, searchOptions] = fetch.mock.calls[1]!;
+    expect(fetch.mock.calls[1]?.[0]).toBe("https://api.tavily.com/search");
+    expect(JSON.parse(String(searchOptions?.body))).toMatchObject({
+      query: "Rijksmuseum siege of Valenciennes 1656",
+      search_depth: "basic",
+      include_answer: false,
+      auto_parameters: false,
+    });
+    expect(fetch.mock.calls.every(([, options]) => !JSON.parse(String(options?.body)).tools)).toBe(true);
   });
 });
 
