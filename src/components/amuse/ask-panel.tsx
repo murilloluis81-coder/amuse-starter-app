@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { goalOptions, moodOptions } from "@/data/survey-config";
-import type { QAResponse } from "@/domain/types";
+import { GUIDE_QUESTION_LIMIT, type GuideLink, type QAResponse } from "@/domain/types";
 import { useT } from "@/i18n/use-t";
 import { guideService, type Knowledge } from "@/services";
 import { useDemo } from "@/state/demo-store";
@@ -16,18 +16,7 @@ interface Exchange {
   error?: boolean;
 }
 
-/**
- * Q&A anchored to the current artwork. The guide answers from this museum's retrieved sources,
- * remembers the last few questions for follow-ups, and says plainly when the sources don't
- * cover something.
- */
-export function AskPanel({
-  artworkId,
-  interests,
-  knowledge,
-  title,
-  prompts = [],
-}: {
+interface AskPanelProps {
   artworkId: string;
   interests: string[];
   knowledge: Knowledge;
@@ -35,7 +24,14 @@ export function AskPanel({
   title?: string;
   /** Scanner questions with source-backed answers for when the live guide cannot answer. */
   prompts?: { label: string; reply: QAResponse }[];
-}) {
+}
+
+/** Each artwork keeps its own open questions and follow-ups. */
+export function AskPanel(props: AskPanelProps) {
+  return <ArtworkConversation key={props.artworkId} {...props} />;
+}
+
+function ArtworkConversation({ artworkId, interests, knowledge, title, prompts = [] }: AskPanelProps) {
   const { t, lang } = useT();
   const { state } = useDemo();
   const [log, setLog] = useState<Exchange[]>([]);
@@ -64,7 +60,12 @@ export function AskPanel({
         history,
         profile,
       });
-      const answer = writtenReply && (reply.mode !== "model" || reply.status !== "answered") ? writtenReply : reply;
+      const live =
+        reply.mode === "model" ||
+        reply.mode === "gemini" ||
+        reply.mode === "web" ||
+        reply.mode === "historical-context";
+      const answer = writtenReply && (!live || reply.status !== "answered") ? writtenReply : reply;
       setLog((l) => l.map((e, i) => (i === index ? { ...e, reply: answer } : e)));
     } catch {
       setLog((l) => l.map((e, i) => (i === index ? { ...e, reply: writtenReply ?? null, error: !writtenReply } : e)));
@@ -133,6 +134,12 @@ export function AskPanel({
                 <div className="max-w-[92%] rounded-[6px] bg-frame px-4 py-3">
                   <p className="whitespace-pre-line text-[15px] leading-6">{e.reply.answerText}</p>
                   <GuideLabel reply={e.reply} />
+                  {e.reply.webResearch && (
+                    <>
+                      <GuideLinks label={t("guide.webSources")} links={e.reply.webResearch.sources} />
+                      <GuideLinks label={t("guide.searchSuggestions")} links={e.reply.webResearch.suggestions} />
+                    </>
+                  )}
                   {e.reply.sourceIds.length > 0 && (
                     <SourcesSheet
                       sourceIds={e.reply.sourceIds}
@@ -162,7 +169,7 @@ export function AskPanel({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("chat.placeholder")}
-          maxLength={300}
+          maxLength={GUIDE_QUESTION_LIMIT}
           className="h-11 min-w-0 flex-1 rounded-[6px] border border-control-line bg-surface px-3 text-[15px] placeholder:text-ink-muted"
         />
         <Button type="submit" size="icon-touch" aria-label={t("chat.send")} disabled={busy || !text.trim()}>
@@ -170,5 +177,23 @@ export function AskPanel({
         </Button>
       </form>
     </section>
+  );
+}
+
+function GuideLinks({ label, links }: { label: string; links: GuideLink[] }) {
+  if (!links.length) return null;
+  return (
+    <div className="mt-3 text-sm">
+      <p className="font-medium">{label}</p>
+      <ul className="mt-1 flex flex-wrap gap-2" aria-label={label}>
+        {links.map(({ title, url }) => (
+          <li key={url} className="max-w-full">
+            <a className="inline-block break-words underline" href={url} target="_blank" rel="noreferrer">
+              {title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
