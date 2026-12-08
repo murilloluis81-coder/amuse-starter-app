@@ -100,3 +100,7 @@ Primary audience changed to frequent visitors. Planned timed routes moved into c
 ## 12 Evidence and acknowledgement
 
 Based on the project conversation, reviewed coursework PRD and Luis's latest agreement. Commercial demand, willingness to pay, partnership, factual content availability and model performance have not been validated. ChatGPT/Codex assisted in requirements, design and development-handoff preparation. Model/provider proposals remain subject to testing and budget approval.
+
+## 13 Opera Gallery preview extension (8 December 2026)
+
+F01/F02/F06 extension requested by Louisa: Opera Gallery Madrid is discoverable and selectable, with partial source research and separate editorial self-guided looking plans rather than a route-ready collection. Optional Madrid visit date/time determines exhibition status and practical availability. Recommend a Quick gallery visit only for 15–45-minute budgets that fit published hours, applying supplied public holidays first and choosing the longest fitting guide. Date-only requests show hours with a check reminder; unknown holiday years are not recommended. Preserve explicitly chosen other venues. Treat listed artworks as optional examples, not verified stops; after an exhibition ends use the general 15-minute guide if it fits. Keep missing admission, booking and accessibility values unset. Pictures are omitted at Louisa's request pending manual additions with permission. No paid generation, hosted data, auth or public launch is authorised by this extension.

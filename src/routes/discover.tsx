@@ -6,6 +6,7 @@ import { DataBadge } from "@/components/amuse/app-shell";
 import { Page } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Collection } from "@/domain/types";
+import { OPERA_ID } from "@/data/opera";
 import { normalize } from "@/lib/text";
 import { useT } from "@/i18n/use-t";
 import { venueLabel } from "@/i18n/venue-label";
@@ -16,6 +17,13 @@ export const Route = createFileRoute("/discover")({
     meta: [
       { title: "Discover Madrid — amuse" },
       { name: "description", content: "Madrid museums and guided visits in amuse." },
+      { property: "og:title", content: "Discover Madrid — amuse" },
+      {
+        property: "og:description",
+        content: "Explore Madrid museums, galleries and self-guided visits.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Discover,
@@ -24,7 +32,7 @@ export const Route = createFileRoute("/discover")({
 const PAGE = 20;
 
 function Discover() {
-  const { t, loc } = useT();
+  const { t, loc, lang } = useT();
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const q = normalize(query);
@@ -32,8 +40,8 @@ function Discover() {
     !q ||
     normalize(`${c.title.en} ${c.title.es} ${c.subtitle.en} ${c.venue?.address ?? ""}`).includes(q);
   const all = catalogueService.listCollections().filter(matches);
-  const guided = all.filter((c) => c.coverageLevel !== "discovery");
-  const more = all.filter((c) => c.coverageLevel === "discovery");
+  const guided = all.filter((c) => c.coverageLevel !== "discovery" || c.id === OPERA_ID);
+  const more = all.filter((c) => c.coverageLevel === "discovery" && c.id !== OPERA_ID);
   const visible = showAll || q ? more : more.slice(0, PAGE);
 
   return (
@@ -110,7 +118,11 @@ function Discover() {
                       {loc(c.description)}
                     </p>
                     <p className="mt-3 text-[14px] font-medium">
-                      {t("museum.guidedWorks", { n: works.length })}
+                      {c.id === OPERA_ID
+                        ? lang === "es"
+                          ? "Visitas autoguiadas · 15 o 30 minutos"
+                          : "Self-guided looking visits · 15 or 30 minutes"
+                        : t("museum.guidedWorks", { n: works.length })}
                     </p>
                   </Link>
                 </li>

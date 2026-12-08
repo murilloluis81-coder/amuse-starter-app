@@ -56,6 +56,16 @@ For the demo week Luis accepted unreviewed database records (labelled in the UI)
 
 Louisa confirmed the shared art-style question copy and supplied six square artwork references. Both onboarding branches use Classical and figurative, Impressionist and light-filled, Expressive and emotional, Abstract and geometric, Bold and graphic, and the new saved value `loose_layered` (Loose and layered), in that order. Visitors choose up to three. `mix` remains the saved ID for the text-only A mix of styles choice; Open to anything is exclusive and clears all other selections. The supplied images are taste references, not museum collection records or attributed artworks.
 
+## Opera Gallery Madrid (8 December update)
+
+Louisa supplied a source-attributed research pack (1 venue, 2 exhibitions, 2 artists, 15 optional artwork examples, 5 editorial looking guides) and requested discovery, venue selection and short self-guided visits. It is bundled through the local adapter under `madrid-opera-gallery`, not a hosted import. Pablo Atchugarry runs 12 November–12 December 2026; Una caja escénica runs 14 January–13 February 2027, closing days included. These dated listings do not verify physical display. The gallery remains discovery coverage rather than a room-verified route; its separate looking guide never claims navigation.
+
+Madrid opening hours and supplied 2026/2027 holiday calendars control recommendations. Optional requested date/time is retained in the preview survey. For 15–45 minutes the longest fitting exhibition guide is offered, limited by time before closing; outside listed exhibitions the 15-minute general guide is used. Date-only requests show published hours and a check-before-visiting reminder. Unknown calendar years are not recommended. Choosing a different venue remains unchanged. Looking-guide completion is temporary page state, not saved museum-visit history.
+
+Louisa confirmed no image reuse permission and asked to omit the pictures for now, adding them manually later. Gallery, exhibition and artwork slots remain explicit placeholders; no downloaded gallery images are retained. No prices, booking requirements or accessibility claims are invented. English source text is labelled in Spanish; translated interface copy is not a reviewed translation of the research pack.
+
+Validation: 41 tests passed, including the 12 gallery-rule tests; desktop/mobile browser checks exercised discovery, known and recommendation survey branches, holidays, closing time, general and exhibition guides, step completion, artwork sources and preserved Prado selection. Latest app build passed. Images and live display verification remain external dependencies.
+
 ## Remaining external dependencies
 
 Real approved images and wordmark; final museum content audit; route-ready room data; any image reuse permissions; provider account and budget; actual repository setup; additional language reviewers; named content/build/evaluation owners. Phase 0 can proceed with declared fixtures while these are resolved.

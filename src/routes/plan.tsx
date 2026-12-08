@@ -10,6 +10,7 @@ import {
   StateMessage,
 } from "@/components/amuse/ui";
 import { Button } from "@/components/ui/button";
+import { OPERA_ID } from "@/data/opera";
 import {
   explorationOptions,
   goalOptions,
@@ -50,6 +51,13 @@ export const Route = createFileRoute("/plan")({
         name: "description",
         content: "A short survey that shapes your museum visit (design preview).",
       },
+      { property: "og:title", content: "Plan your visit — amuse" },
+      {
+        property: "og:description",
+        content: "Find a Madrid museum or gallery visit at your pace.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -183,6 +191,34 @@ function Survey() {
                 {t("error.minutes")}
               </p>
             )}
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <label className="text-[15px]" htmlFor="visit-date">
+                {state.lang === "es" ? "Fecha de visita (opcional)" : "Visit date (optional)"}
+                <input
+                  id="visit-date"
+                  type="date"
+                  value={draft.visitDate ?? ""}
+                  onChange={(e) =>
+                    setDraft({
+                      visitDate: e.target.value || null,
+                      visitTime: e.target.value ? (draft.visitTime ?? null) : null,
+                    })
+                  }
+                  className="mt-2 h-12 w-full min-w-0 rounded-[6px] border border-control-line bg-canvas px-2"
+                />
+              </label>
+              <label className="text-[15px]" htmlFor="visit-time">
+                {state.lang === "es" ? "Hora en Madrid (opcional)" : "Madrid time (optional)"}
+                <input
+                  id="visit-time"
+                  type="time"
+                  disabled={!draft.visitDate}
+                  value={draft.visitTime ?? ""}
+                  onChange={(e) => setDraft({ visitTime: e.target.value || null })}
+                  className="mt-2 h-12 w-full min-w-0 rounded-[6px] border border-control-line bg-canvas px-2 disabled:opacity-50"
+                />
+              </label>
+            </div>
           </Question>
         )}
 
@@ -611,8 +647,12 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
   // Guided venues always listed; discovery-only venues appear when searching, so the visitor
   // learns a missing museum exists but isn't guided yet (DESIGN_SYSTEM §8.2).
   const results = [
-    ...all.filter((c) => c.coverageLevel !== "discovery" && match(c)),
-    ...(q ? all.filter((c) => c.coverageLevel === "discovery" && match(c)).slice(0, 8) : []),
+    ...all.filter((c) => (c.coverageLevel !== "discovery" || c.id === OPERA_ID) && match(c)),
+    ...(q
+      ? all
+          .filter((c) => c.coverageLevel === "discovery" && c.id !== OPERA_ID && match(c))
+          .slice(0, 8)
+      : []),
   ];
 
   return (
@@ -645,7 +685,7 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
       ) : (
         <div className="mt-4 border-t border-line">
           {results.map((c) => {
-            const guided = c.coverageLevel !== "discovery";
+            const guided = c.coverageLevel !== "discovery" || c.id === OPERA_ID;
             return (
               <SelectRow
                 key={c.id}

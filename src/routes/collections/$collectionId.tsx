@@ -2,6 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, MapPinOff, SearchX } from "lucide-react";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
+import { OperaGalleryPage } from "@/components/amuse/opera-gallery";
+import { OPERA_ID } from "@/data/opera";
 import { DataBadge } from "@/components/amuse/app-shell";
 import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
@@ -18,6 +20,13 @@ export const Route = createFileRoute("/collections/$collectionId")({
     meta: [
       { title: "Museum — amuse" },
       { name: "description", content: "Museum identity, coverage and sources (design preview)." },
+      { property: "og:title", content: "Museums and galleries — amuse" },
+      {
+        property: "og:description",
+        content: "Discover Madrid venues, exhibition dates and self-guided visits.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -33,6 +42,8 @@ function MuseumPage() {
   const { state, setDraft } = useDemo();
   const navigate = useNavigate();
   const collection = catalogueService.getCollection(collectionId);
+
+  if (collectionId === OPERA_ID) return <OperaGalleryPage />;
 
   if (!collection) {
     return (

@@ -50,3 +50,9 @@ Posting (PRD v0.5): Save visit → optional Create a post → title, caption, co
 ## Required interface states
 
 Guest and demo profile; valid/invalid quiz; route loading and no fit; selected/visited/skipped; image missing; missing source; supported/unsupported sample reply; empty/populated journal; save failure; share preview; shared page unavailable. Demo controls may expose states for review without implying production behaviour.
+
+## Opera Gallery self-guided looking visit (8 December)
+
+Discover Madrid → Opera Gallery Madrid → choose Madrid date, optional time and minutes inside → longest fitting looking guide → Start looking guide → explicitly mark/unmark looking steps. This is a separate temporary self-guided checklist, not the room-route planner or saved visit history. The known-venue survey accepts Opera and hands off to this view. The help branch offers Quick gallery visit for a fitting 15–45-minute slot; closed/holiday/too-short slots omit it without hiding discovery. Optional date/time also appears on the shared time question.
+
+Exhibitions derive On view / Upcoming / Past from the selected date, including closing days. Outside a listed exhibition show the current-display reminder and, if open long enough, the general 15-minute guide. Artwork-example links open `/artworks/:artworkId` with medium/dimensions, artist/exhibition context, supplied looking prompts and source sheets. Always ask visitors to confirm display on arrival. No images until Louisa adds permitted ones manually; no live inventory, indoor navigation, travel estimate, ticket price or accessibility promise.

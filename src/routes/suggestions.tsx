@@ -6,6 +6,8 @@ import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
 import { Button } from "@/components/ui/button";
 import { interestOptions } from "@/data/quiz-config";
 import { moodOptions, toPreferences } from "@/data/survey-config";
+import { OPERA_ID } from "@/data/opera";
+import { recommendOpera } from "@/domain/opera-visit";
 import { useBuildVisit } from "@/features/use-build-visit";
 import { useT } from "@/i18n/use-t";
 import { venueLabel } from "@/i18n/venue-label";
@@ -17,6 +19,13 @@ export const Route = createFileRoute("/suggestions")({
     meta: [
       { title: "Suggested for you — amuse" },
       { name: "description", content: "Museum suggestions from your answers (design preview)." },
+      { property: "og:title", content: "Suggested for you — amuse" },
+      {
+        property: "og:description",
+        content: "Find a Madrid visit that fits your interests and time.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -45,7 +54,12 @@ function Suggestions() {
         (a) =>
           a.displayStatus !== "unavailable" && a.themes.some((th) => prefs.interests.includes(th)),
       ).length;
-  const ranked = [...guided].sort((a, b) => score(b.id) - score(a.id));
+  const quickVisit = recommendOpera(draft);
+  const opera = all.find((c) => c.id === OPERA_ID);
+  const ranked = [
+    ...(quickVisit && opera ? [opera] : []),
+    ...[...guided].sort((a, b) => score(b.id) - score(a.id)),
+  ];
   const best = ranked[0];
   const others = ranked.slice(1);
   const themes = prefs.interests
@@ -85,6 +99,38 @@ function Suggestions() {
             {loc(best.title)}
           </h2>
           <p className="text-[15px] text-ink-muted">{loc(best.subtitle)} · Madrid</p>
+
+          {best.id === OPERA_ID && quickVisit?.guide && (
+            <div className="mt-4 border border-line p-4">
+              <h3 className="text-[17px]">
+                {state.lang === "es" ? "Visita breve a la galería" : "Quick gallery visit"}
+              </h3>
+              <p className="mt-1">
+                {quickVisit.guide.title} · {quickVisit.guide.duration_minutes}{" "}
+                {state.lang === "es" ? "minutos" : "minutes"}
+              </p>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                {quickVisit.date}
+                {quickVisit.time ? ` · ${quickVisit.time} Europe/Madrid` : ""} ·{" "}
+                {state.lang === "es"
+                  ? "Tiempo dentro de la galería; desplazamiento aparte."
+                  : "Time inside the venue; travel is separate."}
+              </p>
+              {quickVisit.dateOnly && (
+                <p className="mt-2 text-[14px]">
+                  {state.lang === "es"
+                    ? "Consulta el horario de la galería antes de visitar"
+                    : "Check gallery hours before visiting"}{" "}
+                  · {quickVisit.hours.map((h) => h.join("–")).join(", ")}
+                </p>
+              )}
+              <p className="mt-2 text-[14px]">
+                {state.lang === "es"
+                  ? "Confirma las obras expuestas al llegar"
+                  : "Confirm what’s on display when you arrive"}
+              </p>
+            </div>
+          )}
 
           <h3 className="mt-6 text-[17px]">{t("sugg.why")}</h3>
           <p className="mt-1 max-w-[640px]">

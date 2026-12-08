@@ -23,6 +23,7 @@ import {
   madridSources,
 } from "@/data/madrid";
 import { interestOptions } from "@/data/quiz-config";
+import { mergeOperaCollection, operaArtworks, operaSources } from "@/data/opera";
 import { planRoute, replaceStop, shortenRemaining, type RouteCatalogue } from "@/domain/route";
 import type { Lang, QAResponse } from "@/domain/types";
 import { askGuide, explainGuide, type GuideReply } from "@/guide/guide.functions";
@@ -39,14 +40,22 @@ const demoCatalogue: RouteCatalogue = {
 };
 
 // Real guided venues first, then the demo collection, then discovery-only venues.
-const allCollections = [
+const allCollections = mergeOperaCollection([
   ...madridCollections.filter((c) => c.coverageLevel !== "discovery"),
   ...demoCollections,
   ...madridCollections.filter((c) => c.coverageLevel === "discovery"),
+]);
+const allArtworks = [
+  ...madridArtworks.filter((a) => !operaArtworks.some((o) => o.id === a.id)),
+  ...operaArtworks,
+  ...demoArtworks,
 ];
-const allArtworks = [...madridArtworks, ...demoArtworks];
 const artworkById = new Map(allArtworks.map((a) => [a.id, a]));
-const allSources = [...madridSources, ...demoSources];
+const allSources = [
+  ...madridSources.filter((s) => !operaSources.some((o) => o.id === s.id)),
+  ...operaSources,
+  ...demoSources,
+];
 
 export const catalogueService: CatalogueService = {
   listCollections: () => allCollections,

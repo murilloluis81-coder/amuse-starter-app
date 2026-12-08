@@ -223,6 +223,9 @@ export type Exploration = "depth" | "balanced" | "broad" | "unexpected" | "none"
 export interface SurveyDraft {
   branch: SurveyBranch | null;
   venueId: string | null;
+  /** Requested local date/time in Madrid; absent means visiting now. */
+  visitDate?: string | null;
+  visitTime?: string | null;
   minutes: number;
   knowledge: Knowledge;
   styles: string[];

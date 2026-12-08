@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Gallery research and looking visits
+- Keep fixed Opera research records in `src/data/opera`, mapped into domain types through its adapter; stable-ID merges preserve source links so reimporting cannot duplicate the venue.
+- Keep Madrid date/hour/holiday and longest-fitting-guide rules in `src/domain/opera-visit.ts`, with boundary tests; do not use the room-route planner for unverified exhibition examples.
+- Render Opera looking visits separately from saved route/history flows; checklist completion is temporary and cannot imply an artwork was visited.
+- Preserve null image/permission metadata until permitted manual assets are supplied; public website availability does not establish reuse permission.

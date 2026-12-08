@@ -16,6 +16,7 @@ import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SuggestionsRouteImport } from './routes/suggestions'
 import { Route as VisitRouteImport } from './routes/visit'
+import { Route as ArtworksArtworkIdRouteImport } from './routes/artworks/$artworkId'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
 import { Route as SharedTokenRouteImport } from './routes/shared/$token'
 import { Route as RoutesRouteIdIndexRouteImport } from './routes/routes/$routeId/index'
@@ -58,6 +59,11 @@ const VisitRoute = VisitRouteImport.update({
   path: '/visit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtworksArtworkIdRoute = ArtworksArtworkIdRouteImport.update({
+  id: '/artworks/$artworkId',
+  path: '/artworks/$artworkId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   id: '/collections/$collectionId',
   path: '/collections/$collectionId',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/suggestions': typeof SuggestionsRoute
   '/visit': typeof VisitRoute
+  '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/shared/$token': typeof SharedTokenRoute
   '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/suggestions': typeof SuggestionsRoute
   '/visit': typeof VisitRoute
+  '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/shared/$token': typeof SharedTokenRoute
   '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/suggestions': typeof SuggestionsRoute
   '/visit': typeof VisitRoute
+  '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/shared/$token': typeof SharedTokenRoute
   '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/suggestions'
     | '/visit'
+    | '/artworks/$artworkId'
     | '/collections/$collectionId'
     | '/shared/$token'
     | '/visits/$visitId/post'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/suggestions'
     | '/visit'
+    | '/artworks/$artworkId'
     | '/collections/$collectionId'
     | '/shared/$token'
     | '/visits/$visitId/post'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/suggestions'
     | '/visit'
+    | '/artworks/$artworkId'
     | '/collections/$collectionId'
     | '/shared/$token'
     | '/visits/$visitId/post'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SuggestionsRoute: typeof SuggestionsRoute
   VisitRoute: typeof VisitRoute
+  ArtworksArtworkIdRoute: typeof ArtworksArtworkIdRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
   SharedTokenRoute: typeof SharedTokenRoute
   VisitsVisitIdPostRoute: typeof VisitsVisitIdPostRoute
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artworks/$artworkId': {
+      id: '/artworks/$artworkId'
+      path: '/artworks/$artworkId'
+      fullPath: '/artworks/$artworkId'
+      preLoaderRoute: typeof ArtworksArtworkIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/collections/$collectionId': {
       id: '/collections/$collectionId'
       path: '/collections/$collectionId'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SuggestionsRoute: SuggestionsRoute,
   VisitRoute: VisitRoute,
+  ArtworksArtworkIdRoute: ArtworksArtworkIdRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
   SharedTokenRoute: SharedTokenRoute,
   VisitsVisitIdPostRoute: VisitsVisitIdPostRoute,

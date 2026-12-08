@@ -1,0 +1,1318 @@
+{
+  "version": "1.0",
+  "language": "en",
+  "checked_on": "2026-12-08",
+  "coverage": {
+    "venues": 1,
+    "exhibitions": 2,
+    "artists": 2,
+    "selected_works": 15,
+    "visit_guides": 5,
+    "full_inventory": false
+  },
+  "venues": [
+    {
+      "id": "madrid-opera-gallery",
+      "name": "Opera Gallery Madrid",
+      "short_name": "Opera Gallery",
+      "aliases": [
+        "Opera Gallery Madrid",
+        "Opera Gallery"
+      ],
+      "type": "gallery",
+      "city": "Madrid",
+      "description": "A Madrid gallery with rotating modern and contemporary exhibitions. A focused visit can centre on one material, technique or theme.",
+      "official_url": "https://www.operagallery.com/server.php/contact/madrid",
+      "editorial_theme_tags": [
+        "contemporary",
+        "abstraction",
+        "sculpture",
+        "painting",
+        "materials",
+        "composition"
+      ],
+      "source_ids": [
+        "opera-madrid-contact",
+        "opera-exhibitions",
+        "opera-show",
+        "opera-baldeweg-show"
+      ],
+      "partnership_status": "none",
+      "requested_surfaces": [
+        "discovery",
+        "known_venue_picker",
+        "guided_collection_guide",
+        "survey_recommendations"
+      ],
+      "integration_status": "not_connected_to_mvp",
+      "coverage_status": "partial_research",
+      "hero_image": null,
+      "checked_on": "2026-12-08",
+      "exhibitions_url": "https://www.operagallery.com/exhibitions",
+      "timezone": "Europe/Madrid",
+      "country_code": "ES",
+      "address": {
+        "street": "Calle de Serrano, 56",
+        "postal_code": "28001",
+        "city": "Madrid",
+        "country": "Spain"
+      },
+      "phone": "+34810831308",
+      "directions_url": "https://www.google.com/maps/search/?api=1&query=Opera+Gallery+Madrid%2C+Calle+de+Serrano+56%2C+Madrid",
+      "weekly_hours": {
+        "monday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ],
+        "tuesday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ],
+        "wednesday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ],
+        "friday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ],
+        "saturday": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ],
+        "sunday": []
+      },
+      "closed_on_public_holidays": true,
+      "holiday_calendars": [
+        {
+          "year": 2026,
+          "source_id": "madrid-holidays-2026",
+          "dates": [
+            "2026-01-01",
+            "2026-01-06",
+            "2026-04-02",
+            "2026-04-03",
+            "2026-05-01",
+            "2026-05-02",
+            "2026-05-15",
+            "2026-08-15",
+            "2026-10-12",
+            "2026-11-02",
+            "2026-11-09",
+            "2026-12-07",
+            "2026-12-08",
+            "2026-12-25"
+          ]
+        },
+        {
+          "year": 2027,
+          "source_id": "madrid-holidays-2027",
+          "dates": [
+            "2027-01-01",
+            "2027-01-06",
+            "2027-03-19",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-05-01",
+            "2027-05-15",
+            "2027-08-16",
+            "2027-10-12",
+            "2027-11-01",
+            "2027-11-09",
+            "2027-12-06",
+            "2027-12-08",
+            "2027-12-25"
+          ]
+        }
+      ],
+      "admission": {
+        "price": null,
+        "booking_required": null,
+        "wheelchair_access_verified": null,
+        "verify_url": "https://www.operagallery.com/server.php/contact/madrid"
+      },
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app"
+      }
+    }
+  ],
+  "exhibitions": [
+    {
+      "id": "opera-madrid-atchugarry-2026",
+      "venue_id": "madrid-opera-gallery",
+      "title": "Pablo Atchugarry",
+      "starts_on": "2026-11-12",
+      "ends_on": "2026-12-12",
+      "source_ids": [
+        "opera-show"
+      ],
+      "coverage": "All six selected works listed on the reviewed web page; not a full exhibition inventory",
+      "context": "The gallery introduces a sculptural practice concerned with how substantial materials can suggest movement and rising forms. Its account places light and the moving viewer at the centre of the encounter.",
+      "context_type": "gallery_based_paraphrase",
+      "live_verified": false,
+      "editorial_theme_tags": [
+        "contemporary",
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "visitor_intro": "Compare how marble, enamelled bronze and polished steel catch the light and change as you move.",
+      "date_status": "derive_from_visit_date"
+    },
+    {
+      "id": "opera-madrid-baldeweg-2027",
+      "venue_id": "madrid-opera-gallery",
+      "title": "Una caja escénica",
+      "artist_name": "Juan Navarro Baldeweg",
+      "starts_on": "2027-01-14",
+      "ends_on": "2027-02-13",
+      "date_status": "derive_from_visit_date",
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "coverage": "Nine selected paintings listed online. The gallery announces 15 paintings and one sculpture in the exhibition.",
+      "context": "Painting, sculpture and architectural thinking meet in an exhibition about how light, gravity and touch shape a surface.",
+      "context_type": "gallery_based_paraphrase",
+      "visitor_intro": "Look for traces of movement in the paint, then compare how a single canvas and a diptych guide your eye.",
+      "editorial_theme_tags": [
+        "contemporary",
+        "painting",
+        "abstraction",
+        "gesture",
+        "colour",
+        "composition"
+      ],
+      "survey_genre_matches": [
+        "loose_layered",
+        "expressive",
+        "bold_graphic"
+      ],
+      "live_verified": false
+    }
+  ],
+  "artists": [
+    {
+      "id": "atchugarry",
+      "name": "Pablo Atchugarry",
+      "context": "Atchugarry was born in Montevideo in 1954. Marble became central to his practice after his encounter with Carrara in 1979. His sculpture moves between substantial material and carefully carved or modelled forms.",
+      "source_ids": [
+        "atchugarry-bio"
+      ],
+      "perspective": {
+        "evidence_type": "published_first_person_interview",
+        "scope": "General practice in 2018; not a statement about the six 2026 Madrid works",
+        "source_ids": [
+          "atchugarry-interview"
+        ],
+        "text": "Atchugarry describes sculpture through relationships between material, light and space. He connects his abstract vertical forms to earlier figurative painting, speaks of elevation and trees reaching towards light, and explains that drawing remains part of carving. These remarks offer context rather than a fixed meaning for an individual Untitled."
+      }
+    },
+    {
+      "id": "juan-navarro-baldeweg",
+      "name": "Juan Navarro Baldeweg",
+      "context": "Born in Santander in 1939, Navarro Baldeweg trained in engraving and architecture. His practice spans painting, sculpture, installation and buildings, often exploring light, gravity and how space is perceived.",
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "perspective": {
+        "evidence_type": "gallery_based_paraphrase",
+        "text": "The gallery describes works shaped by flowing paint and gravity, by direct gestures, or by a combination of the two.",
+        "source_ids": [
+          "opera-baldeweg-show"
+        ]
+      }
+    }
+  ],
+  "artworks": [
+    {
+      "id": "opera-atchugarry-2026-bronze-115",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "atchugarry",
+      "title": "Untitled",
+      "date_display": "2026",
+      "artwork_type": "sculpture",
+      "medium": "Enamelled bronze",
+      "dimensions_display": "115 × 30 × 20 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-show"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "record_status": "published_source_listing",
+      "sections": [
+        {
+          "title": "About this record",
+          "text": "A selected work in the dated Madrid exhibition. Read it alongside the shared exhibition context and material guide. No individual symbolism or unique work-specific narrative is verified.",
+          "source_ids": [
+            "opera-show"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Compare one raised edge with a recessed area. Observe whether a change of position makes the outline or surface colour easier to see."
+      ],
+      "reflection_question": "Where does the colour make the form feel heavier or lighter?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition"
+      },
+      "display": {
+        "source_status": "listed_in_dated_exhibition",
+        "room": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2026-12-12",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      },
+      "artist_perspective": {
+        "evidence_type": "general_artist_statement_only",
+        "text": "See Atchugarry’s shared 2018 interview context. No statement about this individual 2026 work was verified.",
+        "source_ids": [
+          "atchugarry-interview"
+        ]
+      },
+      "local_disambiguation_label": "Enamelled bronze · 115 × 30 × 20 cm",
+      "source_locator": "Selected works item 1",
+      "material_guide_id": "enamelled-bronze",
+      "metadata_note": "Local ID derived for this pack; not a gallery inventory number. Same title and artist do not imply the same object.",
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "reference_kind": "exhibition_page_selected_work",
+      "artwork_year": 2026,
+      "suggested_view_minutes": 4
+    },
+    {
+      "id": "opera-atchugarry-2026-bronze-64",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "atchugarry",
+      "title": "Untitled",
+      "date_display": "2026",
+      "artwork_type": "sculpture",
+      "medium": "Enamelled bronze",
+      "dimensions_display": "64 × 23 × 22 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-show"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "record_status": "published_source_listing",
+      "sections": [
+        {
+          "title": "About this record",
+          "text": "A selected work in the dated Madrid exhibition. Read it alongside the shared exhibition context and material guide. No individual symbolism or unique work-specific narrative is verified.",
+          "source_ids": [
+            "opera-show"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "At a comfortable distance, trace the outline with your eye and compare its width with its height. Compare it with the taller bronze if available."
+      ],
+      "reflection_question": "How does the scale affect the amount of time you spend with the work?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition"
+      },
+      "display": {
+        "source_status": "listed_in_dated_exhibition",
+        "room": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2026-12-12",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      },
+      "artist_perspective": {
+        "evidence_type": "general_artist_statement_only",
+        "text": "See Atchugarry’s shared 2018 interview context. No statement about this individual 2026 work was verified.",
+        "source_ids": [
+          "atchugarry-interview"
+        ]
+      },
+      "local_disambiguation_label": "Enamelled bronze · 64 × 23 × 22 cm",
+      "source_locator": "Selected works item 2",
+      "material_guide_id": "enamelled-bronze",
+      "metadata_note": "Local ID derived for this pack; not a gallery inventory number. Same title and artist do not imply the same object.",
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "reference_kind": "exhibition_page_selected_work",
+      "artwork_year": 2026,
+      "suggested_view_minutes": 4
+    },
+    {
+      "id": "opera-atchugarry-2026-marble-104",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "atchugarry",
+      "title": "Untitled",
+      "date_display": "2026",
+      "artwork_type": "sculpture",
+      "medium": "Carrara marble",
+      "dimensions_display": "104 × 40 × 29 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-show"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "record_status": "published_source_listing",
+      "sections": [
+        {
+          "title": "About this record",
+          "text": "A selected work in the dated Madrid exhibition. Read it alongside the shared exhibition context and material guide. No individual symbolism or unique work-specific narrative is verified.",
+          "source_ids": [
+            "opera-show"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Look for where shadow falls across the marble. Shift one step sideways if safe and compare the edge against the background."
+      ],
+      "reflection_question": "Which is clearer from the side, the carved depths or the overall shape?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition"
+      },
+      "display": {
+        "source_status": "listed_in_dated_exhibition",
+        "room": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2026-12-12",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      },
+      "artist_perspective": {
+        "evidence_type": "general_artist_statement_only",
+        "text": "See Atchugarry’s shared 2018 interview context. No statement about this individual 2026 work was verified.",
+        "source_ids": [
+          "atchugarry-interview"
+        ]
+      },
+      "local_disambiguation_label": "Carrara marble · 104 × 40 × 29 cm",
+      "source_locator": "Selected works item 3",
+      "material_guide_id": "carrara-marble",
+      "metadata_note": "Local ID derived for this pack; not a gallery inventory number. Same title and artist do not imply the same object.",
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "reference_kind": "exhibition_page_selected_work",
+      "artwork_year": 2026,
+      "suggested_view_minutes": 4
+    },
+    {
+      "id": "opera-atchugarry-2026-steel-71-5",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "atchugarry",
+      "title": "Untitled",
+      "date_display": "2026",
+      "artwork_type": "sculpture",
+      "medium": "Polished stainless steel",
+      "dimensions_display": "71.5 × 20 × 17.5 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-show"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "record_status": "published_source_listing",
+      "sections": [
+        {
+          "title": "About this record",
+          "text": "A selected work in the dated Madrid exhibition. Read it alongside the shared exhibition context and material guide. No individual symbolism or unique work-specific narrative is verified.",
+          "source_ids": [
+            "opera-show"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Watch a single bright reflection as you move a little to one side. Then focus on the edge of the sculpture itself."
+      ],
+      "reflection_question": "Which seems to move more, the reflected light or the silhouette?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition"
+      },
+      "display": {
+        "source_status": "listed_in_dated_exhibition",
+        "room": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2026-12-12",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      },
+      "artist_perspective": {
+        "evidence_type": "general_artist_statement_only",
+        "text": "See Atchugarry’s shared 2018 interview context. No statement about this individual 2026 work was verified.",
+        "source_ids": [
+          "atchugarry-interview"
+        ]
+      },
+      "local_disambiguation_label": "Polished stainless steel · 71.5 × 20 × 17.5 cm",
+      "source_locator": "Selected works item 4",
+      "material_guide_id": "polished-steel",
+      "metadata_note": "Local ID derived for this pack; not a gallery inventory number. Same title and artist do not imply the same object.",
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "reference_kind": "exhibition_page_selected_work",
+      "artwork_year": 2026,
+      "suggested_view_minutes": 4
+    },
+    {
+      "id": "opera-atchugarry-2026-steel-52",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "atchugarry",
+      "title": "Untitled",
+      "date_display": "2026",
+      "artwork_type": "sculpture",
+      "medium": "Polished stainless steel",
+      "dimensions_display": "52 × 23 × 24 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-show"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "record_status": "published_source_listing",
+      "sections": [
+        {
+          "title": "About this record",
+          "text": "A selected work in the dated Madrid exhibition. Read it alongside the shared exhibition context and material guide. No individual symbolism or unique work-specific narrative is verified.",
+          "source_ids": [
+            "opera-show"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Look at the reflected room first, then at the boundary between the steel and its surroundings. Compare the reflection from two positions."
+      ],
+      "reflection_question": "When does the work seem most connected to the room around it?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition"
+      },
+      "display": {
+        "source_status": "listed_in_dated_exhibition",
+        "room": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2026-12-12",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      },
+      "artist_perspective": {
+        "evidence_type": "general_artist_statement_only",
+        "text": "See Atchugarry’s shared 2018 interview context. No statement about this individual 2026 work was verified.",
+        "source_ids": [
+          "atchugarry-interview"
+        ]
+      },
+      "local_disambiguation_label": "Polished stainless steel · 52 × 23 × 24 cm",
+      "source_locator": "Selected works item 5",
+      "material_guide_id": "polished-steel",
+      "metadata_note": "Local ID derived for this pack; not a gallery inventory number. Same title and artist do not imply the same object.",
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "reference_kind": "exhibition_page_selected_work",
+      "artwork_year": 2026,
+      "suggested_view_minutes": 4
+    },
+    {
+      "id": "opera-atchugarry-2026-marble-150",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "atchugarry",
+      "title": "Untitled",
+      "date_display": "2026",
+      "artwork_type": "sculpture",
+      "medium": "Carrara marble",
+      "dimensions_display": "150 × 34.5 × 31 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-show"
+      ],
+      "checked_on": "2026-12-08",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "record_status": "published_source_listing",
+      "sections": [
+        {
+          "title": "About this record",
+          "text": "A selected work in the dated Madrid exhibition. Read it alongside the shared exhibition context and material guide. No individual symbolism or unique work-specific narrative is verified.",
+          "source_ids": [
+            "opera-show"
+          ],
+          "content_type": "museum_based_paraphrase"
+        }
+      ],
+      "looking_steps": [
+        "Follow the marble form from the base upward with your eye. Compare a broad surface with a narrow edge from a second viewpoint."
+      ],
+      "reflection_question": "What makes this substantial piece of stone feel grounded or upright?",
+      "derived_preference_tags": [
+        "sculpture",
+        "abstraction",
+        "materials"
+      ],
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition"
+      },
+      "display": {
+        "source_status": "listed_in_dated_exhibition",
+        "room": null,
+        "checked_on": "2026-12-08",
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2026-12-12",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      },
+      "artist_perspective": {
+        "evidence_type": "general_artist_statement_only",
+        "text": "See Atchugarry’s shared 2018 interview context. No statement about this individual 2026 work was verified.",
+        "source_ids": [
+          "atchugarry-interview"
+        ]
+      },
+      "local_disambiguation_label": "Carrara marble · 150 × 34.5 × 31 cm",
+      "source_locator": "Selected works item 6",
+      "material_guide_id": "carrara-marble",
+      "metadata_note": "Local ID derived for this pack; not a gallery inventory number. Same title and artist do not imply the same object.",
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "reference_kind": "exhibition_page_selected_work",
+      "artwork_year": 2026,
+      "suggested_view_minutes": 4
+    },
+    {
+      "id": "opera-baldeweg-seres-de-agua-iii-2019",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Seres de agua III",
+      "date_display": "2019",
+      "artwork_year": 2019,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "200 × 200 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 1",
+      "local_disambiguation_label": "Seres de agua III · 2019 · 200 × 200 cm",
+      "looking_steps": [
+        "Follow a mark through the composition and notice whether its edges suggest flow, friction or stillness."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-el-lazo-2025",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "El lazo (díptico)",
+      "date_display": "2025",
+      "artwork_year": 2025,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "230 × 400 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 2",
+      "local_disambiguation_label": "El lazo (díptico) · 2025 · 230 × 400 cm",
+      "looking_steps": [
+        "Compare the two panels at the join. Track one colour or direction across the centre to see whether it continues or breaks."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-sin-titulo-2026",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Sin título",
+      "date_display": "2026",
+      "artwork_year": 2026,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "150 × 150 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 3",
+      "local_disambiguation_label": "Sin título · 2026 · 150 × 150 cm",
+      "looking_steps": [
+        "Pick a cluster of marks and then a quiet area. Alternate your gaze between them to see where the picture’s centre of attention shifts."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-sin-titulo-4-2024",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Sin título 4 (díptico)",
+      "date_display": "2024",
+      "artwork_year": 2024,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "200 × 400 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 4",
+      "local_disambiguation_label": "Sin título 4 (díptico) · 2024 · 200 × 400 cm",
+      "looking_steps": [
+        "Look at each panel by itself, then at the pair. Look for an interval or a repeated rhythm across the central divide."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-sin-titulo-2023",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Sin título",
+      "date_display": "2023",
+      "artwork_year": 2023,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "150 × 150 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 5",
+      "local_disambiguation_label": "Sin título · 2023 · 150 × 150 cm",
+      "looking_steps": [
+        "Notice whether your gaze stays near the centre or moves toward an edge. Compare how your eye travels across the 2026 work with the same title if both are on view."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-fuente-y-flujo-2026",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Fuente y flujo",
+      "date_display": "2026",
+      "artwork_year": 2026,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "200 × 200 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 6",
+      "local_disambiguation_label": "Fuente y flujo · 2026 · 200 × 200 cm",
+      "looking_steps": [
+        "Choose one mark and imagine the movement that might have made it. Find another passage where the direction feels different."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-nota-intacta-2024",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Nota intacta (díptico)",
+      "date_display": "2024",
+      "artwork_year": 2024,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "200 × 400 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 7",
+      "local_disambiguation_label": "Nota intacta (díptico) · 2024 · 200 × 400 cm",
+      "looking_steps": [
+        "Pause on one small passage, then look back at the whole diptych. Consider how the surrounding space changes that detail."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-con-figuras-flotantes-2026",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Con figuras flotantes",
+      "date_display": "2026",
+      "artwork_year": 2026,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "200 × 200 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 8",
+      "local_disambiguation_label": "Con figuras flotantes · 2026 · 200 × 200 cm",
+      "looking_steps": [
+        "Try reading one shape as a figure and then as a patch of paint. Notice what the rest of the picture does to support either reading."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    },
+    {
+      "id": "opera-baldeweg-sin-titulo-5-2024",
+      "venue_id": "madrid-opera-gallery",
+      "artist_id": "juan-navarro-baldeweg",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Sin título 5 (díptico)",
+      "date_display": "2024",
+      "artwork_year": 2024,
+      "medium": "Oil on canvas",
+      "artwork_type": "painting",
+      "dimensions_display": "200 × 400 cm",
+      "source_native_id": null,
+      "source_ids": [
+        "opera-baldeweg-show"
+      ],
+      "checked_on": "2026-12-08",
+      "record_status": "published_source_listing",
+      "reference_kind": "exhibition_page_selected_work",
+      "source_locator": "Selected works item 9",
+      "local_disambiguation_label": "Sin título 5 (díptico) · 2024 · 200 × 400 cm",
+      "looking_steps": [
+        "Compare the rhythm of marks here with another diptych. Describe the difference using a word for pace or movement."
+      ],
+      "guide_content_type": "amuse_editorial_looking_prompt",
+      "suggested_view_minutes": 4,
+      "image": {
+        "asset_url": null,
+        "permission_status": "not_cleared_for_app",
+        "source_page": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition"
+      },
+      "display": {
+        "source_status": "published_for_dated_exhibition",
+        "room": null,
+        "live_verified": false,
+        "route_eligible": false,
+        "requires_recheck": true,
+        "not_eligible_after": "2027-02-13",
+        "availability_note": "Exhibition-page listing. Confirm physical display on arrival."
+      }
+    }
+  ],
+  "material_guides": [
+    {
+      "id": "enamelled-bronze",
+      "title": "Looking at enamelled bronze",
+      "text": "Start with colour as a surface, then look for the volume beneath it. If you can move safely, compare the outline from two viewpoints. Does the coating make the object seem more solid or less tied to its material? Treat this as a looking exercise, not a claim that the artist intended one answer.",
+      "content_type": "amuse_editorial_prompt",
+      "source_ids": [
+        "opera-show"
+      ]
+    },
+    {
+      "id": "carrara-marble",
+      "title": "Looking at Carrara marble",
+      "text": "Notice where light moves gradually across a surface and where a change of plane produces a sharper edge. Compare the object’s apparent weight with any impression of upward movement. Walk only where the gallery permits; no touch is needed. Material and form provide evidence for your response, without prescribing a single emotion.",
+      "content_type": "amuse_editorial_prompt",
+      "source_ids": [
+        "opera-show"
+      ]
+    },
+    {
+      "id": "polished-steel",
+      "title": "Looking at polished stainless steel",
+      "text": "Look for the boundary between the object and its reflected surroundings. Change your position slightly: which highlights and reflections move? Compare the shape you can trace with the image produced on its surface. Your changing viewpoint is part of this exercise; the reflection is not an extra painted image.",
+      "content_type": "amuse_editorial_prompt",
+      "source_ids": [
+        "opera-show"
+      ]
+    }
+  ],
+  "visit_guides": [
+    {
+      "id": "opera-general-15",
+      "venue_id": "madrid-opera-gallery",
+      "exhibition_id": null,
+      "title": "One work, two viewpoints",
+      "duration_minutes": 15,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 3,
+          "instruction": "Choose one work you can see in the gallery today. Take in its scale and overall shape.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 8,
+          "instruction": "Look from two safe viewpoints. Pick one detail that becomes clearer with distance or a change of angle.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 4,
+          "instruction": "Describe the work in a sentence. Include something you noticed about the surface or the space around it.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "opera-madrid-contact"
+      ]
+    },
+    {
+      "id": "opera-atchugarry-15",
+      "venue_id": "madrid-opera-gallery",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "title": "Light on marble and steel",
+      "duration_minutes": 15,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 3,
+          "instruction": "Choose two different materials in the space and read the artwork labels.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 5,
+          "instruction": "Look for an edge or shadow in a marble sculpture.",
+          "suggested_artwork_ids": [
+            "opera-atchugarry-2026-marble-104",
+            "opera-atchugarry-2026-marble-150"
+          ]
+        },
+        {
+          "minutes": 5,
+          "instruction": "Compare it with a steel sculpture. Watch what happens to a reflection when you shift your viewpoint.",
+          "suggested_artwork_ids": [
+            "opera-atchugarry-2026-steel-71-5",
+            "opera-atchugarry-2026-steel-52"
+          ]
+        },
+        {
+          "minutes": 2,
+          "instruction": "Pick the material that makes the shape feel most alive to you.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "opera-show"
+      ]
+    },
+    {
+      "id": "opera-atchugarry-30",
+      "venue_id": "madrid-opera-gallery",
+      "exhibition_id": "opera-madrid-atchugarry-2026",
+      "title": "Three materials, three ways to look",
+      "duration_minutes": 30,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 5,
+          "instruction": "Take in the room and choose one work each in marble, bronze and steel.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 7,
+          "instruction": "Follow the silhouette of a marble sculpture and look for the areas where shadow defines its form.",
+          "suggested_artwork_ids": [
+            "opera-atchugarry-2026-marble-104",
+            "opera-atchugarry-2026-marble-150"
+          ]
+        },
+        {
+          "minutes": 7,
+          "instruction": "Look at how the enamelled surface affects the bronze sculpture’s colour and sense of weight.",
+          "suggested_artwork_ids": [
+            "opera-atchugarry-2026-bronze-115",
+            "opera-atchugarry-2026-bronze-64"
+          ]
+        },
+        {
+          "minutes": 7,
+          "instruction": "Compare how a polished steel work reflects the room from two safe viewpoints.",
+          "suggested_artwork_ids": [
+            "opera-atchugarry-2026-steel-71-5",
+            "opera-atchugarry-2026-steel-52"
+          ]
+        },
+        {
+          "minutes": 4,
+          "instruction": "Return to one piece and decide which change of viewpoint made the biggest difference.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "opera-show"
+      ]
+    },
+    {
+      "id": "opera-baldeweg-15",
+      "venue_id": "madrid-opera-gallery",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Follow the movement of paint",
+      "duration_minutes": 15,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 3,
+          "instruction": "Take in one painting from a comfortable distance.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 5,
+          "instruction": "Follow the path of a mark across one canvas.",
+          "suggested_artwork_ids": [
+            "opera-baldeweg-seres-de-agua-iii-2019",
+            "opera-baldeweg-fuente-y-flujo-2026"
+          ]
+        },
+        {
+          "minutes": 5,
+          "instruction": "Look across the join of a two-panel painting and see what carries across it.",
+          "suggested_artwork_ids": [
+            "opera-baldeweg-el-lazo-2025",
+            "opera-baldeweg-sin-titulo-4-2024"
+          ]
+        },
+        {
+          "minutes": 2,
+          "instruction": "Name one visible clue that helped you imagine how the paint moved.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "opera-baldeweg-show"
+      ]
+    },
+    {
+      "id": "opera-baldeweg-30",
+      "venue_id": "madrid-opera-gallery",
+      "exhibition_id": "opera-madrid-baldeweg-2027",
+      "title": "Gesture, flow and two-panel paintings",
+      "duration_minutes": 30,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 4,
+          "instruction": "Compare the scale of several paintings from a comfortable distance.",
+          "suggested_artwork_ids": []
+        },
+        {
+          "minutes": 7,
+          "instruction": "Find a passage where the paint appears to run or pool and follow its direction.",
+          "suggested_artwork_ids": [
+            "opera-baldeweg-seres-de-agua-iii-2019",
+            "opera-baldeweg-fuente-y-flujo-2026"
+          ]
+        },
+        {
+          "minutes": 7,
+          "instruction": "Look for a more deliberate gesture elsewhere and compare its edge to the flowing passage.",
+          "suggested_artwork_ids": [
+            "opera-baldeweg-sin-titulo-2026",
+            "opera-baldeweg-con-figuras-flotantes-2026"
+          ]
+        },
+        {
+          "minutes": 8,
+          "instruction": "Compare both panels of a diptych by looking at them separately and then together.",
+          "suggested_artwork_ids": [
+            "opera-baldeweg-el-lazo-2025",
+            "opera-baldeweg-nota-intacta-2024",
+            "opera-baldeweg-sin-titulo-5-2024"
+          ]
+        },
+        {
+          "minutes": 4,
+          "instruction": "Return to your favourite passage and explain what made it feel active or still.",
+          "suggested_artwork_ids": []
+        }
+      ],
+      "source_ids": [
+        "opera-baldeweg-show"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "opera-show",
+      "title": "Pablo Atchugarry — Opera Gallery Madrid",
+      "url": "https://www.operagallery.com/public/index.php/event/pablo-atchugarry-art-exhibition",
+      "source_type": "gallery_exhibition",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "atchugarry-bio",
+      "title": "Pablo Atchugarry — Opera Gallery",
+      "url": "https://www.operagallery.com/artist/pablo-atchugarry/",
+      "source_type": "gallery_artist_biography",
+      "checked_on": "2026-12-08",
+      "access_note": null
+    },
+    {
+      "id": "atchugarry-interview",
+      "title": "Pablo Atchugarry, 2018 interview, printed pp. 40–41",
+      "url": "https://operagallery.com/public/storage/exhibitions/452.pdf",
+      "source_type": "published_artist_interview",
+      "checked_on": "2026-12-08",
+      "access_note": "Relevant PDF text on zero-based page 20 reviewed. Screenshot request failed. Singapore catalogue: general practice evidence, not Madrid inventory."
+    },
+    {
+      "id": "opera-madrid-contact",
+      "title": "Opera Gallery Madrid visitor information",
+      "url": "https://www.operagallery.com/server.php/contact/madrid",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "opera-exhibitions",
+      "title": "Opera Gallery exhibitions",
+      "url": "https://www.operagallery.com/exhibitions",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "opera-baldeweg-show",
+      "title": "Una caja escénica exhibition and selected works",
+      "url": "https://operagallery.com/public/index.php/event/juan-navarro-baldeweg-una-caja-escenica-art-exhibition",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "madrid-holidays-2026",
+      "title": "Madrid public holidays 2026",
+      "url": "https://www.madrid.es/portales/munimadrid/es/Calendario-oficial-laboral-y-de-dias-inhabiles-y-festivos-2026-para-Madrid/?vgnextchannel=a68fed8a96b06010VgnVCM100000dc0ca8c0RCRD&vgnextoid=b59770d1c3589910VgnVCM100000891ecb1aRCRD",
+      "source_type": "official_municipal_calendar",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "madrid-holidays-2027",
+      "title": "Madrid public holidays 2027",
+      "url": "https://www.madrid.es/portales/munimadrid/es/Inicio/Cultura-ocio-y-deporte/Publicaciones/Calendario-oficial-laboral-y-de-dias-inhabiles-y-festivos-2027-para-Madrid/?vgnextchannel=f9e2f073808fe410VgnVCM2000000c205a0aRCRD&vgnextfmt=default&vgnextoid=f67c646ba5011a10VgnVCM100000891ecb1aRCRD",
+      "source_type": "official_municipal_calendar",
+      "checked_on": "2026-12-08"
+    }
+  ],
+  "recommendation_rules": {
+    "venue_id": "madrid-opera-gallery",
+    "city_id": "madrid",
+    "budget_input": "timeMinutes",
+    "short_visit_badge": "Quick gallery visit",
+    "minutes_inside_only": true,
+    "short_visit_windows": {
+      "min_minutes": 15,
+      "max_minutes": 45
+    },
+    "choose_longest_eligible_guide": true,
+    "boost_when_visit_can_fit_opening_hours": true,
+    "derive_exhibition_status_from_madrid_date": true,
+    "exhibition_dates_inclusive": true,
+    "honour_known_venue_choice": true,
+    "named_works_are_optional_examples": true,
+    "unknown_schedule_copy": "Check gallery hours and what’s on before visiting.",
+    "no_listed_exhibition_copy": "Check with the gallery for the current display."
+  }
+}
