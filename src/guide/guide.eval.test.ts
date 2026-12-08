@@ -4,20 +4,20 @@
  *
  *   RUN_LIVE_EVAL=1 npx vitest run src/guide/guide.eval.test.ts
  *
- * Automatic checks: status matches the expectation, answered replies cite retrieved passages,
+ * Automatic checks: status matches the expectation, museum answers cite retrieved passages,
  * no passage IDs leak into the text, Spanish cases answer in Spanish. Read the printed answers
  * too: whether each claim is actually supported still needs a human (PRD §9).
  */
 import { describe, expect, it } from "vitest";
 
 import { buildContext } from "./context";
-import { askPrompt, validateAnswer } from "./prompt";
+import { ASK_ANSWER_SCHEMA, askPrompt, validateAnswer, type ModelAnswer } from "./prompt";
 
 interface Case {
   id: string;
   artworkId: string;
   question: string;
-  expect: "answered" | "insufficient-evidence";
+  expect: ModelAnswer["status"];
   lang?: "en" | "es";
   history?: { question: string; answer: string }[];
   note: string;
@@ -44,6 +44,13 @@ export const CASES: Case[] = [
     question: "How much is this painting worth?",
     expect: "insufficient-evidence",
     note: "No price in sources.",
+  },
+  {
+    id: "prado-history",
+    artworkId: "mad-2058:las-meninas",
+    question: "tell me something important that happened the year it was painted",
+    expect: "historical-context",
+    note: "Use the recorded year (1656) and cite the supplied historical reference.",
   },
   {
     id: "prado-follow",
@@ -142,7 +149,7 @@ export const CASES: Case[] = [
 const live = process.env["RUN_LIVE_EVAL"] === "1";
 
 describe.skipIf(!live)("guide evaluation (live Gemini)", () => {
-  it("answers from sources and admits gaps", async () => {
+  it("answers from sources, gives historical context, and admits gaps", async () => {
     const { generateJson, geminiConfigured } = await import("./gemini.server");
     expect(geminiConfigured()).toBe(true);
     const rows: string[] = [];
@@ -156,12 +163,11 @@ describe.skipIf(!live)("guide evaluation (live Gemini)", () => {
         try {
           raw = await generateJson(
             askPrompt(ctx!, c.question, c.lang ?? "en", "some", c.history ?? []),
+            ASK_ANSWER_SCHEMA,
           );
         } catch (err) {
           if (attempt === 2) {
-            rows.push(
-              `SKIP ${c.id} [model unavailable: ${err instanceof Error ? err.message : err}]`,
-            );
+            rows.push(`SKIP ${c.id} [model unavailable: ${err instanceof Error ? err.message : err}]`);
             unavailable++;
           } else {
             await new Promise((res) => setTimeout(res, 8000));
@@ -169,11 +175,13 @@ describe.skipIf(!live)("guide evaluation (live Gemini)", () => {
         }
       }
       if (raw === null) continue;
-      const r = validateAnswer(ctx!, raw);
-      const statusOk = r.ok && r.status === c.expect;
+      const r = validateAnswer(ctx!, raw, true);
+      const statusOk =
+        r.ok &&
+        r.status === c.expect &&
+        (c.id !== "prado-history" || r.sourceIds.includes("rijksmuseum-valenciennes-1656"));
       const leak = r.ok && /\[P\d+\]|passage/i.test(r.text);
-      const langOk =
-        !c.lang || c.lang === "en" || (r.ok && /[áéíóúñ¿¡]|\b(el|la|de|que|en)\b/i.test(r.text));
+      const langOk = !c.lang || c.lang === "en" || (r.ok && /[áéíóúñ¿¡]|\b(el|la|de|que|en)\b/i.test(r.text));
       const ok = statusOk && !leak && langOk;
       if (ok) passed++;
       rows.push(
@@ -191,8 +199,7 @@ describe.skipIf(!live)("guide evaluation (live Gemini)", () => {
         "\n",
     );
     console.log(
-      `\nGuide eval: ${passed}/${answered} passed (${unavailable} skipped: model unavailable)\n` +
-        rows.join("\n"),
+      `\nGuide eval: ${passed}/${answered} passed (${unavailable} skipped: model unavailable)\n` + rows.join("\n"),
     );
     expect(answered, "too many model outages to judge").toBeGreaterThanOrEqual(10);
     expect(passed).toBeGreaterThanOrEqual(answered - 2);
