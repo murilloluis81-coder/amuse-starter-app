@@ -92,8 +92,11 @@ const fromReply = (r: GuideReply): QAResponse => ({
 
 const notCovered = (lang: Lang, fallback?: QAResponse["fallback"]): QAResponse => ({
   status: "insufficient-evidence",
-  answerText:
-    lang === "es"
+  answerText: fallback
+    ? lang === "es"
+      ? "Gemini no ha podido responder en este momento. Inténtalo de nuevo en unos segundos."
+      : "Gemini couldn't answer right now. Try again in a moment."
+    : lang === "es"
       ? "Las fuentes de este museo no cubren esa pregunta. Prueba a preguntar qué mirar primero o la historia de la obra."
       : "This museum's sources don't cover that question. Try asking what to look at first, or the story behind the work.",
   sourceIds: [],
