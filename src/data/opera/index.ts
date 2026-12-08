@@ -1,6 +1,7 @@
 /** Fixed, source-attributed gallery research pack; no inventory or live-display claim. */
 import type { Artwork, Collection, SourceDocument } from "@/domain/types";
 import data from "./catalogue.json";
+import { operaImages } from "./images";
 
 export const OPERA_ID = "madrid-opera-gallery";
 export const operaData = data;
@@ -49,7 +50,8 @@ export const operaArtworks: Artwork[] = data.artworks.map((a) => {
     displayStatus: "unknown",
     sourceIds: a.source_ids,
     imageKey: null,
-    aspect: 1,
+    ...(operaImages[a.id] ? { image: operaImages[a.id]! } : {}),
+    aspect: operaImages[a.id] ? operaImages[a.id]!.width / operaImages[a.id]!.height : 1,
     summary: same(a.sections?.map((s) => s.text).join("\n\n") ?? exhibition?.context ?? ""),
     simple: null,
     notice: same(a.looking_steps.join(" ")),

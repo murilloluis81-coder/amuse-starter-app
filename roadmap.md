@@ -1,5 +1,4 @@
 # Current work
-- [x] Import Opera Gallery, exhibition/artist/artwork/source records with placeholders.
-- [x] Connect discovery, venue picker, date-aware recommendations and self-guided visits.
-- [x] Test opening/closing/holiday/exhibition boundaries and inspect mobile/desktop preview.
-- [x] Remove unused pictures; leave image slots ready for manual additions.
+- [x] Confirm permission and import official Opera Gallery pictures with source metadata.
+- [x] Show gallery, exhibition and artwork pictures with visible credits.
+- [x] Check desktop/mobile images, artwork pages and existing tests.

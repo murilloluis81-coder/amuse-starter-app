@@ -54,6 +54,14 @@ export interface VenueInfo {
   visitMinutes: [number | null, number | null];
 }
 
+export interface ArtworkPhoto {
+  url: string;
+  width: number;
+  height: number;
+  credit: string;
+  sourcePage: string;
+}
+
 export interface Artwork {
   id: string;
   collectionId: string;
@@ -74,6 +82,8 @@ export interface Artwork {
   sourceIds: string[];
   /** Key into the placeholder artwork set; null = no image. */
   imageKey: string | null;
+  /** Authentic source image, separate from fictional fixture placeholders. */
+  image?: ArtworkPhoto;
   /** Aspect ratio width / height, used to preserve proportions. */
   aspect: number;
   summary: Localized;

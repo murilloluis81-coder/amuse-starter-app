@@ -5,6 +5,7 @@ import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo-store";
 import { ArtworkPlaceholder } from "./artwork-placeholder";
+import { SourceImage } from "./source-image";
 
 /**
  * Artwork image area: preserves proportions (contain) inside a quiet frame.
@@ -23,6 +24,17 @@ export function ArtworkImage({
   const { state } = useDemo();
   const missing = !artwork.imageKey || state.flags.imageMissing;
   const pad = size === "hero" ? "p-6 sm:p-10" : size === "card" ? "p-4" : "p-1.5";
+
+  if (artwork.image && !state.flags.imageMissing) {
+    return (
+      <SourceImage
+        image={artwork.image}
+        alt={`${artwork.creator ?? ""}, ${loc(artwork.title)}, ${artwork.dateLabel ?? ""}`}
+        className={cn("aspect-square", className)}
+        priority={size === "hero"}
+      />
+    );
+  }
 
   return (
     <div className={cn("relative flex items-center justify-center bg-frame", pad, className)}>

@@ -134,8 +134,8 @@ function ArtworkPage() {
       )}
       <p className="mt-8 text-[13px] text-ink-muted">
         {copy(
-          "Source text in English · images pending manual addition",
-          "Texto fuente en inglés · imágenes pendientes de añadir manualmente",
+          "Source text in English · image from the official Opera Gallery exhibition page",
+          "Texto fuente en inglés · imagen de la página oficial de la exposición de Opera Gallery",
         )}
       </p>
     </Page>

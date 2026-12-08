@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Check, ImageOff } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { operaData, operaVenue, OPERA_ID, operaArtworks } from "@/data/opera";
 import { exhibitionStatus, madridDateTime, operaVisit } from "@/domain/opera-visit";
 import { useDemo } from "@/state/demo-store";
@@ -9,6 +9,8 @@ import { Page } from "./ui";
 import { DataBadge } from "./app-shell";
 import { SourcesSheet } from "./sources-sheet";
 import { ArtworkImage } from "./artwork-image";
+import { SourceImage } from "./source-image";
+import { operaImages } from "@/data/opera/images";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 export function OperaGalleryPage() {
@@ -72,12 +74,12 @@ export function OperaGalleryPage() {
         {copy("Discover", "Descubrir")}
       </Link>
       <div className="mt-5 grid gap-8 md:grid-cols-[1.2fr_1fr]">
-        <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 bg-frame text-ink-muted">
-          <ImageOff aria-hidden className="size-7" />
-          <span className="text-[14px]">
-            {copy("Gallery image not yet available", "Imagen de la galería aún no disponible")}
-          </span>
-        </div>
+        <SourceImage
+          image={operaImages["opera-madrid-atchugarry-2026-installation"]!}
+          alt="Installation view of Pablo Atchugarry at Opera Gallery Madrid, November 2026"
+          className="aspect-[4/3] self-start"
+          priority
+        />
         <div>
           <div className="flex items-center gap-2 text-[13px] text-ink-muted">
             <span>{copy("Gallery", "Galería")} · Madrid</span>
@@ -309,13 +311,11 @@ export function OperaGalleryPage() {
         <div className="mt-6 grid gap-8 md:grid-cols-2">
           {operaData.exhibitions.map((e) => (
             <article key={e.id} className="border-t border-line pt-5">
-              <div className="flex aspect-[16/9] items-center justify-center gap-2 bg-frame text-[13px] text-ink-muted">
-                <ImageOff aria-hidden className="size-5" />
-                {copy(
-                  "Exhibition image not yet available",
-                  "Imagen de exposición aún no disponible",
-                )}
-              </div>
+              <SourceImage
+                image={operaImages[`${e.id}-cover`]!}
+                alt={e.title}
+                className="aspect-[16/9]"
+              />
               <p className="mt-4 text-[13px] text-ink-muted">
                 {status(e.starts_on, e.ends_on)} · {e.starts_on} – {e.ends_on}
               </p>
@@ -373,8 +373,8 @@ export function OperaGalleryPage() {
       </section>
       <p className="mt-8 text-[13px] text-ink-muted">
         {copy(
-          "Source text and looking prompts are currently in English. Images will be added manually after reuse permission is confirmed.",
-          "Los textos y las indicaciones están en inglés. Las imágenes se añadirán manualmente tras confirmar el permiso de uso.",
+          "Source text and looking prompts are currently in English. Pictures are from Opera Gallery’s official exhibition pages, used with permission confirmed by the app owner.",
+          "Los textos y las indicaciones están en inglés. Las imágenes proceden de las páginas oficiales de Opera Gallery, con permiso confirmado por la responsable de la aplicación.",
         )}
       </p>
     </Page>
