@@ -33,7 +33,7 @@ export function AskPanel({
   knowledge: Knowledge;
   /** Heading override, e.g. on the scanner result. */
   title?: string;
-  /** Written questions with ready answers (scanner editions), shown before the guide's own. */
+  /** Scanner questions with source-backed answers for when the live guide cannot answer. */
   prompts?: { label: string; reply: QAResponse }[];
 }) {
   const { t, lang } = useT();
@@ -48,7 +48,7 @@ export function AskPanel({
     ...(d.goal ? { goal: goalOptions.find((o) => o.id === d.goal)?.label.en ?? d.goal } : {}),
   };
 
-  async function ask(question: { id: string } | { text: string }, label: string) {
+  async function ask(question: { id: string } | { text: string }, label: string, writtenReply?: QAResponse) {
     const index = log.length;
     const history = log
       .filter((e) => e.reply?.status === "answered")
@@ -64,14 +64,11 @@ export function AskPanel({
         history,
         profile,
       });
-      setLog((l) => l.map((e, i) => (i === index ? { ...e, reply } : e)));
+      const answer = writtenReply && (reply.mode !== "model" || reply.status !== "answered") ? writtenReply : reply;
+      setLog((l) => l.map((e, i) => (i === index ? { ...e, reply: answer } : e)));
     } catch {
-      setLog((l) => l.map((e, i) => (i === index ? { ...e, error: true } : e)));
+      setLog((l) => l.map((e, i) => (i === index ? { ...e, reply: writtenReply ?? null, error: !writtenReply } : e)));
     }
-  }
-
-  function answerWritten(label: string, reply: QAResponse) {
-    setLog((l) => [...l, { question: label, reply }]);
   }
 
   function submit(e: FormEvent) {
@@ -96,7 +93,7 @@ export function AskPanel({
             size="touch-sm"
             className="h-auto min-h-11 whitespace-normal text-left"
             disabled={busy}
-            onClick={() => answerWritten(p.label, p.reply)}
+            onClick={() => void ask({ text: p.label }, p.label, p.reply)}
           >
             {p.label}
           </Button>
@@ -168,12 +165,7 @@ export function AskPanel({
           maxLength={300}
           className="h-11 min-w-0 flex-1 rounded-[6px] border border-control-line bg-surface px-3 text-[15px] placeholder:text-ink-muted"
         />
-        <Button
-          type="submit"
-          size="icon-touch"
-          aria-label={t("chat.send")}
-          disabled={busy || !text.trim()}
-        >
+        <Button type="submit" size="icon-touch" aria-label={t("chat.send")} disabled={busy || !text.trim()}>
           <Send />
         </Button>
       </form>
