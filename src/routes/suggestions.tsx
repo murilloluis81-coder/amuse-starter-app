@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Clock, Loader2, MapPinOff, SearchX } from "lucide-react";
+import { ArrowLeft, Clock, Loader2, Landmark, SearchX } from "lucide-react";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
@@ -8,6 +8,7 @@ import { interestOptions } from "@/data/quiz-config";
 import { moodOptions, toPreferences } from "@/data/survey-config";
 import { useBuildVisit } from "@/features/use-build-visit";
 import { useT } from "@/i18n/use-t";
+import { venueLabel } from "@/i18n/venue-label";
 import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
 
@@ -34,15 +35,26 @@ function Suggestions() {
   const draft = state.draft;
   const prefs = toPreferences(draft);
   const all = catalogueService.listCollections();
-  const best = all.find((c) => c.coverageLevel === "route-ready");
-  const others = all.filter((c) => c.id !== best?.id);
+  // Rank guided venues by how many of their works match the visitor's themes (catalogue
+  // tags only); ties keep catalogue order. Discovery-only venues are never "best fit".
+  const guided = all.filter((c) => c.coverageLevel !== "discovery");
+  const score = (id: string) =>
+    catalogueService
+      .listArtworks(id)
+      .filter(
+        (a) =>
+          a.displayStatus !== "unavailable" && a.themes.some((th) => prefs.interests.includes(th)),
+      ).length;
+  const ranked = [...guided].sort((a, b) => score(b.id) - score(a.id));
+  const best = ranked[0];
+  const others = ranked.slice(1);
   const themes = prefs.interests
     .filter((th) => best?.themes.includes(th))
     .map((th) => interestOptions.find((o) => o.id === th)?.label)
     .filter((l) => l !== undefined)
     .map((l) => loc(l).toLowerCase());
   const mood = moodOptions.find((m) => m.id === draft.mood);
-  const cover = best
+  const cover = best?.demo
     ? catalogueService.listArtworks(best.id).find((a) => a.id === "d06")
     : undefined;
 
@@ -67,7 +79,7 @@ function Suggestions() {
         <section aria-labelledby="best-title" className="mt-8">
           {cover && <ArtworkImage artwork={cover} size="card" className="aspect-[16/9]" />}
           <p className="mt-4 text-[13px] font-medium text-ink-muted">
-            {t("sugg.best")} · {t("venue.guided")}
+            {t("sugg.best")} · {venueLabel(best, t)}
           </p>
           <h2 id="best-title" className="mt-1 text-[24px] leading-[1.2] md:text-[30px]">
             {loc(best.title)}
@@ -147,13 +159,13 @@ function Suggestions() {
                   params={{ collectionId: c.id }}
                   className="group flex items-start gap-3"
                 >
-                  <MapPinOff aria-hidden className="mt-1 size-5 shrink-0 text-ink-muted" />
+                  <Landmark aria-hidden className="mt-1 size-5 shrink-0 text-ink-muted" />
                   <span>
                     <span className="block text-[17px] font-bold group-hover:text-cobalt">
                       {loc(c.title)}
                     </span>
                     <span className="block text-[14px] text-ink-muted">
-                      {t("venue.discovery")} — {t("venue.discoveryNote")}
+                      {venueLabel(c, t)} · {loc(c.subtitle)}
                     </span>
                   </span>
                 </Link>

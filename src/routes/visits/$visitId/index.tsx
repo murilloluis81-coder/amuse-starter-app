@@ -3,7 +3,7 @@ import { ArrowRight, Check, ImagePlus, Loader2, Lock, SearchX, X } from "lucide-
 import { useEffect, useRef, useState } from "react";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
-import { DemoBadge } from "@/components/amuse/app-shell";
+import { DataBadge } from "@/components/amuse/app-shell";
 import { HydrationGate, Page, Stat, StateMessage } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { StopStatus } from "@/domain/types";
@@ -90,7 +90,7 @@ function VisitReview() {
     <Page className="max-w-3xl">
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
         <span>{visit.sample ? t("profile.sampleVisit") : date}</span>
-        <DemoBadge />
+        {collection && <DataBadge status={collection.dataStatus} />}
       </div>
       <h1 className="mt-2 text-[32px] leading-[1.12] md:text-[44px]">{t("review.title")}</h1>
       <p className="mt-1 text-[17px]">{collection ? loc(collection.title) : ""} · Madrid</p>

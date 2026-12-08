@@ -1,3 +1,3 @@
-/** Active service bindings. Phase 0: local demo adapter only. */
-export { catalogueService, plannerService, guideService } from "./demo-adapter";
+/** Active service bindings. Local catalogue (demo + Madrid database) and guide server functions. */
+export { catalogueService, plannerService, guideService } from "./local-adapter";
 export type * from "./types";

@@ -64,6 +64,7 @@ export const collections: Collection[] = [
     ],
     sourceIds: ["demo-collection-note"],
     demo: true,
+    dataStatus: "demo",
   },
   {
     id: "demo-discovery-02",
@@ -79,6 +80,7 @@ export const collections: Collection[] = [
     themes: ["colour", "abstraction"],
     sourceIds: [],
     demo: true,
+    dataStatus: "demo",
   },
 ];
 
@@ -129,7 +131,8 @@ export const edges: RoomEdge[] = [
 
 /** Sample assumptions, not measured visitor averages. */
 export const timingRules: TimingRules = {
-  viewingMinutesByPace: { quick: 4, balanced: 7, contemplative: 10 },
+  // Balanced estimates are scaled per pace: 7 min → quick 4, contemplative 10 for the fixtures.
+  paceFactor: { quick: 4 / 7, balanced: 1, contemplative: 10 / 7 },
   bufferMinutes: 6,
   maxStopsByPace: { quick: 8, balanced: 6, contemplative: 4 },
   provenance: "synthetic",
@@ -447,6 +450,10 @@ const simple: Record<string, Artwork["simple"]> = {
 export const artworks: Artwork[] = seeds.map((s) => ({
   ...s,
   simple: simple[s.id] ?? s.notice,
+  roomLabel: s.roomId,
+  baseMinutes: 7,
+  dataStatus: "demo",
+  translated: true,
   collectionId: DEMO_COLLECTION_ID,
   dateLabel: null,
   medium: null,

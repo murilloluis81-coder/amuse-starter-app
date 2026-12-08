@@ -27,10 +27,21 @@ export function ArtworkImage({
   return (
     <div className={cn("relative flex items-center justify-center bg-frame", pad, className)}>
       {missing ? (
-        <div className="flex flex-col items-center gap-2 text-center text-ink-muted">
+        // Quiet "image unavailable" state with the correct title (DESIGN_SYSTEM §6).
+        <div className="flex max-w-full flex-col items-center gap-2 text-center text-ink-muted">
           <ImageOff aria-hidden className={size === "thumb" ? "size-4" : "size-6"} />
-          {size !== "thumb" && <span className="text-sm">{t("stop.imageMissing")}</span>}
-          {size === "thumb" && <span className="sr-only">{t("stop.imageMissing")}</span>}
+          {size === "thumb" ? (
+            <span className="sr-only">{t("stop.imageMissing")}</span>
+          ) : (
+            <>
+              {size === "hero" && (
+                <span className="max-w-[24ch] text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
+                  {loc(artwork.title)}
+                </span>
+              )}
+              <span className="text-[13px]">{t("stop.imageMissing")}</span>
+            </>
+          )}
         </div>
       ) : (
         // Square, unshadowed artwork in original proportions (DESIGN_SYSTEM §6).

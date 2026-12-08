@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
-import { DemoBadge } from "@/components/amuse/app-shell";
+import { DataBadge } from "@/components/amuse/app-shell";
 import { FinishVisitDialog, SaveRouteSheet, useWhyLine } from "@/components/amuse/route-parts";
 import { RouteMap } from "@/components/amuse/route-map";
 import { Breakdown, HydrationGate, Page, StateMessage, StatusPill } from "@/components/amuse/ui";
@@ -73,6 +73,7 @@ function VisitPlan() {
   const nextStop = firstPlanned === -1 ? plan.stops.length : firstPlanned + 1;
   const spare = plan.availableMinutes - plan.breakdown.total;
   const finishedVisit = Object.values(state.visits).find((v) => v.routeId === plan.id);
+  const hasMap = plan.breakdown.walkingKnown;
 
   function replace(index: number) {
     if (!plan) return;
@@ -100,8 +101,14 @@ function VisitPlan() {
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
             <span>{t("visit.collection")}</span>
             <span aria-hidden>·</span>
-            <span>{plan.selection === "sample-plan" ? t("visit.sample") : t("visit.fixture")}</span>
-            <DemoBadge />
+            <span>
+              {plan.selection === "sample-plan"
+                ? t("visit.sample")
+                : collection?.demo
+                  ? t("visit.fixture")
+                  : t("visit.matchedReal")}
+            </span>
+            {collection && <DataBadge status={collection.dataStatus} />}
           </div>
           <h1 className="mt-2 text-[32px] leading-[1.12] md:text-[44px]">
             {t("visit.title", { museum: collection ? loc(collection.title) : "" })}
@@ -117,7 +124,9 @@ function VisitPlan() {
         </div>
         <div className="space-y-3">
           <Breakdown breakdown={plan.breakdown} />
-          <p className="text-[13px] text-ink-muted">{t("visit.scope")}</p>
+          <p className="text-[13px] text-ink-muted">
+            {plan.breakdown.walkingKnown ? t("visit.scope") : t("visit.walkingUnknown")}
+          </p>
         </div>
       </header>
 
@@ -181,34 +190,41 @@ function VisitPlan() {
         </div>
       )}
 
-      <div className="mt-8 flex gap-2 md:hidden" role="group" aria-label={t("visit.map")}>
-        <Button
-          variant={view === "list" ? "default" : "outline"}
-          size="touch-sm"
-          aria-pressed={view === "list"}
-          onClick={() => setView("list")}
-        >
-          <List aria-hidden /> {t("visit.list")}
-        </Button>
-        <Button
-          variant={view === "map" ? "default" : "outline"}
-          size="touch-sm"
-          aria-pressed={view === "map"}
-          onClick={() => setView("map")}
-        >
-          <MapIcon aria-hidden /> {t("visit.map")}
-        </Button>
-      </div>
+      {hasMap && (
+        <div className="mt-8 flex gap-2 md:hidden" role="group" aria-label={t("visit.map")}>
+          <Button
+            variant={view === "list" ? "default" : "outline"}
+            size="touch-sm"
+            aria-pressed={view === "list"}
+            onClick={() => setView("list")}
+          >
+            <List aria-hidden /> {t("visit.list")}
+          </Button>
+          <Button
+            variant={view === "map" ? "default" : "outline"}
+            size="touch-sm"
+            aria-pressed={view === "map"}
+            onClick={() => setView("map")}
+          >
+            <MapIcon aria-hidden /> {t("visit.map")}
+          </Button>
+        </div>
+      )}
 
-      <div className="mt-6 grid gap-10 md:mt-10 md:grid-cols-[1.6fr_1fr]">
+      <div className={cn("mt-6 grid gap-10 md:mt-10", hasMap && "md:grid-cols-[1.6fr_1fr]")}>
         <div className={cn(view === "map" && "hidden md:block")}>
           <StopList plan={plan} onReplace={replace} />
         </div>
-        <aside
-          className={cn("md:sticky md:top-24 md:self-start", view === "list" && "hidden md:block")}
-        >
-          <RouteMap plan={plan} />
-        </aside>
+        {hasMap && (
+          <aside
+            className={cn(
+              "md:sticky md:top-24 md:self-start",
+              view === "list" && "hidden md:block",
+            )}
+          >
+            <RouteMap plan={plan} />
+          </aside>
+        )}
       </div>
     </Page>
   );
@@ -273,11 +289,13 @@ function StopList({ plan, onReplace }: { plan: RoutePlan; onReplace: (i: number)
         const href = { routeId: plan.id, stopId: String(i + 1) };
         return (
           <li key={`${s.artworkId}-${i}`} className="border-b border-line">
-            <p className="flex items-center gap-2 pt-3 text-[13px] text-ink-muted">
-              <Footprints aria-hidden className="size-4" />
-              {i === 0 ? `${loc(catalogueService.getRoom(plan.startRoomId)!.label)} → ` : ""}
-              {walk === 0 ? t("visit.sameRoom") : t("visit.walk", { n: walk })}
-            </p>
+            {plan.breakdown.walkingKnown && (
+              <p className="flex items-center gap-2 pt-3 text-[13px] text-ink-muted">
+                <Footprints aria-hidden className="size-4" />
+                {i === 0 ? `${loc(catalogueService.getRoom(plan.startRoomId)!.label)} → ` : ""}
+                {walk === 0 ? t("visit.sameRoom") : t("visit.walk", { n: walk })}
+              </p>
+            )}
             <div className={cn("flex gap-4 py-4", s.status === "skipped" && "opacity-60")}>
               <span
                 className={cn(
@@ -302,7 +320,8 @@ function StopList({ plan, onReplace }: { plan: RoutePlan; onReplace: (i: number)
                   {art.creator ?? t("stop.unknownArtist")}
                 </p>
                 <p className="mt-1 text-[14px]">
-                  {room ? loc(room.label) : "—"} · {t("common.minutes", { n: s.viewingMinutes })}
+                  {room ? loc(room.label) : t("stop.noRoom")} ·{" "}
+                  {t("common.minutes", { n: s.viewingMinutes })}
                 </p>
                 <p className="mt-1 text-[14px] text-teal-text">{why(s, plan)}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-3">

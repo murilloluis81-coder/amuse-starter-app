@@ -48,6 +48,10 @@ Lovable project created from the TanStack Start template and synced to GitHub `m
 
 The group's design system v1.1 (docs/DESIGN_SYSTEM.md) now leads visual and flow decisions: survey-first entry asking whether the visitor knows their museum, Madrid context, white Helvetica gallery styling, four-tab navigation (Discover, Visit, Feed, Profile), finish-visit rating 1–10 and Strava-style visit posts. Luis confirmed the social feed is in scope; PRD v0.5 adds F14 (visit posts, Following feed, Appreciate, comments, report/block) with posting private by default and no followers/public launch before moderation tools exist. The team's Madrid museum database (amuse_Madrid_Museums_MVP.xlsx, 128 venues / 255 records) exists but no record is yet approved for live recommendation; it is not imported into Phase 0.
 
+## Demo build: real data and guide agent (8 December update)
+
+For the demo week Luis accepted unreviewed database records (labelled in the UI). Prado, Reina Sofía and Thyssen are guided stop-list visits (no verified room links, walking time excluded); the other 125 venues are discovery-only. The guide agent (Phase 2 start) retrieves passages by artwork ID, calls Gemini's free tier server-side when a key is configured, validates cited passages and otherwise quotes the database. Luis does not want to pay for AI services. Details: docs/GUIDE_AGENT.md.
+
 ## Remaining external dependencies
 
 Real approved images and wordmark; final museum content audit; route-ready room data; any image reuse permissions; provider account and budget; actual repository setup; additional language reviewers; named content/build/evaluation owners. Phase 0 can proceed with declared fixtures while these are resolved.

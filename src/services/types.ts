@@ -1,7 +1,7 @@
 /**
  * Service interfaces (docs/ARCHITECTURE.md §4). Screens depend on these, never on fixtures.
- * Phase 0 binds them to the local demo adapter; later phases swap in real adapters
- * (museum database, planner backend, grounded guide) without rewriting screens.
+ * Bound in services/index.ts to the local catalogue (demo fixtures + Madrid database) and the
+ * guide server functions.
  */
 import type { RouteCatalogue } from "@/domain/route";
 import type {
@@ -24,6 +24,7 @@ export interface CatalogueService {
   listArtworks(collectionId: string): Artwork[];
   getArtwork(id: string): Artwork | undefined;
   getRoom(id: string): Room | undefined;
+  /** Demo schematic rooms only (real venues have no room graph). */
   listRooms(): Room[];
   getSources(ids: string[]): SourceDocument[];
   getRouteCatalogue(collectionId: string): RouteCatalogue | undefined;
@@ -41,12 +42,22 @@ export interface SuggestedQuestion {
   label: string;
 }
 
+export type Knowledge = "new" | "some" | "deeper";
+
 export interface GuideService {
-  suggestedQuestions(lang: Lang): SuggestedQuestion[];
+  suggestedQuestions(lang: Lang, artworkId?: string): SuggestedQuestion[];
   ask(input: {
     artworkId: string;
     question: { id: string } | { text: string };
     lang: Lang;
     interests: string[];
+    knowledge: Knowledge;
+  }): Promise<QAResponse>;
+  /** Regenerated explanation for a real artwork (simpler / deeper / translated). */
+  explain(input: {
+    artworkId: string;
+    kind: "simpler" | "deeper" | "translate";
+    lang: Lang;
+    knowledge: Knowledge;
   }): Promise<QAResponse>;
 }

@@ -37,6 +37,7 @@ import { useBuildVisit } from "@/features/use-build-visit";
 import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 import { normalize } from "@/lib/text";
+import { venueLabel } from "@/i18n/venue-label";
 import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
 
@@ -590,7 +591,14 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
   const [query, setQuery] = useState("");
   const q = normalize(query);
   const all = catalogueService.listCollections();
-  const results = q ? all.filter((c) => normalize(`${c.title.en} ${c.title.es}`).includes(q)) : all;
+  const match = (c: (typeof all)[number]) =>
+    !q || normalize(`${c.title.en} ${c.title.es}`).includes(q);
+  // Guided venues always listed; discovery-only venues appear when searching, so the visitor
+  // learns a missing museum exists but isn't guided yet (DESIGN_SYSTEM §8.2).
+  const results = [
+    ...all.filter((c) => c.coverageLevel !== "discovery" && match(c)),
+    ...(q ? all.filter((c) => c.coverageLevel === "discovery" && match(c)).slice(0, 8) : []),
+  ];
 
   return (
     <Question title={t("q.venue")}>
@@ -622,7 +630,7 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
       ) : (
         <div className="mt-4 border-t border-line">
           {results.map((c) => {
-            const guided = c.coverageLevel === "route-ready";
+            const guided = c.coverageLevel !== "discovery";
             return (
               <SelectRow
                 key={c.id}
@@ -630,9 +638,7 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
                 title={loc(c.title)}
                 hint={guided ? `${loc(c.subtitle)} · Madrid` : t("venue.discoveryNote")}
                 meta={
-                  <span className="mt-1 block text-[13px] text-ink-muted">
-                    {guided ? t("venue.guided") : t("venue.discovery")}
-                  </span>
+                  <span className="mt-1 block text-[13px] text-ink-muted">{venueLabel(c, t)}</span>
                 }
                 disabled={!guided}
                 onClick={() => onPick(c.id)}

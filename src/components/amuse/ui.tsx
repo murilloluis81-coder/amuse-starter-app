@@ -197,7 +197,7 @@ export function Breakdown({ breakdown }: { breakdown: TimeBreakdown }) {
   const { t } = useT();
   const rows = [
     { label: t("visit.viewing"), value: breakdown.viewing },
-    { label: t("visit.walking"), value: breakdown.walking },
+    { label: t("visit.walking"), value: breakdown.walkingKnown ? breakdown.walking : null },
     { label: t("visit.buffer"), value: breakdown.buffer },
   ];
   return (
@@ -206,7 +206,13 @@ export function Breakdown({ breakdown }: { breakdown: TimeBreakdown }) {
         <div key={r.label} className="flex flex-col-reverse">
           <dt className="text-[13px] text-ink-muted">{r.label}</dt>
           <dd className="text-[20px] font-bold tabular-nums">
-            {t("common.minutes", { n: r.value })}
+            {r.value === null ? (
+              <span className="text-[15px] font-medium text-ink-muted">
+                {t("visit.notIncluded")}
+              </span>
+            ) : (
+              t("common.minutes", { n: r.value })
+            )}
           </dd>
         </div>
       ))}

@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { QAResponse } from "@/domain/types";
 import { useT } from "@/i18n/use-t";
-import { catalogueService, guideService } from "@/services";
+import { catalogueService, guideService, type Knowledge } from "@/services";
+import { GuideLabel } from "./explanation";
 import { SourcesSheet } from "./sources-sheet";
 
 interface Exchange {
@@ -13,8 +14,19 @@ interface Exchange {
   error?: boolean;
 }
 
-/** Q&A anchored to the current artwork. Phase 0 replies are canned and labelled. */
-export function AskPanel({ artworkId, interests }: { artworkId: string; interests: string[] }) {
+/**
+ * Q&A anchored to the current artwork. Demo works: labelled canned replies. Real works: the
+ * guide answers from this museum's retrieved sources and says so when they don't cover it.
+ */
+export function AskPanel({
+  artworkId,
+  interests,
+  knowledge,
+}: {
+  artworkId: string;
+  interests: string[];
+  knowledge: Knowledge;
+}) {
   const { t, loc, lang } = useT();
   const [log, setLog] = useState<Exchange[]>([]);
   const [text, setText] = useState("");
@@ -25,7 +37,7 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
     const index = log.length;
     setLog((l) => [...l, { question: label, reply: null }]);
     try {
-      const reply = await guideService.ask({ artworkId, question, lang, interests });
+      const reply = await guideService.ask({ artworkId, question, lang, interests, knowledge });
       setLog((l) => l.map((e, i) => (i === index ? { ...e, reply } : e)));
     } catch {
       setLog((l) => l.map((e, i) => (i === index ? { ...e, error: true } : e)));
@@ -46,10 +58,10 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
         {t("chat.title")}
       </h2>
       {artwork && <p className="mt-1 text-sm text-ink-muted">{loc(artwork.title)}</p>}
-      <p className="mt-2 text-sm text-ink-muted">{t("chat.intro")}</p>
+      {artwork?.demo && <p className="mt-2 text-sm text-ink-muted">{t("chat.intro")}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {guideService.suggestedQuestions(lang).map((q) => (
+        {guideService.suggestedQuestions(lang, artworkId).map((q) => (
           <Button
             key={q.id}
             variant="outline"
@@ -82,12 +94,15 @@ export function AskPanel({ artworkId, interests }: { artworkId: string; interest
               )}
               {e.reply && (
                 <div className="max-w-[92%] rounded-[6px] bg-frame px-4 py-3">
-                  <p className="mb-1 text-[12px] font-medium uppercase tracking-wide text-ink-muted">
-                    {e.reply.status === "insufficient-evidence"
-                      ? t("chat.limited")
-                      : t("chat.sample")}
-                  </p>
-                  <p className="text-[15px] leading-6">{e.reply.answerText}</p>
+                  {(e.reply.mode === "sample" || e.reply.status === "insufficient-evidence") && (
+                    <p className="mb-1 text-[12px] font-medium uppercase tracking-wide text-ink-muted">
+                      {e.reply.status === "insufficient-evidence"
+                        ? t("chat.limited")
+                        : t("chat.sample")}
+                    </p>
+                  )}
+                  <p className="whitespace-pre-line text-[15px] leading-6">{e.reply.answerText}</p>
+                  <GuideLabel reply={e.reply} />
                   {e.reply.sourceIds.length > 0 && (
                     <SourcesSheet
                       sourceIds={e.reply.sourceIds}

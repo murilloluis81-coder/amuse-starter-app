@@ -1,7 +1,11 @@
 /**
  * Deterministic route rules (docs/PRD.md §5, docs/ARCHITECTURE.md §5).
  * Software owns ordering and arithmetic; nothing here is model output.
- * The same functions serve the Phase 0 fixtures and, later, real audited data.
+ *
+ * Two catalogue modes:
+ * - "graph": checked room connections, so walking minutes are summed along known edges.
+ * - "stop-list": no verified connections; stops are ordered by floor/room and walking time is
+ *   excluded (reported as unknown), never invented (DESIGN_SYSTEM §8.5).
  */
 import type {
   Artwork,
@@ -21,6 +25,9 @@ export interface RouteCatalogue {
   startRoomId: string;
   artworks: Artwork[];
   edges: RoomEdge[];
+  mode: "graph" | "stop-list";
+  /** Optional per-venue cap override (PRD F04 default UI supports 1–8 stops). */
+  maxStopsByPace?: Record<Pace, number>;
 }
 
 /** Explicit stop lists used when the visitor picks "surprise me" (DEMO_CONTENT.md). */
@@ -66,6 +73,18 @@ export function shortestMinutes(graph: Graph, from: string, to: string): number 
   }
 }
 
+/** Walking minutes between two places for this catalogue: 0 (unknown) in stop-list mode. */
+function travel(
+  graph: Graph,
+  cat: Pick<RouteCatalogue, "mode">,
+  from: string | null,
+  to: string | null,
+) {
+  if (cat.mode === "stop-list") return 0;
+  if (!from || !to) return null;
+  return shortestMinutes(graph, from, to);
+}
+
 /** Walking minutes for each leg: start → stop 1 → stop 2 … (null if any leg is disconnected). */
 export function legMinutes(graph: Graph, startRoomId: string, roomIds: string[]): number[] | null {
   const legs: number[] = [];
@@ -90,22 +109,69 @@ export function computeBreakdown(
   if (!legs) return null;
   const viewing = viewingMinutes.reduce((a, b) => a + b, 0);
   const walking = legs.reduce((a, b) => a + b, 0);
-  return { viewing, walking, buffer: bufferMinutes, total: viewing + walking + bufferMinutes };
+  return {
+    viewing,
+    walking,
+    buffer: bufferMinutes,
+    total: viewing + walking + bufferMinutes,
+    walkingKnown: true,
+  };
 }
 
-export function isRouteEligible(artwork: Artwork, graph: Graph, startRoomId: string): boolean {
+function breakdownFor(
+  graph: Graph,
+  cat: RouteCatalogue,
+  startRoomId: string,
+  works: Artwork[],
+  viewing: number[],
+  buffer: number,
+): TimeBreakdown | null {
+  if (cat.mode === "stop-list") {
+    const v = viewing.reduce((a, b) => a + b, 0);
+    return { viewing: v, walking: 0, buffer, total: v + buffer, walkingKnown: false };
+  }
+  if (works.some((w) => !w.roomId)) return null;
+  return computeBreakdown(
+    graph,
+    startRoomId,
+    works.map((w) => w.roomId as string),
+    viewing,
+    buffer,
+  );
+}
+
+/** Viewing minutes for one work at a pace: its balanced estimate scaled, at least 2. */
+export function viewingMinutes(artwork: Artwork, rules: TimingRules, pace: Pace): number {
+  return Math.max(2, Math.round(artwork.baseMinutes * rules.paceFactor[pace]));
+}
+
+export function isRouteEligible(
+  artwork: Artwork,
+  graph: Graph,
+  cat: Pick<RouteCatalogue, "mode" | "startRoomId">,
+): boolean {
+  if (artwork.displayStatus === "unavailable") return false;
+  if (cat.mode === "stop-list") return true;
   if (!artwork.roomId) return false;
   if (artwork.displayStatus !== "verified-displayed" && artwork.displayStatus !== "simulated") {
     return false;
   }
-  return shortestMinutes(graph, startRoomId, artwork.roomId) !== null;
+  return shortestMinutes(graph, cat.startRoomId, artwork.roomId) !== null;
 }
 
-/** Nearest-next ordering from the start room; ties broken by artwork ID for stable output. */
-export function orderStops(graph: Graph, startRoomId: string, artworks: Artwork[]): Artwork[] {
-  const remaining = [...artworks].sort((a, b) => a.id.localeCompare(b.id));
+const tieBreak = (a: Artwork, b: Artwork) =>
+  (a.sortKey ?? "").localeCompare(b.sortKey ?? "") || a.id.localeCompare(b.id);
+
+/** Nearest-next ordering from the start room; in stop-list mode, floor/room order. */
+export function orderStops(
+  graph: Graph,
+  cat: Pick<RouteCatalogue, "mode" | "startRoomId">,
+  artworks: Artwork[],
+): Artwork[] {
+  const remaining = [...artworks].sort(tieBreak);
+  if (cat.mode === "stop-list") return remaining;
   const ordered: Artwork[] = [];
-  let from = startRoomId;
+  let from = cat.startRoomId;
   while (remaining.length) {
     let bestIdx = 0;
     let bestMin = Infinity;
@@ -144,12 +210,13 @@ function evaluate(
   pace: Pace,
   artworks: Artwork[],
 ): { ordered: Artwork[]; breakdown: TimeBreakdown } | null {
-  const ordered = orderStops(graph, catalogue.startRoomId, artworks);
-  const viewing = ordered.map(() => rules.viewingMinutesByPace[pace]);
-  const breakdown = computeBreakdown(
+  const ordered = orderStops(graph, catalogue, artworks);
+  const viewing = ordered.map((a) => viewingMinutes(a, rules, pace));
+  const breakdown = breakdownFor(
     graph,
+    catalogue,
     catalogue.startRoomId,
-    ordered.map((a) => a.roomId as string),
+    ordered,
     viewing,
     rules.bufferMinutes,
   );
@@ -165,9 +232,9 @@ export function minimumMinutes(
   const graph = buildGraph(catalogue.edges);
   let min: number | null = null;
   for (const a of catalogue.artworks) {
-    if (!isRouteEligible(a, graph, catalogue.startRoomId)) continue;
-    const walk = shortestMinutes(graph, catalogue.startRoomId, a.roomId as string) ?? Infinity;
-    const total = walk + rules.viewingMinutesByPace[pace] + rules.bufferMinutes;
+    if (!isRouteEligible(a, graph, catalogue)) continue;
+    const walk = travel(graph, catalogue, catalogue.startRoomId, a.roomId) ?? Infinity;
+    const total = walk + viewingMinutes(a, rules, pace) + rules.bufferMinutes;
     if (min === null || total < min) min = total;
   }
   return min;
@@ -183,14 +250,13 @@ export function planRoute(
   if (issues.length) return { ok: false, reason: "invalid", issues };
 
   const graph = buildGraph(catalogue.edges);
-  const eligible = catalogue.artworks.filter((a) =>
-    isRouteEligible(a, graph, catalogue.startRoomId),
-  );
+  const eligible = catalogue.artworks.filter((a) => isRouteEligible(a, graph, catalogue));
   const minimum = minimumMinutes(catalogue, rules, prefs.pace);
   if (minimum === null) return { ok: false, reason: "no-match" };
   if (prefs.minutes < minimum) return { ok: false, reason: "no-fit", minimumMinutes: minimum };
 
   const useInterests = prefs.interests.length > 0;
+  const maxStops = (catalogue.maxStopsByPace ?? rules.maxStopsByPace)[prefs.pace];
   const base = {
     collectionId: catalogue.collectionId,
     preferences: prefs,
@@ -217,20 +283,23 @@ export function planRoute(
     }
   }
 
-  // 2. Deterministic fixture matching: rank by interest overlap, add while the budget holds.
+  // 2. Deterministic matching: rank by interest overlap, add while the budget holds.
+  // With no interests, interleave rooms so a "surprise me" visit spans the collection.
   const ranked = eligible
     .map((a) => ({ a, score: useInterests ? matchedThemes(a, prefs.interests).length : 1 }))
     .filter((x) => x.score > 0)
-    .sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id));
+    .sort((x, y) => y.score - x.score || tieBreak(x.a, y.a));
   if (!ranked.length) return { ok: false, reason: "no-match" };
+  const works = ranked.map((r) => r.a);
+  const candidates = useInterests ? works : spread(works, maxStops);
 
   const chosen: Artwork[] = [];
   let best: { ordered: Artwork[]; breakdown: TimeBreakdown } | null = null;
-  for (const { a } of ranked) {
-    if (chosen.length >= rules.maxStopsByPace[prefs.pace]) break;
-    const trial = evaluate(graph, catalogue, rules, prefs.pace, [...chosen, a]);
+  for (const art of candidates) {
+    if (chosen.length >= maxStops) break;
+    const trial = evaluate(graph, catalogue, rules, prefs.pace, [...chosen, art]);
     if (trial && trial.breakdown.total <= prefs.minutes) {
-      chosen.push(a);
+      chosen.push(art);
       best = trial;
     }
   }
@@ -239,6 +308,14 @@ export function planRoute(
     ok: true,
     plan: { ...base, selection: "fixture-match", ...toPlanParts(best, prefs, rules) },
   };
+}
+
+/** Pick evenly across the ordered list so open-ended visits are varied, not the first N. */
+function spread(list: Artwork[], n: number): Artwork[] {
+  if (list.length <= n) return list;
+  const step = list.length / n;
+  const picked = Array.from({ length: n }, (_, i) => list[Math.floor(i * step)]!);
+  return [...picked, ...list.filter((a) => !picked.includes(a))];
 }
 
 function toPlanParts(
@@ -250,7 +327,7 @@ function toPlanParts(
     breakdown: result.breakdown,
     stops: result.ordered.map((a) => ({
       artworkId: a.id,
-      viewingMinutes: rules.viewingMinutesByPace[prefs.pace],
+      viewingMinutes: viewingMinutes(a, rules, prefs.pace),
       status: "planned",
       matchedThemes: matchedThemes(a, prefs.interests),
     })),
@@ -264,16 +341,17 @@ export function recalculate(
   rules: TimingRules,
 ): TimeBreakdown | null {
   const graph = buildGraph(catalogue.edges);
-  const rooms: string[] = [];
+  const works: Artwork[] = [];
   for (const s of plan.stops) {
-    const room = catalogue.artworks.find((a) => a.id === s.artworkId)?.roomId;
-    if (!room) return null;
-    rooms.push(room);
+    const art = catalogue.artworks.find((a) => a.id === s.artworkId);
+    if (!art) return null;
+    works.push(art);
   }
-  return computeBreakdown(
+  return breakdownFor(
     graph,
+    catalogue,
     plan.startRoomId,
-    rooms,
+    works,
     plan.stops.map((s) => s.viewingMinutes),
     rules.bufferMinutes,
   );
@@ -297,13 +375,13 @@ export function replaceStop(
   const inPlan = new Set(plan.stops.map((s) => s.artworkId));
   const interests = plan.preferences.interests;
   const candidates = catalogue.artworks
-    .filter((a) => !inPlan.has(a.id) && isRouteEligible(a, graph, plan.startRoomId))
+    .filter((a) => !inPlan.has(a.id) && isRouteEligible(a, graph, catalogue))
     .sort((x, y) => {
-      const room = (a: Artwork) => (a.roomId === current?.roomId ? 0 : 1);
+      const room = (a: Artwork) => (a.roomId && a.roomId === current?.roomId ? 0 : 1);
       return (
         room(x) - room(y) ||
         matchedThemes(y, interests).length - matchedThemes(x, interests).length ||
-        x.id.localeCompare(y.id)
+        tieBreak(x, y)
       );
     });
   if (!candidates.length) return { ok: false, reason: "no-substitute" };
@@ -311,15 +389,39 @@ export function replaceStop(
   for (const candidate of candidates) {
     const stops = plan.stops.map((s, i) =>
       i === stopIndex
-        ? { ...s, artworkId: candidate.id, matchedThemes: matchedThemes(candidate, interests) }
+        ? {
+            ...s,
+            artworkId: candidate.id,
+            viewingMinutes: viewingMinutes(candidate, rules, plan.preferences.pace),
+            matchedThemes: matchedThemes(candidate, interests),
+          }
         : s,
     );
-    const breakdown = recalculate({ stops, startRoomId: plan.startRoomId }, catalogue, rules);
+    // Keep the visit in room order after a swap when there is no room graph.
+    const ordered = catalogue.mode === "stop-list" ? reorderPlanned(stops, catalogue) : stops;
+    const breakdown = recalculate(
+      { stops: ordered, startRoomId: plan.startRoomId },
+      catalogue,
+      rules,
+    );
     if (breakdown && breakdown.total <= plan.availableMinutes) {
-      return { ok: true, plan: { ...plan, stops, breakdown }, replacementId: candidate.id };
+      return {
+        ok: true,
+        plan: { ...plan, stops: ordered, breakdown },
+        replacementId: candidate.id,
+      };
     }
   }
   return { ok: false, reason: "over-budget" };
+}
+
+function reorderPlanned(stops: RouteStop[], catalogue: RouteCatalogue): RouteStop[] {
+  const key = (s: RouteStop) => catalogue.artworks.find((a) => a.id === s.artworkId)?.sortKey ?? "";
+  const done = stops.filter((s) => s.status !== "planned");
+  const ahead = stops
+    .filter((s) => s.status === "planned")
+    .sort((a, b) => key(a).localeCompare(key(b)));
+  return [...done, ...ahead];
 }
 
 /** Walking + viewing for the planned stops still ahead, from a known room (no buffer). */
@@ -330,15 +432,15 @@ export function remainingEstimate(
 ): { walking: number; viewing: number; total: number } | null {
   const graph = buildGraph(catalogue.edges);
   const ahead = plan.stops.filter((s) => s.status === "planned");
-  const rooms: string[] = [];
+  let walking = 0;
+  let from: string | null = fromRoomId;
   for (const s of ahead) {
-    const room = catalogue.artworks.find((a) => a.id === s.artworkId)?.roomId;
-    if (!room) return null;
-    rooms.push(room);
+    const room = catalogue.artworks.find((a) => a.id === s.artworkId)?.roomId ?? null;
+    const m = travel(graph, catalogue, from, room);
+    if (m === null) return null;
+    walking += m;
+    from = room;
   }
-  const legs = legMinutes(graph, fromRoomId, rooms);
-  if (!legs) return null;
-  const walking = legs.reduce((a, b) => a + b, 0);
   const viewing = ahead.reduce((a, s) => a + s.viewingMinutes, 0);
   return { walking, viewing, total: walking + viewing };
 }
@@ -364,7 +466,7 @@ export function shortenRemaining(
   const graph = buildGraph(catalogue.edges);
   const roomOf = (id: string) => catalogue.artworks.find((a) => a.id === id)?.roomId ?? null;
   let used = 0;
-  let from = fromRoomId;
+  let from: string | null = fromRoomId;
   const keep = new Set<number>();
   const removed: string[] = [];
   let stillFitting = true;
@@ -374,15 +476,10 @@ export function shortenRemaining(
       return;
     }
     const room = roomOf(s.artworkId);
-    const walk = room ? shortestMinutes(graph, from, room) : null;
-    if (
-      stillFitting &&
-      room &&
-      walk !== null &&
-      used + walk + s.viewingMinutes <= remainingMinutes
-    ) {
+    const walk = travel(graph, catalogue, from, room);
+    if (stillFitting && walk !== null && used + walk + s.viewingMinutes <= remainingMinutes) {
       used += walk + s.viewingMinutes;
-      from = room;
+      from = room ?? from;
       keep.add(i);
     } else {
       stillFitting = false;

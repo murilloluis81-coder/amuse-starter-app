@@ -11,11 +11,11 @@ import {
   SkipForward,
   Undo2,
 } from "lucide-react";
-import { useState } from "react";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { AskPanel } from "@/components/amuse/ask-panel";
-import { DemoBadge } from "@/components/amuse/app-shell";
+import { DataBadge } from "@/components/amuse/app-shell";
+import { Explanation } from "@/components/amuse/explanation";
 import { FinishVisitDialog, useWhyLine } from "@/components/amuse/route-parts";
 import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
@@ -54,8 +54,6 @@ function StopPage() {
   const index = Number(stopId) - 1;
   const stop = plan?.stops[index];
   const artwork = stop ? catalogueService.getArtwork(stop.artworkId) : undefined;
-  const [simple, setSimple] = useState(state.draft.knowledge === "new");
-  const [deeper, setDeeper] = useState(false);
 
   if (!plan || !stop || !artwork) {
     return (
@@ -104,7 +102,7 @@ function StopPage() {
           </Link>
           <span aria-hidden>·</span>
           <span>{t("stop.of", { n: index + 1, total })}</span>
-          <DemoBadge />
+          <DataBadge status={artwork.dataStatus} />
         </div>
 
         <h1 className="mt-2 text-[32px] leading-[1.12] md:text-[40px]">{loc(artwork.title)}</h1>
@@ -112,7 +110,8 @@ function StopPage() {
         {meta && <p className="text-[14px] text-ink-muted">{meta}</p>}
         <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[14px] text-ink-muted">
           <span>
-            {room ? loc(room.label) : "—"} · {t("common.minutes", { n: stop.viewingMinutes })}
+            {room ? loc(room.label) : t("stop.noRoom")} ·{" "}
+            {t("common.minutes", { n: stop.viewingMinutes })}
           </span>
           <SourcesSheet
             sourceIds={artwork.sourceIds}
@@ -183,44 +182,29 @@ function StopPage() {
           <p className="mt-0.5 text-[15px]">{why(stop, plan)}</p>
         </section>
 
-        <p className="measure mt-5 text-[17px] leading-[1.55]" aria-live="polite">
-          {simple ? loc(artwork.simple) : loc(artwork.summary)}
-        </p>
-
-        <div className="mt-3 flex flex-wrap gap-x-5">
-          <button
-            type="button"
-            aria-pressed={simple}
-            onClick={() => setSimple((v) => !v)}
-            className="min-h-11 text-[15px] font-medium text-cobalt underline underline-offset-2"
-          >
-            {simple ? t("stop.simplerHide") : t("stop.simpler")}
-          </button>
-          <button
-            type="button"
-            aria-expanded={deeper}
-            aria-controls="deeper"
-            onClick={() => setDeeper((v) => !v)}
-            className="min-h-11 text-[15px] font-medium text-cobalt underline underline-offset-2"
-          >
-            {deeper ? t("stop.deeperHide") : t("stop.deeper")}
-          </button>
+        <div className="mt-5">
+          <Explanation artwork={artwork} knowledge={state.draft.knowledge} />
         </div>
-        {deeper && (
-          <p id="deeper" className="measure mt-2 text-[16px] leading-[1.5] text-ink-muted">
-            {loc(artwork.deeper)}
-          </p>
+
+        {artwork.notice && (
+          <section className="mt-6 border-l-2 border-cobalt pl-4" aria-labelledby="notice-title">
+            <h2 id="notice-title" className="flex items-center gap-2 text-[20px] leading-[1.25]">
+              <Eye aria-hidden className="size-5 text-cobalt" /> {t("stop.notice")}
+            </h2>
+            <p className="measure mt-1 text-[16px] leading-[1.5]">{loc(artwork.notice)}</p>
+          </section>
         )}
 
-        <section className="mt-6 border-l-2 border-cobalt pl-4" aria-labelledby="notice-title">
-          <h2 id="notice-title" className="flex items-center gap-2 text-[20px] leading-[1.25]">
-            <Eye aria-hidden className="size-5 text-cobalt" /> {t("stop.notice")}
-          </h2>
-          <p className="measure mt-1 text-[16px] leading-[1.5]">{loc(artwork.notice)}</p>
-        </section>
+        {artwork.dataStatus === "unreviewed" && (
+          <p className="mt-6 text-[13px] text-ink-muted">{t("data.unreviewedNote")}</p>
+        )}
 
         <div className="mt-10">
-          <AskPanel artworkId={artwork.id} interests={plan.preferences.interests} />
+          <AskPanel
+            artworkId={artwork.id}
+            interests={plan.preferences.interests}
+            knowledge={state.draft.knowledge}
+          />
         </div>
 
         <nav

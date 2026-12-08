@@ -16,6 +16,7 @@ const catalogue = {
   startRoomId: DEMO_START_ROOM,
   artworks,
   edges,
+  mode: "graph" as const,
 };
 const plan = (patch: Partial<typeof defaultDraft>) =>
   planRoute(toPreferences({ ...defaultDraft, ...patch }), catalogue, timingRules, samplePlans);

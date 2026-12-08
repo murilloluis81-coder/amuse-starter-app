@@ -1,0 +1,113 @@
+/**
+ * Guide retrieval (docs/AI_AND_RAG.md). For a question about one work, fetch that work's
+ * approved context first by ID, then its museum, then other works by the same artist there.
+ * Every passage keeps the source IDs it came from, so answers can only cite what was retrieved.
+ * Pure module: runs on the server for model calls and in tests.
+ */
+import { madridArtworks, madridCollections } from "@/data/madrid";
+import type { Artwork } from "@/domain/types";
+
+export interface Passage {
+  /** Stable passage ID the model must cite, e.g. "P1". */
+  id: string;
+  kind: "record" | "description" | "prompt" | "museum" | "related";
+  text: string;
+  sourceIds: string[];
+}
+
+export interface GuideContext {
+  artwork: Artwork;
+  museumName: string;
+  passages: Passage[];
+}
+
+export function buildContext(artworkId: string): GuideContext | null {
+  const artwork = madridArtworks.find((a) => a.id === artworkId);
+  if (!artwork) return null;
+  const museum = madridCollections.find((c) => c.id === artwork.collectionId);
+  const museumName = museum?.title.en ?? "the museum";
+  const passages: Passage[] = [];
+  const add = (kind: Passage["kind"], text: string, sourceIds: string[]) => {
+    if (text.trim())
+      passages.push({ id: `P${passages.length + 1}`, kind, text: text.trim(), sourceIds });
+  };
+
+  const facts = [
+    `Title: ${artwork.title.en}`,
+    `Artist: ${artwork.creator ?? "unknown"}`,
+    artwork.dateLabel ? `Date: ${artwork.dateLabel}` : "Date: not recorded",
+    artwork.medium ? `Medium: ${artwork.medium}` : null,
+    artwork.genre ? `Genre (editorial classification): ${artwork.genre}` : null,
+    artwork.roomLabel ? `Room listed: ${artwork.roomLabel} at ${museumName}` : `Room: not listed`,
+  ].filter(Boolean);
+  add("record", facts.join("\n"), artwork.sourceIds);
+  add("description", artwork.summary.en, artwork.sourceIds);
+  if (artwork.notice)
+    add("prompt", `Suggested observation prompt: ${artwork.notice.en}`, artwork.sourceIds);
+  if (museum) add("museum", `${museumName}: ${museum.description.en}`, museum.sourceIds);
+
+  if (artwork.creator) {
+    for (const other of madridArtworks) {
+      if (
+        other.id !== artwork.id &&
+        other.creator === artwork.creator &&
+        other.collectionId === artwork.collectionId
+      ) {
+        add(
+          "related",
+          `Also by ${artwork.creator} here: ${other.title.en}. ${other.summary.en}`,
+          other.sourceIds,
+        );
+      }
+    }
+  }
+  return { artwork, museumName, passages };
+}
+
+const STOP = new Set(
+  "the a an and or of in on at to is are was were be this that it its what why how who when where which does do did can could would should with for from about as by into than then there their they you your me my i we our more tell explain please look work painting picture art artist el la los las de del y en que es por para un una".split(
+    " ",
+  ),
+);
+
+export function keywords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !STOP.has(w));
+}
+
+/**
+ * No-model fallback: return the retrieved passage that best overlaps the question. Says so
+ * plainly when nothing overlaps instead of guessing. Used when no model key is configured.
+ */
+export function extractiveAnswer(ctx: GuideContext, question: string) {
+  // "What should I look at / notice first?" → the work's observation prompt, if any.
+  if (/\b(first|notice|look|mirar|primero|fijarme)\b/i.test(question)) {
+    const prompt = ctx.passages.find((p) => p.kind === "prompt");
+    if (prompt) {
+      return {
+        passage: prompt,
+        text: prompt.text.replace(/^Suggested observation prompt:\s*/, ""),
+      };
+    }
+  }
+  const q = new Set(keywords(question));
+  let best: Passage | null = null;
+  let bestScore = 0;
+  for (const p of ctx.passages) {
+    if (p.kind === "museum") continue;
+    const score = keywords(p.text).filter((w) => q.has(w)).length;
+    if (score > bestScore) {
+      best = p;
+      bestScore = score;
+    }
+  }
+  if (!best) return null;
+  return {
+    passage: best,
+    text: best.kind === "record" ? best.text.replace(/\n/g, " · ") : best.text,
+  };
+}

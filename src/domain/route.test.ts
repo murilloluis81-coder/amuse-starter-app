@@ -24,6 +24,7 @@ const catalogue: RouteCatalogue = {
   startRoomId: DEMO_START_ROOM,
   artworks,
   edges,
+  mode: "graph",
 };
 
 const prefs = (p: Partial<Preferences>): Preferences => ({ ...defaultPreferences, ...p });
@@ -47,19 +48,37 @@ describe("declared demo plans (docs/DEMO_CONTENT.md)", () => {
   it("balanced 60 → 42 viewing + 4 walking + 6 buffer = 52", () => {
     const r = plan({ pace: "balanced", minutes: 60 });
     expect(r.stops.map((s) => s.artworkId)).toEqual(["d01", "d02", "d04", "d06", "d08", "d10"]);
-    expect(r.breakdown).toEqual({ viewing: 42, walking: 4, buffer: 6, total: 52 });
+    expect(r.breakdown).toEqual({
+      viewing: 42,
+      walking: 4,
+      buffer: 6,
+      total: 52,
+      walkingKnown: true,
+    });
   });
 
   it("quick 30 → 26", () => {
     const r = plan({ pace: "quick", minutes: 30 });
     expect(r.stops.map((s) => s.artworkId)).toEqual(["d02", "d05", "d07", "d10"]);
-    expect(r.breakdown).toEqual({ viewing: 16, walking: 4, buffer: 6, total: 26 });
+    expect(r.breakdown).toEqual({
+      viewing: 16,
+      walking: 4,
+      buffer: 6,
+      total: 26,
+      walkingKnown: true,
+    });
   });
 
   it("contemplative 60 → 50", () => {
     const r = plan({ pace: "contemplative", minutes: 60 });
     expect(r.stops.map((s) => s.artworkId)).toEqual(["d01", "d04", "d08", "d10"]);
-    expect(r.breakdown).toEqual({ viewing: 40, walking: 4, buffer: 6, total: 50 });
+    expect(r.breakdown).toEqual({
+      viewing: 40,
+      walking: 4,
+      buffer: 6,
+      total: 50,
+      walkingKnown: true,
+    });
   });
 
   it("5 minutes does not generate a route", () => {

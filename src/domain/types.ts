@@ -6,7 +6,10 @@
 export type Lang = "en" | "es";
 export type Localized = Record<Lang, string>;
 
-export type CoverageLevel = "route-ready" | "discovery";
+/** route-ready: checked room graph (timed walking). stop-list: works + viewing time, walking unknown. */
+export type CoverageLevel = "route-ready" | "stop-list" | "discovery";
+/** demo: fictional fixture. unreviewed: imported from the team database, not yet checked. */
+export type DataStatus = "demo" | "unreviewed" | "reviewed";
 export type Provenance = "synthetic" | "assumption" | "published" | "observed";
 export type DisplayStatus = "verified-displayed" | "unavailable" | "unknown" | "simulated";
 
@@ -32,6 +35,23 @@ export interface Collection {
   themes: string[];
   sourceIds: string[];
   demo: boolean;
+  dataStatus: DataStatus;
+  /** Practical visitor information for real venues (from the team database). */
+  venue?: VenueInfo;
+}
+
+export interface VenueInfo {
+  officialName: string;
+  venueType: string;
+  address: string;
+  hours: string;
+  admission: string;
+  admissionNote: string;
+  metro: string;
+  access: string;
+  url: string | null;
+  checkedAt: string | null;
+  visitMinutes: [number | null, number | null];
 }
 
 export interface Artwork {
@@ -44,6 +64,12 @@ export interface Artwork {
   medium: string | null;
   themes: string[];
   roomId: string | null;
+  /** Human room label as published (e.g. "12", "205.10"); null when not listed. */
+  roomLabel: string | null;
+  /** Ordering hint when no room graph exists (floor, then room). */
+  sortKey?: string;
+  /** Balanced-pace viewing estimate in minutes; pace factors scale it. */
+  baseMinutes: number;
   displayStatus: DisplayStatus;
   sourceIds: string[];
   /** Key into the placeholder artwork set; null = no image. */
@@ -51,11 +77,18 @@ export interface Artwork {
   /** Aspect ratio width / height, used to preserve proportions. */
   aspect: number;
   summary: Localized;
-  /** Plain-language version for "Explain more simply". */
-  simple: Localized;
-  notice: Localized;
-  deeper: Localized;
+  /** Plain-language version for "Explain more simply"; null = generate with the guide. */
+  simple: Localized | null;
+  notice: Localized | null;
+  /** Extra context for "Go deeper"; null = generate with the guide. */
+  deeper: Localized | null;
   demo: boolean;
+  dataStatus: DataStatus;
+  /** False when the text exists only in English. */
+  translated: boolean;
+  genre?: string | null;
+  /** Official page for the work, when the database lists one. */
+  url?: string | null;
 }
 
 export interface Room {
@@ -101,7 +134,8 @@ export interface Preferences {
 }
 
 export interface TimingRules {
-  viewingMinutesByPace: Record<Pace, number>;
+  /** Multiplier applied to each work's balanced-pace estimate. */
+  paceFactor: Record<Pace, number>;
   bufferMinutes: number;
   maxStopsByPace: Record<Pace, number>;
   provenance: Provenance;
@@ -122,6 +156,8 @@ export interface TimeBreakdown {
   walking: number;
   buffer: number;
   total: number;
+  /** False when room connections are unverified: walking is excluded, not estimated. */
+  walkingKnown: boolean;
 }
 
 export interface RoutePlan {
@@ -169,8 +205,12 @@ export interface QAResponse {
   status: "answered" | "insufficient-evidence";
   answerText: string;
   sourceIds: string[];
-  /** True for every Phase 0 reply: canned, not model-generated. */
+  /** True for canned demo replies. */
   sample: boolean;
+  /** How the answer was produced: canned sample, database text only, or a language model. */
+  mode?: "sample" | "extractive" | "model";
+  /** Set when the model was configured but this reply fell back to database text. */
+  fallback?: "rate-limit" | "error" | "invalid-output";
 }
 
 /* ---------- Planning survey (docs/DESIGN_SYSTEM.md §8.3) ---------- */

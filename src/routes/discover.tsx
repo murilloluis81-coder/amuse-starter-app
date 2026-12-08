@@ -1,33 +1,40 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, MapPinOff, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 
-import { ArtworkImage } from "@/components/amuse/artwork-image";
+import { DataBadge } from "@/components/amuse/app-shell";
 import { Page } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
+import type { Collection } from "@/domain/types";
 import { normalize } from "@/lib/text";
 import { useT } from "@/i18n/use-t";
+import { venueLabel } from "@/i18n/venue-label";
 import { catalogueService } from "@/services";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
     meta: [
       { title: "Discover Madrid — amuse" },
-      { name: "description", content: "Museums and collections in amuse (design preview)." },
+      { name: "description", content: "Madrid museums and guided visits in amuse." },
     ],
   }),
   component: Discover,
 });
 
+const PAGE = 20;
+
 function Discover() {
-  const { t } = useT();
+  const { t, loc } = useT();
   const [query, setQuery] = useState("");
-  const all = catalogueService.listCollections();
+  const [showAll, setShowAll] = useState(false);
   const q = normalize(query);
-  const list = q
-    ? all.filter((c) => normalize(`${c.title.en} ${c.title.es} ${c.subtitle.en}`).includes(q))
-    : all;
-  const [lead, ...rest] = list;
+  const matches = (c: Collection) =>
+    !q ||
+    normalize(`${c.title.en} ${c.title.es} ${c.subtitle.en} ${c.venue?.address ?? ""}`).includes(q);
+  const all = catalogueService.listCollections().filter(matches);
+  const guided = all.filter((c) => c.coverageLevel !== "discovery");
+  const more = all.filter((c) => c.coverageLevel === "discovery");
+  const visible = showAll || q ? more : more.slice(0, PAGE);
 
   return (
     <Page>
@@ -61,67 +68,95 @@ function Discover() {
         />
       </div>
 
-      {list.length === 0 ? (
+      {all.length === 0 && (
         <div className="mt-10">
           <p className="text-ink-muted">{t("discover.empty")}</p>
           <Button variant="outline" size="touch-sm" className="mt-3" onClick={() => setQuery("")}>
             {t("discover.clear")}
           </Button>
         </div>
-      ) : (
-        <div className="mt-10 grid gap-10 md:grid-cols-[1.6fr_1fr] md:gap-12">
-          {lead && <VenueItem id={lead.id} large />}
-          <div className="space-y-10">
-            {rest.map((c) => (
-              <VenueItem key={c.id} id={c.id} />
+      )}
+
+      {guided.length > 0 && (
+        <section aria-labelledby="guided-title" className="mt-10">
+          <h2 id="guided-title" className="text-[24px] leading-[1.2] md:text-[30px]">
+            {t("discover.guided")}
+          </h2>
+          <ul className="mt-5 grid gap-x-8 border-t border-line md:grid-cols-2">
+            {guided.map((c) => {
+              const works = catalogueService
+                .listArtworks(c.id)
+                .filter((a) => a.displayStatus !== "unavailable");
+              return (
+                <li key={c.id} className="border-b border-line">
+                  <Link
+                    to="/collections/$collectionId"
+                    params={{ collectionId: c.id }}
+                    className="group block py-6"
+                  >
+                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                      <span>{venueLabel(c, t)}</span>
+                      <DataBadge status={c.dataStatus} />
+                    </div>
+                    <h3 className="mt-2 text-[24px] leading-[1.2] md:text-[28px]">
+                      <span className="group-hover:text-cobalt">{loc(c.title)}</span>
+                      <ArrowRight
+                        aria-hidden
+                        className="ml-2 inline size-5 align-[-2px] text-ink-muted"
+                      />
+                    </h3>
+                    <p className="mt-1 text-[15px] text-ink-muted">{loc(c.subtitle)} · Madrid</p>
+                    <p className="mt-3 line-clamp-3 max-w-[560px] text-[16px]">
+                      {loc(c.description)}
+                    </p>
+                    <p className="mt-3 text-[14px] font-medium">
+                      {t("museum.guidedWorks", { n: works.length })}
+                    </p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {more.length > 0 && (
+        <section aria-labelledby="more-title" className="mt-14">
+          <h2 id="more-title" className="text-[24px] leading-[1.2] md:text-[30px]">
+            {t("discover.more")}
+          </h2>
+          <p className="mt-2 max-w-[640px] text-[14px] text-ink-muted">{t("discover.moreNote")}</p>
+          <ul className="mt-4 grid gap-x-8 border-t border-line md:grid-cols-2">
+            {visible.map((c) => (
+              <li key={c.id} className="border-b border-line">
+                <Link
+                  to="/collections/$collectionId"
+                  params={{ collectionId: c.id }}
+                  className="group block py-4"
+                >
+                  <p className="text-[17px] font-bold leading-[1.3] group-hover:text-cobalt">
+                    {loc(c.title)}
+                  </p>
+                  <p className="text-[14px] text-ink-muted">
+                    {loc(c.subtitle)}
+                    {c.venue?.address ? ` · ${c.venue.address}` : ""}
+                  </p>
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+          {!showAll && !q && more.length > PAGE && (
+            <Button
+              variant="outline"
+              size="touch-sm"
+              className="mt-5"
+              onClick={() => setShowAll(true)}
+            >
+              {t("discover.showAll", { n: more.length })}
+            </Button>
+          )}
+        </section>
       )}
     </Page>
-  );
-}
-
-function VenueItem({ id, large }: { id: string; large?: boolean }) {
-  const { t, loc } = useT();
-  const c = catalogueService.getCollection(id)!;
-  const works = catalogueService.listArtworks(c.id);
-  const routeReady = c.coverageLevel === "route-ready";
-  const cover = works.find((w) => w.id === "d02") ?? works[0];
-
-  return (
-    <Link to="/collections/$collectionId" params={{ collectionId: c.id }} className="group block">
-      {cover ? (
-        <ArtworkImage
-          artwork={cover}
-          size="card"
-          className={large ? "aspect-[4/3]" : "aspect-[16/9]"}
-        />
-      ) : (
-        <div className="flex aspect-[16/9] items-center justify-center bg-frame text-ink-muted">
-          <MapPinOff aria-hidden className="size-6" />
-        </div>
-      )}
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-        <span>{routeReady ? t("venue.guided") : t("venue.discovery")}</span>
-      </div>
-      <h2
-        className={
-          large
-            ? "mt-1 text-[24px] leading-[1.2] md:text-[30px]"
-            : "mt-1 text-[20px] leading-[1.25]"
-        }
-      >
-        <span className="group-hover:text-cobalt">{loc(c.title)}</span>
-        <ArrowRight aria-hidden className="ml-2 inline size-5 align-[-3px] text-ink-muted" />
-      </h2>
-      <p className="mt-1 text-[15px] text-ink-muted">{loc(c.subtitle)} · Madrid</p>
-      {large && <p className="mt-3 max-w-[640px] text-[16px]">{loc(c.description)}</p>}
-      {routeReady && (
-        <p className="mt-2 text-[14px]">
-          {t("museum.works", { n: works.length })} · {t("museum.rooms", { n: 4 })}
-        </p>
-      )}
-    </Link>
   );
 }

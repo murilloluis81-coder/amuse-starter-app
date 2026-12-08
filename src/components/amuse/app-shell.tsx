@@ -32,6 +32,18 @@ export function DemoBadge() {
   );
 }
 
+/** Labels where content comes from: fictional demo or unreviewed team database. */
+export function DataBadge({ status }: { status: "demo" | "unreviewed" | "reviewed" }) {
+  const { t } = useT();
+  if (status === "reviewed") return null;
+  if (status === "demo") return <DemoBadge />;
+  return (
+    <span className="inline-flex items-center rounded-[4px] border border-control-line px-1.5 py-px text-[12px] font-medium leading-4 text-ink-muted">
+      {t("data.unreviewed")}
+    </span>
+  );
+}
+
 function useNavItems() {
   const { t } = useT();
   return [

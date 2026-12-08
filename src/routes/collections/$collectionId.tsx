@@ -2,13 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, MapPinOff, SearchX } from "lucide-react";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
-import { DemoBadge } from "@/components/amuse/app-shell";
+import { DataBadge } from "@/components/amuse/app-shell";
 import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { interestOptions } from "@/data/quiz-config";
 import { toPreferences } from "@/data/survey-config";
 import { useT } from "@/i18n/use-t";
+import { venueLabel } from "@/i18n/venue-label";
 import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
 
@@ -52,14 +53,25 @@ function MuseumPage() {
     );
   }
 
-  const works = catalogueService.listArtworks(collection.id);
-  const routeReady = collection.coverageLevel === "route-ready";
+  const works = catalogueService
+    .listArtworks(collection.id)
+    .filter((w) => w.displayStatus !== "unavailable");
+  const guided = collection.coverageLevel !== "discovery";
   const label = (id: string) => interestOptions.find((o) => o.id === id)?.label;
   const hasAnswers = state.draft.branch !== null;
   const matched = toPreferences(state.draft).interests.filter((th) =>
     collection.themes.includes(th),
   );
-  const identity = works.find((w) => w.id === "d02") ?? works[0];
+  const identity = collection.demo ? (works.find((w) => w.id === "d02") ?? works[0]) : undefined;
+  const v = collection.venue;
+  const info: [string, string | undefined][] = v
+    ? [
+        [t("museum.address"), v.address],
+        [t("museum.hours"), v.hours],
+        [t("museum.admission"), [v.admission, v.admissionNote].filter(Boolean).join(". ")],
+        [t("museum.metro"), v.metro],
+      ]
+    : [];
 
   function plan() {
     setDraft({ branch: "known", venueId: collection!.id });
@@ -78,31 +90,31 @@ function MuseumPage() {
         <ArrowLeft aria-hidden className="size-4" /> {t("nav.discover")}
       </Link>
 
-      <div className="mt-4 grid gap-8 md:grid-cols-[1.4fr_1fr] md:gap-12">
-        {identity ? (
-          <ArtworkImage artwork={identity} size="hero" className="aspect-[4/3]" />
-        ) : (
-          <div className="flex aspect-[4/3] items-center justify-center bg-frame text-ink-muted">
-            <MapPinOff aria-hidden className="size-8" />
-          </div>
-        )}
+      <div
+        className={
+          identity ? "mt-4 grid gap-8 md:grid-cols-[1.4fr_1fr] md:gap-12" : "mt-4 max-w-3xl"
+        }
+      >
+        {identity && <ArtworkImage artwork={identity} size="hero" className="aspect-[4/3]" />}
         <div>
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-            <span>{routeReady ? t("venue.guided") : t("venue.discovery")}</span>
-            <DemoBadge />
+            <span>{venueLabel(collection, t)}</span>
+            <DataBadge status={collection.dataStatus} />
           </div>
           <h1 className="mt-2 text-[32px] leading-[1.12] md:text-[44px]">
             {loc(collection.title)}
           </h1>
           <p className="mt-1 text-[15px] text-ink-muted">{loc(collection.subtitle)} · Madrid</p>
           <p className="mt-4 text-[16px] md:text-[17px]">{loc(collection.description)}</p>
-          {routeReady && (
+          {guided && (
             <p className="mt-3 text-[14px]">
-              {t("museum.works", { n: works.length })} · {t("museum.rooms", { n: 4 })}
+              {collection.demo
+                ? `${t("museum.works", { n: works.length })} · ${t("museum.rooms", { n: 4 })}`
+                : t("museum.guidedWorks", { n: works.length })}
             </p>
           )}
 
-          {routeReady && hasAnswers && (
+          {guided && hasAnswers && (
             <div className="mt-6 border-t border-line pt-4">
               <h2 className="text-[17px]">{t("museum.whyFits")}</h2>
               <p className="mt-1 text-[15px]">
@@ -119,7 +131,7 @@ function MuseumPage() {
           )}
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {routeReady ? (
+            {guided ? (
               <Button size="touch" onClick={plan}>
                 {hasAnswers ? t("museum.build") : t("museum.plan")} <ArrowRight aria-hidden />
               </Button>
@@ -129,15 +141,56 @@ function MuseumPage() {
                 {t("museum.noRoute")}
               </p>
             )}
-            <SourcesSheet
-              sourceIds={collection.sourceIds}
-              trigger={
-                <Button variant="outline" size="touch">
-                  {t("museum.sources")}
-                </Button>
-              }
-            />
+            {collection.sourceIds.length > 0 && (
+              <SourcesSheet
+                sourceIds={collection.sourceIds}
+                trigger={
+                  <Button variant="outline" size="touch">
+                    {t("museum.sources")}
+                  </Button>
+                }
+              />
+            )}
           </div>
+
+          {v && (
+            <dl className="mt-8 border-t border-line">
+              {info
+                .filter(([, value]) => value)
+                .map(([k, value]) => (
+                  <div
+                    key={k}
+                    className="grid gap-1 border-b border-line py-3 sm:grid-cols-[140px_1fr]"
+                  >
+                    <dt className="text-[13px] font-bold">{k}</dt>
+                    <dd className="text-[15px]">{value}</dd>
+                  </div>
+                ))}
+              {v.url && (
+                <div className="grid gap-1 border-b border-line py-3 sm:grid-cols-[140px_1fr]">
+                  <dt className="text-[13px] font-bold">{t("museum.website")}</dt>
+                  <dd className="text-[15px]">
+                    <a
+                      href={v.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="break-all text-cobalt underline underline-offset-2"
+                    >
+                      {v.url.replace(/^https?:\/\//, "").split("/")[0]}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+          {v?.checkedAt && (
+            <p className="mt-3 text-[13px] text-ink-muted">
+              {t("museum.checked", { date: v.checkedAt })}
+            </p>
+          )}
+          {collection.dataStatus === "unreviewed" && (
+            <p className="mt-1 text-[13px] text-ink-muted">{t("data.unreviewedNote")}</p>
+          )}
         </div>
       </div>
 
@@ -146,17 +199,36 @@ function MuseumPage() {
           <h2 id="works-title" className="text-[24px] leading-[1.2] md:text-[30px]">
             {t("museum.artworks")}
           </h2>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-            {works.map((w) => (
-              <li key={w.id}>
-                <ArtworkImage artwork={w} className="aspect-square" />
-                <p className="mt-3 text-[16px] font-bold leading-[1.25]">{loc(w.title)}</p>
-                <p className="text-[14px] text-ink-muted">
-                  {w.creator ?? t("stop.unknownArtist")} · {t("stop.room")} {w.roomId}
-                </p>
-              </li>
-            ))}
-          </ul>
+          {collection.demo ? (
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
+              {works.map((w) => (
+                <li key={w.id}>
+                  <ArtworkImage artwork={w} className="aspect-square" />
+                  <p className="mt-3 text-[16px] font-bold leading-[1.25]">{loc(w.title)}</p>
+                  <p className="text-[14px] text-ink-muted">
+                    {w.creator ?? t("stop.unknownArtist")} · {t("stop.room")} {w.roomLabel}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="mt-4 grid gap-x-8 border-t border-line md:grid-cols-2">
+              {works.map((w) => (
+                <li key={w.id} className="border-b border-line py-3">
+                  <p className="text-[16px] font-bold leading-[1.3]">{loc(w.title)}</p>
+                  <p className="text-[14px] text-ink-muted">
+                    {[
+                      w.creator ?? t("stop.unknownArtist"),
+                      w.dateLabel,
+                      w.roomLabel ? `${t("stop.room")} ${w.roomLabel}` : t("stop.noRoom"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </Page>
