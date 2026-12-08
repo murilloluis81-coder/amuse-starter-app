@@ -5,6 +5,7 @@
  * Pure module: runs on the server for model calls and in tests.
  */
 import { madridArtworks, madridCollections } from "@/data/madrid";
+import { OPERA_ID, operaArtworks, operaCollection, operaData } from "@/data/opera";
 import type { Artwork } from "@/domain/types";
 
 export interface Passage {
@@ -21,10 +22,14 @@ export interface GuideContext {
   passages: Passage[];
 }
 
+// Every real (non-demo) source the guide may retrieve from: Madrid database + Opera research pack.
+const guideArtworks = [...madridArtworks, ...operaArtworks];
+const guideCollections = [...madridCollections, operaCollection];
+
 export function buildContext(artworkId: string): GuideContext | null {
-  const artwork = madridArtworks.find((a) => a.id === artworkId);
+  const artwork = guideArtworks.find((a) => a.id === artworkId);
   if (!artwork) return null;
-  const museum = madridCollections.find((c) => c.id === artwork.collectionId);
+  const museum = guideCollections.find((c) => c.id === artwork.collectionId);
   const museumName = museum?.title.en ?? "the museum";
   const passages: Passage[] = [];
   const add = (kind: Passage["kind"], text: string, sourceIds: string[]) => {
@@ -47,7 +52,7 @@ export function buildContext(artworkId: string): GuideContext | null {
   if (museum) add("museum", `${museumName}: ${museum.description.en}`, museum.sourceIds);
 
   if (artwork.creator) {
-    for (const other of madridArtworks) {
+    for (const other of guideArtworks) {
       if (
         other.id !== artwork.id &&
         other.creator === artwork.creator &&
@@ -60,6 +65,23 @@ export function buildContext(artworkId: string): GuideContext | null {
         );
       }
     }
+  }
+  // Opera research pack: artist context, artist perspective and material guide (sourced text).
+  if (artwork.collectionId === OPERA_ID) {
+    const row = operaData.artworks.find((r) => r.id === artwork.id);
+    const artist = row && operaData.artists.find((r) => r.id === row.artist_id);
+    if (artist) {
+      add("related", `About ${artist.name}: ${artist.context}`, artist.source_ids);
+      if (artist.perspective?.text) {
+        add(
+          "related",
+          `${artist.name}'s general practice (not specific to this work): ${artist.perspective.text}`,
+          artist.perspective.source_ids,
+        );
+      }
+    }
+    const material = row && operaData.material_guides.find((m) => m.id === row.material_guide_id);
+    if (material) add("related", `${material.title}: ${material.text}`, row?.source_ids ?? []);
   }
   return { artwork, museumName, passages };
 }

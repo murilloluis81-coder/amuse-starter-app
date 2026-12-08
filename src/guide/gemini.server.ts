@@ -9,6 +9,9 @@ import { ANSWER_SCHEMA, SYSTEM_PROMPT } from "./prompt";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 export const GEMINI_MODEL = process.env["GEMINI_MODEL"] ?? "gemini-3.5-flash-lite";
+/** Second free-tier model used when the first is overloaded (both listed free on the pricing page). */
+export const GEMINI_FALLBACK_MODEL =
+  process.env["GEMINI_FALLBACK_MODEL"] ?? "gemini-3.1-flash-lite";
 
 let envLoaded = false;
 function apiKey(): string | null {
@@ -39,9 +42,27 @@ export class GeminiError extends Error {
 
 /** One structured call; returns the parsed JSON object or throws GeminiError. */
 export async function generateJson(userPrompt: string): Promise<unknown> {
+  // Free tier can be briefly overloaded: retry once, then try the second free model.
+  const busy = (err: unknown) =>
+    err instanceof GeminiError && (err.status === 503 || err.status === 429);
+  try {
+    return await generateOnce(userPrompt, GEMINI_MODEL);
+  } catch (err) {
+    if (!busy(err)) throw err;
+  }
+  await new Promise((r) => setTimeout(r, 800));
+  try {
+    return await generateOnce(userPrompt, GEMINI_MODEL);
+  } catch (err) {
+    if (!busy(err) || GEMINI_FALLBACK_MODEL === GEMINI_MODEL) throw err;
+  }
+  return generateOnce(userPrompt, GEMINI_FALLBACK_MODEL);
+}
+
+async function generateOnce(userPrompt: string, model: string): Promise<unknown> {
   const key = apiKey();
   if (!key) throw new GeminiError("not configured");
-  const res = await fetch(`${ENDPOINT}/${GEMINI_MODEL}:generateContent`, {
+  const res = await fetch(`${ENDPOINT}/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
@@ -55,7 +76,7 @@ export async function generateJson(userPrompt: string): Promise<unknown> {
     }),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) throw new GeminiError(`HTTP ${res.status}`, res.status);
+  if (!res.ok) throw new GeminiError(`HTTP ${res.status} (${model})`, res.status);
   const body = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
   };

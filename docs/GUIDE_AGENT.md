@@ -1,6 +1,6 @@
 # amuse guide agent and museum data
 
-Status: 8 December 2026, demo build. See DECISIONS.md for the policy behind it.
+Status: 8 December 2026, demo build. Live-tested with a free Gemini key on Prado and Opera Gallery works (Q&A, simpler, deeper, Spanish translation). See DECISIONS.md for the policy behind it.
 
 ## Museum data
 
@@ -13,10 +13,10 @@ Status: 8 December 2026, demo build. See DECISIONS.md for the policy behind it.
 
 ## How the guide answers (docs/AI_AND_RAG.md)
 
-1. Retrieval (`src/guide/context.ts`): by artwork ID, the work's record, description, observation prompt, its museum's description and other works by the same artist there. Each passage keeps its source IDs.
+1. Retrieval (`src/guide/context.ts`): by artwork ID, the work's record, description, observation prompt, its museum's description and other works by the same artist there; for Opera Gallery also the artist context, artist perspective and material guide. Covers the Madrid database and the Opera research pack. Each passage keeps its source IDs.
 2. Prompt (`src/guide/prompt.ts`): passages are marked untrusted data; the model must cite passage IDs, admit missing evidence and match the visitor's familiarity and language.
-3. Model (`src/guide/gemini.server.ts`): Gemini `gemini-3.5-flash-lite` on the free tier, called only from the server (`src/guide/guide.functions.ts`). Structured JSON output.
-4. Validation: cited IDs must be among the retrieved passages, and an "answered" reply must cite one. Otherwise the reply falls back.
+3. Model (`src/guide/gemini.server.ts`): Gemini `gemini-3.5-flash-lite` on the free tier, called only from the server (`src/guide/guide.functions.ts`). Structured JSON output. The free tier is sometimes briefly overloaded (HTTP 503): the call retries once, then tries `gemini-3.1-flash-lite` (also free), then falls back.
+4. Validation: cited IDs must be among the retrieved passages, an "answered" reply must cite one, and inline markers like "[P2]" are stripped from the visitor text. Otherwise the reply falls back.
 5. Fallback (no key, quota or error): the matching database passage is quoted, labelled "Quoted from the museum database (AI guide not connected)".
 
 Every reply in the UI says how it was produced, with a Sources link.

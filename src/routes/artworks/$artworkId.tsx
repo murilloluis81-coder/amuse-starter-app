@@ -6,6 +6,8 @@ import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/use-t";
+import { AskPanel } from "@/components/amuse/ask-panel";
+import { useDemo } from "@/state/demo-store";
 
 export const Route = createFileRoute("/artworks/$artworkId")({
   head: () => ({
@@ -34,6 +36,7 @@ export const Route = createFileRoute("/artworks/$artworkId")({
 function ArtworkPage() {
   const { artworkId } = Route.useParams();
   const { loc, lang } = useT();
+  const { state } = useDemo();
   const art = operaArtworks.find((a) => a.id === artworkId);
   const row = operaData.artworks.find((a) => a.id === artworkId);
   const copy = (en: string, es: string) => (lang === "es" ? es : en);
@@ -132,6 +135,9 @@ function ArtworkPage() {
           </div>
         </section>
       )}
+      <div className="mt-10 max-w-3xl">
+        <AskPanel artworkId={art.id} interests={[]} knowledge={state.draft.knowledge} />
+      </div>
       <p className="mt-8 text-[13px] text-ink-muted">
         {copy(
           "Source text in English · image from the official Opera Gallery exhibition page",

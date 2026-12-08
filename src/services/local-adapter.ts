@@ -156,7 +156,9 @@ export const guideService: GuideService = {
         const reply = fromReply(
           await askGuide({ data: { artworkId, question: text, lang, knowledge } }),
         );
-        return reply.answerText ? reply : unavailable(lang);
+        return reply.answerText
+          ? reply
+          : { ...unavailable(lang), ...(reply.fallback ? { fallback: reply.fallback } : {}) };
       } catch {
         return { ...unavailable(lang), fallback: "error" };
       }
@@ -167,7 +169,9 @@ export const guideService: GuideService = {
   async explain({ artworkId, kind, lang, knowledge }) {
     try {
       const reply = fromReply(await explainGuide({ data: { artworkId, kind, lang, knowledge } }));
-      return reply.answerText ? reply : unavailable(lang);
+      return reply.answerText
+        ? reply
+        : { ...unavailable(lang), ...(reply.fallback ? { fallback: reply.fallback } : {}) };
     } catch {
       return { ...unavailable(lang), fallback: "error" };
     }

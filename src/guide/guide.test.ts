@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { operaArtworks } from "@/data/opera";
+
 import { buildContext, extractiveAnswer } from "./context";
 import { validateAnswer } from "./prompt";
 
@@ -12,6 +14,12 @@ describe("guide retrieval", () => {
       expect.arrayContaining(["record", "description", "museum"]),
     );
     for (const p of ctx.passages) expect(p.sourceIds.length).toBeGreaterThan(0);
+  });
+
+  it("also covers Opera Gallery works", () => {
+    const opera = buildContext(operaArtworks[0]!.id);
+    expect(opera?.museumName).toBe("Opera Gallery Madrid");
+    expect(opera?.passages.some((p) => p.kind === "description")).toBe(true);
   });
 
   it("returns null for unknown or demo artworks", () => {
@@ -44,6 +52,15 @@ describe("answer validation", () => {
     expect(validateAnswer(ctx, { status: "answered", answer: "x", passage_ids: [] })).toMatchObject(
       { ok: false },
     );
+  });
+
+  it("strips inline citation markers from the visitor text", () => {
+    const r = validateAnswer(ctx, {
+      status: "answered",
+      answer: "Lines of sight meet here [P2]. Notice the gazes [P2, P3].",
+      passage_ids: ["P2"],
+    });
+    expect(r).toMatchObject({ ok: true, text: "Lines of sight meet here. Notice the gazes." });
   });
 
   it("accepts an honest limitation without citations", () => {
