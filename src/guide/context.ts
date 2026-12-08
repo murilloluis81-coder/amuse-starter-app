@@ -7,13 +7,13 @@
 import { allArtworks, getCollection } from "@/data/catalogue";
 import { OPERA_ID, operaData } from "@/data/opera";
 import { REINA_ID, reinaData, reinaRecord } from "@/data/reina";
-import { LAS_MENINAS_ID, lasMeninas, lasMeninasSource } from "@/data/madrid/las-meninas";
+import { LAS_MENINAS_ID, lasMeninas, lasMeninasSource, valenciennesSource } from "@/data/madrid/las-meninas";
 import type { Artwork } from "@/domain/types";
 
 export interface Passage {
   /** Stable passage ID the model must cite, e.g. "P1". */
   id: string;
-  kind: "record" | "description" | "prompt" | "museum" | "related" | "editorial";
+  kind: "record" | "description" | "prompt" | "museum" | "related" | "editorial" | "historical";
   text: string;
   sourceIds: string[];
 }
@@ -31,8 +31,7 @@ export function buildContext(artworkId: string): GuideContext | null {
   const museumName = museum?.title.en ?? "the museum";
   const passages: Passage[] = [];
   const add = (kind: Passage["kind"], text: string, sourceIds: string[]) => {
-    if (text.trim())
-      passages.push({ id: `P${passages.length + 1}`, kind, text: text.trim(), sourceIds });
+    if (text.trim()) passages.push({ id: `P${passages.length + 1}`, kind, text: text.trim(), sourceIds });
   };
 
   const facts = [
@@ -45,8 +44,7 @@ export function buildContext(artworkId: string): GuideContext | null {
   ].filter(Boolean);
   add("record", facts.join("\n"), artwork.sourceIds);
   add("description", artwork.summary.en, artwork.sourceIds);
-  if (artwork.notice)
-    add("prompt", `Suggested observation prompt: ${artwork.notice.en}`, artwork.sourceIds);
+  if (artwork.notice) add("prompt", `Suggested observation prompt: ${artwork.notice.en}`, artwork.sourceIds);
   // Scanner edition (written from the Prado catalogue essay): the model may use it; the
   // quote-only fallback skips it because it is our own interpretive writing.
   if (artwork.id === LAS_MENINAS_ID) {
@@ -59,16 +57,8 @@ export function buildContext(artworkId: string): GuideContext | null {
 
   if (artwork.creator) {
     for (const other of allArtworks) {
-      if (
-        other.id !== artwork.id &&
-        other.creator === artwork.creator &&
-        other.collectionId === artwork.collectionId
-      ) {
-        add(
-          "related",
-          `Also by ${artwork.creator} here: ${other.title.en}. ${other.summary.en}`,
-          other.sourceIds,
-        );
+      if (other.id !== artwork.id && other.creator === artwork.creator && other.collectionId === artwork.collectionId) {
+        add("related", `Also by ${artwork.creator} here: ${other.title.en}. ${other.summary.en}`, other.sourceIds);
       }
     }
   }
@@ -94,6 +84,13 @@ export function buildContext(artworkId: string): GuideContext | null {
     const row = operaData.artworks.find((r) => r.id === artwork.id);
     const material = row && operaData.material_guides.find((m) => m.id === row.material_guide_id);
     if (material) add("related", `${material.title}: ${material.text}`, row?.source_ids ?? []);
+  }
+  if (artwork.id === LAS_MENINAS_ID) {
+    add(
+      "historical",
+      "On 16 July 1656, Spanish troops lifted the French siege of Valenciennes, a military victory during the reign of Philip IV, the king reflected in the mirror of Las Meninas. The Rijksmuseum holds a contemporary print mapping the siege and relief.",
+      [valenciennesSource.id],
+    );
   }
   return { artwork, museumName, passages };
 }
@@ -132,7 +129,7 @@ export function extractiveAnswer(ctx: GuideContext, question: string) {
   let best: Passage | null = null;
   let bestScore = 0;
   for (const p of ctx.passages) {
-    if (p.kind === "museum" || p.kind === "editorial") continue;
+    if (p.kind === "museum" || p.kind === "editorial" || p.kind === "historical") continue;
     const score = keywords(p.text).filter((w) => q.has(w)).length;
     if (score > bestScore) {
       best = p;
