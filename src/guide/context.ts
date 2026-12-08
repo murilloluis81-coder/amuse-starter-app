@@ -8,7 +8,7 @@ import { allArtworks, getCollection } from "@/data/catalogue";
 import { OPERA_ID, operaData } from "@/data/opera";
 import { REINA_ID, reinaData, reinaRecord } from "@/data/reina";
 import { LAS_MENINAS_ID, lasMeninas, lasMeninasSource, valenciennesSource } from "@/data/madrid/las-meninas";
-import type { Artwork } from "@/domain/types";
+import type { Artwork, Lang } from "@/domain/types";
 
 export interface Passage {
   /** Stable passage ID the model must cite, e.g. "P1". */
@@ -114,7 +114,18 @@ export function keywords(text: string): string[] {
  * No-model fallback: return the retrieved passage that best overlaps the question. Says so
  * plainly when nothing overlaps instead of guessing. Used when no model key is configured.
  */
-export function extractiveAnswer(ctx: GuideContext, question: string) {
+export function extractiveAnswer(ctx: GuideContext, question: string, lang: Lang = "en") {
+  const asksForOverview =
+    /^(?:what are )?(?:the )?(?:most important|key|main) (?:aspects|details|features)(?: of (?:it|this|(?:this|the) (?:artwork|painting|work)))?[?.!]*$/i.test(
+      question.trim(),
+    ) ||
+    /^¿?cu[aá]les son los (?:aspectos|detalles) (?:m[aá]s importantes|principales)(?: de (?:esta obra|este cuadro|la obra|el cuadro))?[?.!]*$/i.test(
+      question.trim(),
+    );
+  if (asksForOverview) {
+    const description = ctx.passages.find((p) => p.kind === "description");
+    if (description) return { passage: description, text: ctx.artwork.summary[lang] || description.text };
+  }
   // "What should I look at / notice first?" → the work's observation prompt, if any.
   if (/\b(first|notice|look|mirar|primero|fijarme)\b/i.test(question)) {
     const prompt = ctx.passages.find((p) => p.kind === "prompt");
