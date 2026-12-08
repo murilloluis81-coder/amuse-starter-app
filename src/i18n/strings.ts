@@ -151,16 +151,14 @@ export const strings = {
       "Suggestions come from the museums with guided visits today. More join as their artworks are documented.",
     "sugg.edit": "Edit answers",
     "discover.title": "Discover Madrid",
-    "discover.lead":
-      "Museums and collections you can explore with amuse. Coverage grows as records are checked.",
+    "discover.lead": "Museums and collections you can explore with amuse. Coverage grows as records are checked.",
     "discover.plan": "Plan a visit",
     "discover.search": "Search by name",
     "discover.empty": "No museums match that search.",
     "discover.clear": "Clear search",
     "discover.guided": "Guided visits",
     "discover.more": "More museums in Madrid",
-    "discover.moreNote":
-      "Described from the team database. Guided visits come once their artworks are documented.",
+    "discover.moreNote": "Described from the team database. Guided visits come once their artworks are documented.",
     "discover.showAll": "Show all {n}",
     "museum.works": "{n} works",
     "museum.rooms": "{n} connected rooms",
@@ -170,8 +168,7 @@ export const strings = {
     "museum.build": "Build my visit",
     "museum.plan": "Plan my visit",
     "museum.notFound": "We couldn't find that museum.",
-    "museum.noRoute":
-      "Guided visits aren't available here yet. Its sourced information stays useful for discovery.",
+    "museum.noRoute": "Guided visits aren't available here yet. Its sourced information stays useful for discovery.",
     "museum.artworks": "In this collection",
     "visit.title": "Your visit at {museum}",
     "visit.collection": "Permanent collection",
@@ -265,15 +262,13 @@ export const strings = {
     "chat.limited": "Limited information",
     "chat.intro": "Replies in this preview are pre-written samples, not AI answers.",
     "save.title": "Save this plan",
-    "save.body":
-      "Signing in will keep plans and visits across devices. In this preview, nothing leaves your browser.",
+    "save.body": "Signing in will keep plans and visits across devices. In this preview, nothing leaves your browser.",
     "save.simulate": "Simulate sign-in and save",
     "save.guest": "Continue as guest",
     "save.failed": "Couldn't save. Everything you entered is still here. Try again.",
     "save.demoProfile": "Demo profile (not a real account)",
     "finish.title": "Finish your visit?",
-    "finish.body":
-      "Only works you marked as explored will count. You can add a note and a rating next.",
+    "finish.body": "Only works you marked as explored will count. You can add a note and a rating next.",
     "finish.confirm": "Finish visit",
     "review.title": "Your visit",
     "review.explored": "Explored",
@@ -286,8 +281,7 @@ export const strings = {
     "review.ratingHint": "Out of 10. Your personal view, not a public score.",
     "review.ratingClear": "Clear rating",
     "review.photos": "Photos",
-    "review.photosHint":
-      "Optional. Photos stay on this device and aren't uploaded in this preview.",
+    "review.photosHint": "Optional. Photos stay on this device and aren't uploaded in this preview.",
     "review.addPhotos": "Add photos",
     "review.save": "Save visit",
     "review.saved": "Visit saved privately on this device",
@@ -298,8 +292,7 @@ export const strings = {
     "review.durationUnknown": "Duration not recorded",
     "review.works": "Works explored",
     "post.title": "Create a post",
-    "post.intro":
-      "A post is your visit: title, cover and the stats you choose. Nothing is posted automatically.",
+    "post.intro": "A post is your visit: title, cover and the stats you choose. Nothing is posted automatically.",
     "post.fieldTitle": "Title",
     "post.titlePlaceholder": "A slow afternoon with art",
     "post.caption": "Caption",
@@ -317,8 +310,7 @@ export const strings = {
       "Publishing to followers or the public isn't connected in this preview. Choose Only me to save it privately.",
     "post.savedDone": "Saved privately to your profile",
     "post.shareCard": "Share card · Visit sequence",
-    "post.shareCardNote":
-      "Export and the share sheet come later. Hidden stats stay hidden on the card.",
+    "post.shareCardNote": "Export and the share sheet come later. Hidden stats stay hidden on the card.",
     "post.needTitle": "Add a title to save the post.",
     "feed.title": "Friends’ visits",
     "feed.following": "Following",
@@ -368,12 +360,10 @@ export const strings = {
     "profile.private": "Only me",
     "profile.sampleVisit": "Sample visit",
     "profile.worksCount": "Works explored: {n}",
-    "profile.about":
-      "This preview keeps everything in this browser. Accounts, syncing and following come later.",
+    "profile.about": "This preview keeps everything in this browser. Accounts, syncing and following come later.",
     "profile.rating": "Rated {n}/10",
     "shared.unavailable.title": "This summary isn't available",
-    "shared.unavailable.body":
-      "The link may have been revoked, or sharing isn't connected in this preview.",
+    "shared.unavailable.body": "The link may have been revoked, or sharing isn't connected in this preview.",
     "shared.home": "Go to amuse",
     "post.shareTitle": "Share your visit",
     "post.shareIntro":
@@ -382,8 +372,7 @@ export const strings = {
     "post.yourPhoto": "Your photo {n}",
     "post.noPhotos": "No photos yet.",
     "post.suggest": "Suggest",
-    "post.suggestFailed":
-      "The guide couldn't suggest a title right now. Write your own or try again.",
+    "post.suggestFailed": "The guide couldn't suggest a title right now. Write your own or try again.",
     "post.shareCard2": "Your share card",
     "post.cardAlt": "Share card: {title}",
     "post.shareCardBtn": "Share",
@@ -408,9 +397,10 @@ export const strings = {
     "scan.failedTitle": "We couldn't open that scan",
     "scan.failedBody": "Start or continue a visit, then scan the artwork again.",
     "data.unreviewed": "Unreviewed data",
-    "data.unreviewedNote":
-      "From the team's museum database. Not yet reviewed, so details may contain errors.",
+    "data.unreviewedNote": "From the team's museum database. Not yet reviewed, so details may contain errors.",
     "guide.model": "From this museum's sources",
+    "guide.historicalContext": "Historical context from Gemini",
+    "guide.historicalSource": "Historical context",
     "guide.extractive": "Quoted from the museum's own text",
     "guide.editorial": "Written by the amuse team from the museum's catalogue",
     "guide.fallback": "The AI guide is busy, so this quotes the museum's own text",
@@ -602,8 +592,7 @@ export const strings = {
     "museum.build": "Crear mi visita",
     "museum.plan": "Planificar mi visita",
     "museum.notFound": "No encontramos ese museo.",
-    "museum.noRoute":
-      "Aquí aún no hay visitas guiadas. Su información con fuentes sigue siendo útil para descubrir.",
+    "museum.noRoute": "Aquí aún no hay visitas guiadas. Su información con fuentes sigue siendo útil para descubrir.",
     "museum.artworks": "En esta colección",
     "visit.title": "Tu visita a {museum}",
     "visit.collection": "Colección permanente",
@@ -634,8 +623,7 @@ export const strings = {
     "visit.map": "Ver esquema de salas",
     "visit.list": "Ver paradas",
     "visit.schematic": "Esquema de salas · Demo",
-    "visit.mapNote":
-      "Conexiones de salas simuladas, sin ubicación en directo ni navegación paso a paso.",
+    "visit.mapNote": "Conexiones de salas simuladas, sin ubicación en directo ni navegación paso a paso.",
     "visit.walk": "{n} min a pie",
     "visit.sameRoom": "Misma sala",
     "visit.replace": "Cambiar",
@@ -696,8 +684,7 @@ export const strings = {
     "chat.send": "Enviar",
     "chat.thinking": "Buscando una explicación…",
     "chat.limited": "Información limitada",
-    "chat.intro":
-      "En esta vista previa las respuestas son muestras escritas de antemano, no respuestas de IA.",
+    "chat.intro": "En esta vista previa las respuestas son muestras escritas de antemano, no respuestas de IA.",
     "save.title": "Guardar este plan",
     "save.body":
       "Al iniciar sesión conservarás planes y visitas en tus dispositivos. En esta vista previa, nada sale de tu navegador.",
@@ -720,8 +707,7 @@ export const strings = {
     "review.ratingHint": "Sobre 10. Tu opinión personal, no una puntuación pública.",
     "review.ratingClear": "Quitar valoración",
     "review.photos": "Fotos",
-    "review.photosHint":
-      "Opcional. Las fotos se quedan en este dispositivo y no se suben en esta vista previa.",
+    "review.photosHint": "Opcional. Las fotos se quedan en este dispositivo y no se suben en esta vista previa.",
     "review.addPhotos": "Añadir fotos",
     "review.save": "Guardar visita",
     "review.saved": "Visita guardada en privado en este dispositivo",
@@ -757,8 +743,7 @@ export const strings = {
     "feed.title": "Visitas de amigos",
     "feed.following": "Siguiendo",
     "feed.empty.title": "Aquí aparecerán las publicaciones de quienes sigues",
-    "feed.empty.body":
-      "Seguir a otras personas y las publicaciones públicas no están conectados en esta vista previa.",
+    "feed.empty.body": "Seguir a otras personas y las publicaciones públicas no están conectados en esta vista previa.",
     "feed.showSample": "Mostrar una publicación de muestra",
     "feed.hideSample": "Ocultar publicación de muestra",
     "feed.sample": "Publicación de muestra",
@@ -795,8 +780,7 @@ export const strings = {
     "profile.tabSaved": "Guardado",
     "profile.tabAbout": "Información",
     "profile.empty.title": "Tu próxima visita empieza aquí",
-    "profile.empty.body":
-      "Termina y guarda una visita para conservar un registro privado de lo que viste.",
+    "profile.empty.body": "Termina y guarda una visita para conservar un registro privado de lo que viste.",
     "profile.empty.cta": "Descubrir museos",
     "profile.savedEmpty": "Las obras que guardes durante una visita aparecerán aquí.",
     "profile.savedPlans": "Planes guardados",
@@ -818,8 +802,7 @@ export const strings = {
     "post.yourPhoto": "Tu foto {n}",
     "post.noPhotos": "Aún no hay fotos.",
     "post.suggest": "Sugerir",
-    "post.suggestFailed":
-      "La guía no ha podido sugerir un título ahora. Escribe el tuyo o vuelve a intentarlo.",
+    "post.suggestFailed": "La guía no ha podido sugerir un título ahora. Escribe el tuyo o vuelve a intentarlo.",
     "post.shareCard2": "Tu tarjeta para compartir",
     "post.cardAlt": "Tarjeta para compartir: {title}",
     "post.shareCardBtn": "Compartir",
@@ -844,9 +827,10 @@ export const strings = {
     "scan.failedTitle": "No pudimos abrir ese escaneo",
     "scan.failedBody": "Empieza o continúa una visita y vuelve a escanear la obra.",
     "data.unreviewed": "Datos sin revisar",
-    "data.unreviewedNote":
-      "De la base de datos de museos del equipo. Aún sin revisar, así que puede contener errores.",
+    "data.unreviewedNote": "De la base de datos de museos del equipo. Aún sin revisar, así que puede contener errores.",
     "guide.model": "Según las fuentes de este museo",
+    "guide.historicalContext": "Contexto histórico de Gemini",
+    "guide.historicalSource": "Contexto histórico",
     "guide.extractive": "Citado del propio texto del museo",
     "guide.editorial": "Escrito por el equipo de amuse a partir del catálogo del museo",
     "guide.fallback": "La guía con IA está ocupada; se cita el texto del museo",
