@@ -1,11 +1,68 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { operaArtworks } from "@/data/opera";
 
 import { buildContext, extractiveAnswer } from "./context";
+import { generateWebAnswer, readWebResearch } from "./gemini.server";
 import { validateAnswer } from "./prompt";
 
 const ctx = buildContext("mad-2058:las-meninas")!;
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("Google Search grounding", () => {
+  it("keeps search off without explicit server configuration", async () => {
+    vi.stubEnv("GEMINI_WEB_SEARCH", "false");
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    await expect(generateWebAnswer("What is the news today?")).rejects.toThrow("web search disabled");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("requests Google Search once and uses only the provider's source and suggestion metadata", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "mock-only-key");
+    vi.stubEnv("GEMINI_WEB_SEARCH", "true");
+    const metadata = {
+      groundingChunks: [
+        { web: { uri: "https://museum.example/collection", title: "Museum collection" } },
+        { web: { uri: "javascript:alert(1)", title: "Unsafe link" } },
+        { web: { uri: "https://museum.example/uncited", title: "Unused source" } },
+      ],
+      groundingSupports: [{ groundingChunkIndices: [0, 1] }],
+      webSearchQueries: ["museum collection"],
+      searchEntryPoint: {
+        sdkBlob: btoa(JSON.stringify([["Museum collection", "https://www.google.com/search?q=museum+collection"]])),
+      },
+    };
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [{ text: "Reasoning", thought: true }, { text: "Here is the collection." }],
+            },
+            groundingMetadata: metadata,
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    expect(await generateWebAnswer("Tell me about this collection")).toEqual({
+      text: "Here is the collection.",
+      research: {
+        sources: [{ title: "Museum collection", url: "https://museum.example/collection" }],
+        suggestions: [{ title: "Museum collection", url: "https://www.google.com/search?q=museum+collection" }],
+      },
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+    const request = fetch.mock.calls[0]?.[1];
+    expect(JSON.parse(String(request?.body)).tools).toEqual([{ googleSearch: {} }]);
+    expect(readWebResearch({})).toBeUndefined();
+  });
+});
 
 describe("guide retrieval", () => {
   it("retrieves the work's record, description and museum with their sources", () => {
@@ -46,6 +103,15 @@ describe("answer validation", () => {
 
   it("rejects an answer with no citation", () => {
     expect(validateAnswer(ctx, { status: "answered", answer: "x", passage_ids: [] })).toMatchObject({ ok: false });
+  });
+
+  it("keeps general answers distinct from answers supported by museum passages", () => {
+    const answer = { status: "general-knowledge", answer: "Saturn has rings.", passage_ids: [] };
+    expect(validateAnswer(ctx, answer, true)).toMatchObject({ ok: true, sourceIds: [] });
+    expect(validateAnswer(ctx, answer)).toMatchObject({ ok: false });
+    expect(validateAnswer(ctx, { ...answer, passage_ids: ["P2"] }, true)).toMatchObject({
+      ok: false,
+    });
   });
 
   it("allows historical context only for questions and without museum citations", () => {
