@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { buildContext, extractiveAnswer, type GuideContext } from "./context";
 import { allArtworks, getCollection } from "@/data/catalogue";
+import { GUIDE_HISTORY_ANSWER_LIMIT, GUIDE_QUESTION_LIMIT, type GuideWebResearch } from "@/domain/types";
 import { favouriteMatches, rankPrompt, RANK_SCHEMA, validateRanking } from "./personalize";
 import { ANSWER_SCHEMA, ASK_ANSWER_SCHEMA, askPrompt, explainPrompt, validateAnswer } from "./prompt";
 
@@ -14,7 +15,8 @@ export interface GuideReply {
   status: "answered" | "insufficient-evidence";
   text: string;
   sourceIds: string[];
-  mode: "model" | "historical-context" | "extractive";
+  mode: "model" | "historical-context" | "gemini" | "web" | "extractive";
+  webResearch?: GuideWebResearch;
   /** Set when a model was configured but could not be used for this reply. */
   fallback?: "rate-limit" | "error" | "invalid-output";
 }
@@ -36,21 +38,36 @@ async function withModel(
   ctx: GuideContext,
   prompt: string,
   fallback: () => GuideReply,
-  allowHistoricalContext = false,
+  allowOpenQuestions = false,
 ): Promise<GuideReply> {
-  const { geminiConfigured, generateJson } = await import("./gemini.server");
+  const { geminiConfigured, geminiWebSearchEnabled, generateJson, generateWebAnswer } = await import("./gemini.server");
   if (!geminiConfigured()) return fallback();
   if (!allow()) return { ...fallback(), fallback: "rate-limit" };
   try {
-    const schema = allowHistoricalContext ? ASK_ANSWER_SCHEMA : ANSWER_SCHEMA;
-    const checked = validateAnswer(ctx, await generateJson(prompt, schema), allowHistoricalContext);
+    if (allowOpenQuestions && geminiWebSearchEnabled()) {
+      const { text, research } = await generateWebAnswer(prompt);
+      return {
+        status: "answered",
+        text,
+        sourceIds: [],
+        mode: research ? "web" : "gemini",
+        ...(research ? { webResearch: research } : {}),
+      };
+    }
+    const schema = allowOpenQuestions ? ASK_ANSWER_SCHEMA : ANSWER_SCHEMA;
+    const checked = validateAnswer(ctx, await generateJson(prompt, schema), allowOpenQuestions);
     if (!checked.ok) return { ...fallback(), fallback: "invalid-output" };
-    const isHistoricalContext = checked.status === "historical-context";
+    const mode =
+      checked.status === "historical-context"
+        ? "historical-context"
+        : checked.status === "general-knowledge"
+          ? "gemini"
+          : "model";
     return {
       status: checked.status === "insufficient-evidence" ? "insufficient-evidence" : "answered",
       text: checked.text,
       sourceIds: checked.sourceIds,
-      mode: isHistoricalContext ? "historical-context" : "model",
+      mode,
     };
   } catch (err) {
     console.error("[guide] model call failed:", err instanceof Error ? err.message : err);
@@ -69,11 +86,16 @@ export const askGuide = createServerFn({ method: "POST" })
   .validator(
     z.object({
       artworkId: z.string().max(200),
-      question: z.string().trim().min(1).max(300),
+      question: z.string().trim().min(1).max(GUIDE_QUESTION_LIMIT),
       lang: langSchema,
       knowledge: knowledgeSchema,
       history: z
-        .array(z.object({ question: z.string().max(300), answer: z.string().max(1200) }))
+        .array(
+          z.object({
+            question: z.string().max(GUIDE_QUESTION_LIMIT),
+            answer: z.string().max(GUIDE_HISTORY_ANSWER_LIMIT),
+          }),
+        )
         .max(3)
         .optional(),
     }),
