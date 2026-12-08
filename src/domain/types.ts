@@ -235,6 +235,19 @@ export interface Visit {
   finishedAt: string;
 }
 
+export const GUIDE_QUESTION_LIMIT = 1000;
+export const GUIDE_HISTORY_ANSWER_LIMIT = 4000;
+
+export interface GuideLink {
+  title: string;
+  url: string;
+}
+
+export interface GuideWebResearch {
+  sources: GuideLink[];
+  suggestions: GuideLink[];
+}
+
 export interface QAResponse {
   status: "answered" | "insufficient-evidence";
   answerText: string;
@@ -242,7 +255,8 @@ export interface QAResponse {
   /** True for canned demo replies. */
   sample: boolean;
   /** How the guide produced the answer and where its information came from. */
-  mode?: "sample" | "extractive" | "model" | "historical-context" | "editorial";
+  mode?: "sample" | "extractive" | "model" | "historical-context" | "gemini" | "web" | "editorial";
+  webResearch?: GuideWebResearch;
   /** Set when the model was configured but this reply fell back to database text. */
   fallback?: "rate-limit" | "error" | "invalid-output";
 }
