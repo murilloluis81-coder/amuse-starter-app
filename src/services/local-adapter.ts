@@ -6,15 +6,9 @@
 import { rooms, timingRules } from "@/data/demo/collection";
 import { madridRoom, madridRouteCatalogue } from "@/data/madrid";
 import { interestOptions } from "@/data/quiz-config";
-import {
-  allCollections,
-  allSources,
-  artworksIn,
-  getArtwork,
-  getCollection,
-} from "@/data/catalogue";
+import { allCollections, allSources, artworksIn, getArtwork, getCollection } from "@/data/catalogue";
 import { planRoute, replaceStop, shortenRemaining } from "@/domain/route";
-import type { Lang, QAResponse, RouteStop } from "@/domain/types";
+import { GUIDE_HISTORY_ANSWER_LIMIT, type Lang, type QAResponse, type RouteStop } from "@/domain/types";
 import { askGuide, explainGuide, personalizeVisit, type GuideReply } from "@/guide/guide.functions";
 import type { CatalogueService, GuideService, PlannerService } from "./types";
 
@@ -49,15 +43,8 @@ export const plannerService: PlannerService = {
           ...(personal.mood ? { mood: personal.mood } : {}),
           ...(personal.goal ? { goal: personal.goal } : {}),
           interests: prefs.interests,
-          ...(prefs.minutes
-            ? { availableMinutes: Math.min(600, Math.max(5, Math.round(prefs.minutes))) }
-            : {}),
-          knowledge:
-            prefs.familiarity === "curious"
-              ? "new"
-              : prefs.familiarity === "experienced"
-                ? "deeper"
-                : "some",
+          ...(prefs.minutes ? { availableMinutes: Math.min(600, Math.max(5, Math.round(prefs.minutes))) } : {}),
+          knowledge: prefs.familiarity === "curious" ? "new" : prefs.familiarity === "experienced" ? "deeper" : "some",
           lang: prefs.lang,
         },
       });
@@ -76,15 +63,11 @@ export const plannerService: PlannerService = {
   },
   replace: (plan, index) => {
     const catalogue = catalogueFor(plan.collectionId);
-    return catalogue
-      ? replaceStop(plan, index, catalogue, timingRules)
-      : { ok: false, reason: "no-substitute" };
+    return catalogue ? replaceStop(plan, index, catalogue, timingRules) : { ok: false, reason: "no-substitute" };
   },
   shorten: (plan, minutes, from) => {
     const catalogue = catalogueFor(plan.collectionId);
-    return catalogue
-      ? shortenRemaining(plan, minutes, from, catalogue, timingRules)
-      : { ok: false, reason: "invalid" };
+    return catalogue ? shortenRemaining(plan, minutes, from, catalogue, timingRules) : { ok: false, reason: "invalid" };
   },
 };
 
@@ -103,6 +86,7 @@ const fromReply = (r: GuideReply): QAResponse => ({
   sourceIds: r.sourceIds,
   sample: false,
   mode: r.mode,
+  ...(r.webResearch ? { webResearch: r.webResearch } : {}),
   ...(r.fallback ? { fallback: r.fallback } : {}),
 });
 
@@ -123,8 +107,7 @@ export const guideService: GuideService = {
     (["first", "context", "interests"] as const).map((id) => ({ id, label: questions[id][lang] })),
 
   async ask({ artworkId, question, lang, interests, knowledge, history = [], profile }) {
-    let text =
-      "text" in question ? question.text : questions[question.id as keyof typeof questions]?.[lang];
+    let text = "text" in question ? question.text : questions[question.id as keyof typeof questions]?.[lang];
     if (!text) return notCovered(lang);
     if ("id" in question && question.id === "interests") {
       const names = interests.map((i) => interestOptions.find((o) => o.id === i)?.label.en ?? i);
@@ -139,7 +122,16 @@ export const guideService: GuideService = {
     try {
       const reply = fromReply(
         await askGuide({
-          data: { artworkId, question: text, lang, knowledge, history: history.slice(-3) },
+          data: {
+            artworkId,
+            question: text,
+            lang,
+            knowledge,
+            history: history.slice(-3).map((turn) => ({
+              ...turn,
+              answer: turn.answer.slice(0, GUIDE_HISTORY_ANSWER_LIMIT),
+            })),
+          },
         }),
       );
       return reply.answerText ? reply : notCovered(lang, reply.fallback);
