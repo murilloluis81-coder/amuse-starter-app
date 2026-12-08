@@ -38,22 +38,42 @@ async function withModel(
   ctx: GuideContext,
   prompt: string,
   fallback: () => GuideReply,
-  allowOpenQuestions = false,
+  questionLanguage?: "en" | "es",
 ): Promise<GuideReply> {
-  const { geminiConfigured, geminiWebSearchEnabled, generateJson, generateWebAnswer } = await import("./gemini.server");
+  const {
+    geminiConfigured,
+    geminiWebSearchEnabled,
+    generateJson,
+    generateWebAnswer,
+    researchWithTavily,
+    tavilyConfigured,
+  } = await import("./gemini.server");
   if (!geminiConfigured()) return fallback();
   if (!allow()) return { ...fallback(), fallback: "rate-limit" };
   try {
-    if (allowOpenQuestions && geminiWebSearchEnabled()) {
-      const { text, research } = await generateWebAnswer(prompt);
-      return {
-        status: "answered",
-        text,
-        sourceIds: [],
-        mode: research ? "web" : "gemini",
-        ...(research ? { webResearch: research } : {}),
-      };
+    if (questionLanguage) {
+      let webAnswer: { text: string; research?: GuideWebResearch } | undefined;
+      if (tavilyConfigured()) {
+        try {
+          webAnswer = await researchWithTavily(prompt, questionLanguage);
+        } catch (err) {
+          console.error("[guide] web research failed:", err instanceof Error ? err.name : "unknown error");
+        }
+      } else if (geminiWebSearchEnabled()) {
+        webAnswer = await generateWebAnswer(prompt);
+      }
+      if (webAnswer) {
+        const { text, research } = webAnswer;
+        return {
+          status: "answered",
+          text,
+          sourceIds: [],
+          mode: research ? "web" : "gemini",
+          ...(research ? { webResearch: research } : {}),
+        };
+      }
     }
+    const allowOpenQuestions = questionLanguage !== undefined;
     const schema = allowOpenQuestions ? ASK_ANSWER_SCHEMA : ANSWER_SCHEMA;
     const checked = validateAnswer(ctx, await generateJson(prompt, schema), allowOpenQuestions);
     if (!checked.ok) return { ...fallback(), fallback: "invalid-output" };
@@ -114,7 +134,12 @@ export const askGuide = createServerFn({ method: "POST" })
           }
         : NOT_FOUND;
     };
-    return withModel(ctx, askPrompt(ctx, data.question, data.lang, data.knowledge, data.history ?? []), fallback, true);
+    return withModel(
+      ctx,
+      askPrompt(ctx, data.question, data.lang, data.knowledge, data.history ?? []),
+      fallback,
+      data.lang,
+    );
   });
 
 export const explainGuide = createServerFn({ method: "POST" })
