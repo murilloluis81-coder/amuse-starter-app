@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageSwitch } from "@/components/amuse/language-switch";
 import { getAudioguide } from "@/data/madrid/audioguides";
 import { madridArtworkReferences } from "@/data/madrid/artwork-references";
+import { Route as ArtworkRoute } from "@/routes/artworks/$artworkId";
 import { Route } from "@/routes/scan";
 import { captureCamera } from "@/scanner/scan-image";
 import { askScanner } from "@/scanner/scan-worker";
@@ -29,7 +30,7 @@ const stopTrack = vi.fn();
 const requestCamera = vi.fn();
 
 // The scanner reads ?artworkId= and can open visit stops, so it renders inside a memory router.
-function renderScanner() {
+function renderScanner(initialPath = "/scan") {
   const root = createRootRoute({
     component: () => (
       <DemoProvider>
@@ -44,9 +45,14 @@ function renderScanner() {
     validateSearch: Route.options.validateSearch!,
     component: Route.options.component!,
   });
+  const artwork = createRoute({
+    getParentRoute: () => root,
+    path: "/artworks/$artworkId",
+    component: ArtworkRoute.options.component!,
+  });
   const router = createRouter({
-    routeTree: root.addChildren([scan]),
-    history: createMemoryHistory({ initialEntries: ["/scan"] }),
+    routeTree: root.addChildren([scan, artwork]),
+    history: createMemoryHistory({ initialEntries: [initialPath] }),
   });
   return render(<RouterProvider router={router} />);
 }
@@ -92,6 +98,12 @@ afterEach(() => {
 });
 
 describe("Art Scanner", () => {
+  it("offers the same companion on a catalogue artwork outside Opera Gallery", async () => {
+    renderScanner("/artworks/mad-5349304%3Aguernica");
+    expect(await screen.findByRole("heading", { name: "Guernica" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Ask a question" })).toBeVisible();
+  });
+
   it("uses the rear camera, releases the stream on capture, and opens the matched guide", async () => {
     vi.mocked(askScanner).mockResolvedValue({ status: "matched", ids: ["mad-2058:las-meninas"] });
     vi.spyOn(guideService, "ask").mockRejectedValueOnce(new Error("Guide unavailable"));
@@ -123,7 +135,16 @@ describe("Art Scanner", () => {
       answerText: "The mirror shows the royal couple.",
       sourceIds: [],
       sample: false,
-      mode: "model",
+      mode: "web",
+      webResearch: {
+        sources: [{ title: "Museum catalogue", url: "https://museum.example/las-meninas" }],
+        suggestions: [
+          {
+            title: "Las Meninas mirror",
+            url: "https://www.google.com/search?q=Las+Meninas+mirror",
+          },
+        ],
+      },
     });
     const view = renderScanner();
     fireEvent.click(await startCamera(view));
@@ -131,6 +152,15 @@ describe("Art Scanner", () => {
     fireEvent.click(await screen.findByRole("button", { name: label }));
     const answer = await screen.findByText("The mirror shows the royal couple.");
     expect(answer).toBeVisible();
+    expect(screen.getByText("Researched with Google Search")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Museum catalogue" })).toHaveAttribute(
+      "href",
+      "https://museum.example/las-meninas",
+    );
+    expect(screen.getByRole("link", { name: "Las Meninas mirror" })).toHaveAttribute(
+      "href",
+      "https://www.google.com/search?q=Las+Meninas+mirror",
+    );
     expect(ask).toHaveBeenLastCalledWith(
       expect.objectContaining({ artworkId: "mad-2058:las-meninas", question: { text: label } }),
     );
