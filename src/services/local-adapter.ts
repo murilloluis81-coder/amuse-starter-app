@@ -49,6 +49,9 @@ export const plannerService: PlannerService = {
           ...(personal.mood ? { mood: personal.mood } : {}),
           ...(personal.goal ? { goal: personal.goal } : {}),
           interests: prefs.interests,
+          ...(prefs.minutes
+            ? { availableMinutes: Math.min(600, Math.max(5, Math.round(prefs.minutes))) }
+            : {}),
           knowledge:
             prefs.familiarity === "curious"
               ? "new"

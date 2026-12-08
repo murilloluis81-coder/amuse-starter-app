@@ -50,3 +50,7 @@ use the editor.
 - `/` is Discover-as-Home (welcome, How it works, museum browsing); Feed lives at `/feed` and `/discover` redirects to `/`, so old links keep working.
 - Launch reveal (`launch-reveal.tsx`) runs once per session and only when the session starts on `/`; the tour (`tour.tsx`) is read-only so it never alters survey or visit state.
 - Tab paint colours, wipe and corner splash live in `src/components/amuse/paint.tsx`, triggered only from AppShell on main-tab changes; keeps decoration in one place.
+
+## AI recommendations and Home dropdowns
+- Visit-plan artwork ranking calls the Lovable AI Gateway in `src/guide/gateway.server.ts` with interests and available minutes; the model only reorders server-built candidates and the planner still enforces time, so AI can never break the budget.
+- Home sections are one-open-at-a-time `PaintFold` dropdowns from `paint.tsx`, reusing the tab brush at panel scale; keeps decoration in one place.

@@ -158,6 +158,7 @@ export const personalizeVisit = createServerFn({ method: "POST" })
       mood: z.string().max(80).optional(),
       goal: z.string().max(80).optional(),
       interests: z.array(z.string().max(40)).max(12),
+      availableMinutes: z.number().int().min(5).max(600).optional(),
       knowledge: knowledgeSchema,
       lang: langSchema,
     }),
@@ -173,13 +174,15 @@ export const personalizeVisit = createServerFn({ method: "POST" })
       reasons: {},
       mode: favourites.length ? "favourite" : "none",
     };
-    const hasPersonal = Boolean(data.favourite || data.mood || data.goal);
+    const hasPersonal = Boolean(
+      data.favourite || data.mood || data.goal || data.interests.length || data.availableMinutes,
+    );
     if (!venue || !candidates.length || !hasPersonal) return deterministic;
-    const { geminiConfigured, generateJson } = await import("./gemini.server");
-    if (!geminiConfigured() || !allow()) return deterministic;
+    const { gatewayConfigured, gatewayJson } = await import("./gateway.server");
+    if (!gatewayConfigured()) return deterministic;
     try {
       const ranked = validateRanking(
-        await generateJson(rankPrompt(venue.title.en, candidates, data), RANK_SCHEMA),
+        await gatewayJson(rankPrompt(venue.title.en, candidates, data), "ranking", RANK_SCHEMA),
         candidates.map((a) => a.id),
       );
       if (!ranked) return deterministic;

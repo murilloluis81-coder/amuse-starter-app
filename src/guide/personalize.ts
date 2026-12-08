@@ -12,6 +12,8 @@ export interface PersonalInput {
   mood?: string | undefined;
   goal?: string | undefined;
   interests: string[];
+  /** Minutes the visitor has inside the venue; the planner still enforces the budget. */
+  availableMinutes?: number | undefined;
   knowledge: "new" | "some" | "deeper";
   lang: Lang;
 }
@@ -56,7 +58,7 @@ export function rankPrompt(museum: string, candidates: Artwork[], p: PersonalInp
         `<work id="${a.id}">${a.title.en} — ${a.creator ?? "unknown artist"}${a.dateLabel ? `, ${a.dateLabel}` : ""}. Tags: ${a.themes.join(", ") || "none"}. ${a.summary.en.slice(0, 280)}</work>`,
     )
     .join("\n");
-  return `Task: choose and order up to 10 works from this list for a visitor at ${museum}, best fit first, and give each a one-sentence reason addressed to the visitor ("you").
+  return `Task: choose and order up to ${p.availableMinutes ? Math.max(3, Math.min(12, Math.round(p.availableMinutes / 8))) : 10} works from this list for a visitor at ${museum}, best fit first (weigh the visitor's interests most, and with little time favour fewer, stronger works), and give each a one-sentence reason addressed to the visitor ("you").
 Use only the work descriptions given. Do not invent facts, rooms or dates. Reasons must connect the visitor's answers to what the description says. Write reasons in ${LANG[p.lang]}, at most 22 words each.
 
 Visitor:
@@ -64,6 +66,7 @@ Visitor:
 - Favourite artist, show or museum: ${p.favourite || "none given"}
 - Mood today: ${p.mood || "not given"}
 - Goal for the visit: ${p.goal || "not given"}
+- Time available inside: ${p.availableMinutes ? `${p.availableMinutes} minutes` : "not given"}
 - Familiarity with art: ${p.knowledge}
 
 <works>
