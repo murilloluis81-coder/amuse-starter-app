@@ -9,7 +9,7 @@ import {
   timingRules,
 } from "@/data/demo/collection";
 import { planRoute } from "@/domain/route";
-import { defaultDraft, steps, toPreferences } from "./survey-config";
+import { defaultDraft, steps, toPreferences, updateStyleSelection } from "./survey-config";
 
 const catalogue = {
   collectionId: DEMO_COLLECTION_ID,
@@ -42,5 +42,19 @@ describe("survey → planner mapping", () => {
 
   it("shared questions are not asked twice within a branch", () => {
     for (const list of Object.values(steps)) expect(new Set(list).size).toBe(list.length);
+  });
+
+  it("saves the new loose layered selection", () => {
+    expect(updateStyleSelection([], "loose_layered")).toEqual(["loose_layered"]);
+  });
+
+  it("limits style and mix selections to three", () => {
+    const three = updateStyleSelection(["classical", "impressionist"], "mix");
+    expect(three).toEqual(["classical", "impressionist", "mix"]);
+    expect(updateStyleSelection(three, "loose_layered")).toEqual(three);
+  });
+
+  it("Open to anything clears every other selection", () => {
+    expect(updateStyleSelection(["classical", "mix", "loose_layered"], "open")).toEqual([]);
   });
 });

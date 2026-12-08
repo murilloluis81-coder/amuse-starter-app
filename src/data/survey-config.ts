@@ -3,6 +3,12 @@
  * Mappings to catalogue themes are fixture defaults for the demo collection and must be
  * re-mapped to the Madrid database's real tags when it is imported.
  */
+import abstractGeometric from "@/assets/abstract_geometric.webp.asset.json";
+import boldGraphic from "@/assets/bold_graphic.png.asset.json";
+import classicalFigurative from "@/assets/classical_figurative.webp.asset.json";
+import expressive from "@/assets/expressive.webp.asset.json";
+import impressionistLight from "@/assets/impressionist_light.webp.asset.json";
+import looseLayered from "@/assets/loose_layered.png.asset.json";
 import type {
   Exploration,
   Familiarity,
@@ -32,39 +38,66 @@ export const knowledgeOptions: (Option<Knowledge> & { familiarity: Familiarity }
   },
 ];
 
-/**
- * Image-led style cards. Reference pictures must be individually verified reproductions
- * (survey.schema.json, not yet supplied); until then each card shows a labelled empty slot.
- */
-export const styleOptions: (Option & { themes: string[] })[] = [
+/** Supplied taste references, not artworks attributed to any museum collection. */
+export const imageStyleOptions: (Option & { themes: string[]; image: string })[] = [
   {
     id: "classical",
     label: { en: "Classical and figurative", es: "Clásico y figurativo" },
     themes: ["people", "composition"],
+    image: classicalFigurative.url,
   },
   {
     id: "impressionist",
     label: { en: "Impressionist and light-filled", es: "Impresionista y luminoso" },
     themes: ["light", "landscape"],
+    image: impressionistLight.url,
   },
   {
     id: "expressive",
     label: { en: "Expressive and emotional", es: "Expresivo y emocional" },
     themes: ["colour"],
+    image: expressive.url,
   },
   {
     id: "abstract",
     label: { en: "Abstract and geometric", es: "Abstracto y geométrico" },
     themes: ["abstraction", "geometry"],
+    image: abstractGeometric.url,
   },
   {
     id: "graphic",
     label: { en: "Bold and graphic", es: "Audaz y gráfico" },
     themes: ["colour", "architecture"],
+    image: boldGraphic.url,
   },
-  { id: "mix", label: { en: "A mix", es: "Una mezcla" }, themes: [] },
+  {
+    id: "loose_layered",
+    label: { en: "Loose and layered", es: "Suelto y con capas" },
+    themes: ["abstraction", "colour"],
+    image: looseLayered.url,
+  },
+];
+
+export const mixStyleOption: Option & { themes: string[] } = {
+  id: "mix",
+  label: { en: "A mix of styles", es: "Una mezcla de estilos" },
+  themes: [],
+};
+
+/** Includes text-only choices for review labels and deterministic preference mapping. */
+export const styleOptions: (Option & { themes: string[] })[] = [
+  ...imageStyleOptions,
+  mixStyleOption,
 ];
 export const MAX_STYLES = 3;
+export const OPEN_STYLES_ID = "open";
+
+/** Open is represented by an empty saved array and always clears every other selection. */
+export function updateStyleSelection(styles: string[], id: string): string[] {
+  if (id === OPEN_STYLES_ID) return [];
+  if (styles.includes(id)) return styles.filter((selected) => selected !== id);
+  return styles.length < MAX_STYLES ? [...styles, id] : styles;
+}
 
 export const subjectOptions: (Option & { themes: string[] })[] = [
   {

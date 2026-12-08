@@ -52,6 +52,10 @@ The group's design system v1.1 (docs/DESIGN_SYSTEM.md) now leads visual and flow
 
 For the demo week Luis accepted unreviewed database records (labelled in the UI). Prado, Reina Sofía and Thyssen are guided stop-list visits (no verified room links, walking time excluded); the other 125 venues are discovery-only. The guide agent (Phase 2 start) retrieves passages by artwork ID, calls Gemini's free tier server-side when a key is configured, validates cited passages and otherwise quotes the database. Luis does not want to pay for AI services. Details: docs/GUIDE_AGENT.md.
 
+## Onboarding art-style choices (8 December update)
+
+Louisa confirmed the shared art-style question copy and supplied six square artwork references. Both onboarding branches use Classical and figurative, Impressionist and light-filled, Expressive and emotional, Abstract and geometric, Bold and graphic, and the new saved value `loose_layered` (Loose and layered), in that order. Visitors choose up to three. `mix` remains the saved ID for the text-only A mix of styles choice; Open to anything is exclusive and clears all other selections. The supplied images are taste references, not museum collection records or attributed artworks.
+
 ## Remaining external dependencies
 
 Real approved images and wordmark; final museum content audit; route-ready room data; any image reuse permissions; provider account and budget; actual repository setup; additional language reviewers; named content/build/evaluation owners. Phase 0 can proceed with declared fixtures while these are resolved.

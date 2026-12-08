@@ -242,7 +242,7 @@ The copy below is the implementation starting point. Use the same answer IDs in 
 | A1 | **Which museum are you visiting?** | Search/select an eligible venue from the supplied Madrid database; galleries when supported | Locks the venue for this plan |
 | A2 | **How much time do you have inside the museum?** | 30, 60, 90, 120 minutes, or custom positive minutes | Sets the viewing budget; travel to the museum is separate |
 | A3 | **How familiar are you with art?** | New to it / Some experience / I like going deeper | Sets explanatory vocabulary and context |
-| A4 | **Which styles draw you in?** | Image-led art choices, select up to three; Open to anything | Gives a visual starting point for selection |
+| A4 | **Which art styles are you most drawn to?** | Six square image-led art choices, select up to three; A mix of styles and the exclusive Open to anything below the grid | Gives a visual starting point for selection |
 | A5 | **What tends to catch your eye?** | People and portraits / Nature and landscapes / Abstract and bold / Everyday life and objects / Open to anything | Captures subject and visual interests |
 | A6 | **How do you like to explore an exhibition?** | A few works in depth / A balanced mix / A broad overview / Help me discover something unexpected | Adjusts the breadth/depth of the stop list |
 | A7 | **Is there an artist, exhibition or museum you've loved?** | Optional searchable suggestions plus free text and Nothing comes to mind | Adds a personal reference without requiring art vocabulary |
@@ -259,7 +259,7 @@ A5–A7 supply the additional discovery requested for this branch. A5/A6 support
 | B3 | **How much time do you have inside the museum?** | Same time control as A2 | Helps compare feasible visit sizes |
 | B4 | **What would you like to get out of the visit?** | Understand something new / Feel inspired / Slow down and look / See a few highlights / Discover something unfamiliar | Establishes the visitor's desired outcome |
 | B5 | **How familiar are you with art?** | Same knowledge control as A3 | Sets explanatory support |
-| B6 | **Which styles draw you in?** | Same image-led art choices as A4; optional for visitors who prefer non-art themes | Captures visual preferences without excluding other museum types |
+| B6 | **Which art styles are you most drawn to?** | Same six image-led art choices and text-only alternatives as A4; optional for visitors who prefer non-art themes | Captures visual preferences without excluding other museum types |
 | B7 | **What tends to catch your eye?** | Same choices as A5 | Captures subject/visual interest |
 | B8 | **How do you like to explore an exhibition?** | Same choices as A6 | Sets breadth/depth and discovery balance |
 | B9 | **Is there an artist, exhibition or museum you've loved?** | Same optional reference as A7 | Adds a personal taste anchor |
@@ -267,11 +267,11 @@ A5–A7 supply the additional discovery requested for this branch. A5/A6 support
 
 Do not turn every preference into a mandatory gate. After time and an explicit preference or **Help me decide**, allow **Show my suggestions**; the visitor can continue with the remaining discovery questions to refine the match. The full sequence remains available and does not ask the same shared question twice. Art-specific choices are optional when a visitor selects a non-art theme.
 
-#### Visual art choices: use famous pictures
+#### Visual art choices: supplied artwork references
 
-Use real, recognisable artwork reproductions for this survey, with a short plain-language style label and a visible artist/title caption. The purpose is to help visitors express taste; recognising the work is not a test. Keep **Open to anything**, **None of these** and **Show me more** available.
+Use the six supplied square artwork files directly, each with its short plain-language style label below the image. The purpose is to help visitors express taste; recognising or identifying a work is not a test. Do not infer an artist, title, date or museum attribution from these files. Below the grid, keep **A mix of styles** and **Open to anything** as text-only choices. Open to anything is exclusive and clears all other selections.
 
-Starting categories: **Classical and figurative**, **Impressionist and light-filled**, **Expressive and emotional**, **Abstract and geometric**, **Bold and graphic**, and **A mix**. Only map a choice to catalogue tags that exist; keep unavailable interests as preferences rather than pretending a matching work exists. These categories are proposed labels and should be tested for clarity.
+Starting categories, in display order: **Classical and figurative**, **Impressionist and light-filled**, **Expressive and emotional**, **Abstract and geometric**, **Bold and graphic**, and **Loose and layered**. Their existing answer IDs remain stable; Loose and layered uses `loose_layered`. A mix of styles retains `mix`. Select up to three options across the image cards and A mix of styles. Only map a choice to catalogue tags that exist; keep unavailable interests as preferences rather than pretending a matching work exists. These categories should be tested for clarity.
 
 Initial reference works for preparing the picture cards:
 
@@ -285,7 +285,7 @@ The Met's [Open Access policy](https://www.metmuseum.org/hubs/open-access) descr
 
 Preference examples can come from museums outside Madrid, but the survey must label them as **Taste references — not the works in your visit**. Never suggest the Met's works are in a Madrid venue. Use more than one example per style over time so a single painting's colour or subject does not define the entire genre. Do not recolour famous paintings to fit amuse. Generated brand studies remain welcome/editorial art, not stand-ins labelled as famous works.
 
-On mobile, use a two-column image grid with at least a 44 px selectable target, a checkmark and a clear caption. Each image keeps its original ratio within a consistent card frame; avoid cropping the feature that communicates the preference. Tapping the image selects it; a separate labelled detail action can show a larger image and credit. Keyboard and screen-reader users receive the same labels and selection state. Do not auto-advance multi-select questions.
+On mobile, use a two-column image grid with at least a 44 px selectable target, a checkmark and a clear caption. Each supplied image stays square within a consistent card frame. Tapping the image selects it. Keyboard and screen-reader users receive the same labels and selection state. Do not auto-advance multi-select questions.
 
 #### Discovery options and behaviour shared by both branches
 

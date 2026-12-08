@@ -1,14 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  Check,
-  Clock,
-  ImageIcon,
-  Landmark,
-  Loader2,
-  Search,
-  SearchX,
-} from "lucide-react";
+import { ArrowLeft, Check, Clock, Landmark, Loader2, Search, SearchX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -22,14 +13,18 @@ import { Button } from "@/components/ui/button";
 import {
   explorationOptions,
   goalOptions,
+  imageStyleOptions,
   knowledgeOptions,
   MAX_STYLES,
+  mixStyleOption,
   moodOptions,
+  OPEN_STYLES_ID,
   steps,
   styleOptions,
   subjectOptions,
   themeOptions,
   timeOptions,
+  updateStyleSelection,
   type StepId,
 } from "@/data/survey-config";
 import type { Localized, SurveyBranch } from "@/domain/types";
@@ -211,8 +206,8 @@ function Survey() {
         {step === "styles" && (
           <Question title={t("q.styles")} hint={t("styles.hint")}>
             <p className="mb-3 text-[13px] font-medium text-ink-muted">{t("styles.taste")}</p>
-            <ul className="grid grid-cols-2 gap-3">
-              {styleOptions.map((o) => {
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-5">
+              {imageStyleOptions.map((o) => {
                 const selected = draft.styles.includes(o.id);
                 const blocked = !selected && draft.styles.length >= MAX_STYLES;
                 return (
@@ -221,7 +216,7 @@ function Survey() {
                       type="button"
                       aria-pressed={selected}
                       disabled={blocked}
-                      onClick={() => toggle("styles", o.id, MAX_STYLES)}
+                      onClick={() => setDraft({ styles: updateStyleSelection(draft.styles, o.id) })}
                       className={cn(
                         "w-full text-left disabled:cursor-not-allowed disabled:opacity-50",
                         selected && "text-cobalt",
@@ -229,17 +224,22 @@ function Survey() {
                     >
                       <span
                         className={cn(
-                          "relative flex aspect-[4/5] flex-col items-center justify-center gap-1 bg-frame text-[12px] text-ink-muted",
+                          "relative block aspect-square overflow-hidden bg-frame",
                           selected
                             ? "outline outline-2 outline-cobalt"
                             : "outline outline-1 outline-line",
                         )}
                       >
-                        <ImageIcon aria-hidden className="size-5" />
-                        {t("styles.pending")}
+                        <img
+                          src={o.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
                         {selected && (
-                          <span className="absolute right-2 top-2 flex size-6 items-center justify-center bg-cobalt text-primary-foreground">
-                            <Check aria-hidden className="size-4" />
+                          <span className="absolute right-2 top-2 flex size-7 items-center justify-center bg-cobalt text-primary-foreground">
+                            <Check aria-hidden className="size-5" strokeWidth={2.5} />
                           </span>
                         )}
                       </span>
@@ -253,17 +253,32 @@ function Survey() {
                 );
               })}
             </ul>
-            {draft.styles.length >= MAX_STYLES && (
-              <p className="mt-3 text-[14px] text-ink-muted">{t("styles.max")}</p>
-            )}
-            <div className="mt-5">
+            <div className="mt-6 flex flex-wrap gap-2">
+              <ChoiceChip
+                selected={draft.styles.includes(mixStyleOption.id)}
+                disabled={
+                  !draft.styles.includes(mixStyleOption.id) && draft.styles.length >= MAX_STYLES
+                }
+                onToggle={() =>
+                  setDraft({
+                    styles: updateStyleSelection(draft.styles, mixStyleOption.id),
+                  })
+                }
+              >
+                {loc(mixStyleOption.label)}
+              </ChoiceChip>
               <ChoiceChip
                 selected={draft.styles.length === 0}
-                onToggle={() => setDraft({ styles: [] })}
+                onToggle={() =>
+                  setDraft({ styles: updateStyleSelection(draft.styles, OPEN_STYLES_ID) })
+                }
               >
                 {t("common.open")}
               </ChoiceChip>
             </div>
+            {draft.styles.length >= MAX_STYLES && (
+              <p className="mt-3 text-[14px] text-ink-muted">{t("styles.max")}</p>
+            )}
           </Question>
         )}
 
