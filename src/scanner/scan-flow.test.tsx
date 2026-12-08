@@ -15,6 +15,7 @@ import { madridArtworkReferences } from "@/data/madrid/artwork-references";
 import { Route } from "@/routes/scan";
 import { captureCamera } from "@/scanner/scan-image";
 import { askScanner } from "@/scanner/scan-worker";
+import { guideService } from "@/services";
 import { DemoProvider } from "@/state/demo-store";
 
 vi.mock("@/scanner/scan-worker", () => ({ askScanner: vi.fn() }));
@@ -93,6 +94,7 @@ afterEach(() => {
 describe("Art Scanner", () => {
   it("uses the rear camera, releases the stream on capture, and opens the matched guide", async () => {
     vi.mocked(askScanner).mockResolvedValue({ status: "matched", ids: ["mad-2058:las-meninas"] });
+    vi.spyOn(guideService, "ask").mockRejectedValueOnce(new Error("Guide unavailable"));
     const view = renderScanner();
     fireEvent.click(await startCamera(view));
     expect(requestCamera).toHaveBeenCalledWith(
@@ -109,11 +111,41 @@ describe("Art Scanner", () => {
     fireEvent.click(screen.getByRole("button", { name: "The mirror" }));
     expect(screen.getByText(/Find the two pale faces/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Why is the mirror so important?" }));
-    expect(screen.getByText(/It brings Philip IV and Mariana/)).toBeVisible();
+    expect(await screen.findByText(/It brings Philip IV and Mariana/)).toBeVisible();
     expect(screen.getByText("Your personalised audioguide · 2 min")).toBeVisible();
-    expect(view.container.querySelector("audio")).toHaveAttribute(
-      "src",
-      "/audioguides/las-meninas-en.mp3",
+    expect(view.container.querySelector("audio")).toHaveAttribute("src", "/audioguides/las-meninas-en.mp3");
+  });
+
+  it("sends scanner suggestions and typed follow-ups to the live guide for the matched artwork", async () => {
+    vi.mocked(askScanner).mockResolvedValue({ status: "matched", ids: ["mad-2058:las-meninas"] });
+    const ask = vi.spyOn(guideService, "ask").mockResolvedValue({
+      status: "answered",
+      answerText: "The mirror shows the royal couple.",
+      sourceIds: [],
+      sample: false,
+      mode: "model",
+    });
+    const view = renderScanner();
+    fireEvent.click(await startCamera(view));
+    const label = "Why is the mirror so important?";
+    fireEvent.click(await screen.findByRole("button", { name: label }));
+    const answer = await screen.findByText("The mirror shows the royal couple.");
+    expect(answer).toBeVisible();
+    expect(ask).toHaveBeenLastCalledWith(
+      expect.objectContaining({ artworkId: "mad-2058:las-meninas", question: { text: label } }),
+    );
+
+    const followUp = "Who is in it?";
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: followUp } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() =>
+      expect(ask).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          artworkId: "mad-2058:las-meninas",
+          question: { text: followUp },
+          history: [{ question: label, answer: answer.textContent }],
+        }),
+      ),
     );
   });
 
@@ -137,18 +169,13 @@ describe("Art Scanner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Español" }));
     await screen.findByRole("button", { name: "Escucha la historia" });
     expect(pause).toHaveBeenCalledOnce();
-    expect(view.container.querySelector("audio")).toHaveAttribute(
-      "src",
-      "/audioguides/witches-sabbath-es.mp3",
-    );
+    expect(view.container.querySelector("audio")).toHaveAttribute("src", "/audioguides/witches-sabbath-es.mp3");
     fireEvent.click(screen.getByText("Leer la transcripción", { exact: true }));
     expect(screen.getByText(/Deja que tus ojos se acostumbren/)).toBeVisible();
   });
 
   it("provides a full-length recording and transcript in each language for all scan references", () => {
-    const ready = Object.entries(madridArtworkReferences).filter(
-      ([, reference]) => reference?.status === "ready",
-    );
+    const ready = Object.entries(madridArtworkReferences).filter(([, reference]) => reference?.status === "ready");
     expect(ready).toHaveLength(54);
     for (const [id] of ready) {
       for (const lang of ["en", "es"] as const) {
@@ -165,9 +192,7 @@ describe("Art Scanner", () => {
     vi.mocked(askScanner).mockResolvedValue({ status: "possible", ids: ["mad-2099:grand-canal"] });
     const view = renderScanner();
     fireEvent.click(await startCamera(view));
-    expect(
-      await screen.findByRole("heading", { name: "Does this look like your artwork?" }),
-    ).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Does this look like your artwork?" })).toBeVisible();
     expect(screen.queryByText("Artwork identified")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /The Grand Canal/ }));
     expect(await screen.findByText("Match confirmed")).toBeVisible();
