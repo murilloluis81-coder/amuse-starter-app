@@ -15,6 +15,7 @@ import {
 } from "@/data/reina";
 import type { Artwork, Collection, SourceDocument } from "@/domain/types";
 import { withVerifiedImages } from "@/data/madrid/images";
+import { lasMeninasSource } from "@/data/madrid/las-meninas";
 
 // Guided venues first, then discovery-only venues.
 export const allCollections: Collection[] = mergeOperaCollection(
@@ -35,6 +36,7 @@ export const allSources: SourceDocument[] = [
   ),
   ...operaSources,
   ...reinaSources,
+  lasMeninasSource,
 ];
 
 const artworkIndex = new Map(allArtworks.map((a) => [a.id, a]));

@@ -1,5 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Compass, Newspaper, Route as RouteIcon, SlidersHorizontal, User } from "lucide-react";
+import {
+  Compass,
+  Newspaper,
+  Route as RouteIcon,
+  ScanLine,
+  SlidersHorizontal,
+  User,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -55,6 +62,12 @@ function useNavItems() {
       icon: RouteIcon,
       match: (p: string) =>
         p === "/" || p === "/visit" || p.startsWith("/routes") || p.startsWith("/plan"),
+    },
+    {
+      to: "/scan",
+      label: t("nav.scan"),
+      icon: ScanLine,
+      match: (p: string) => p.startsWith("/scan"),
     },
     {
       to: "/feed",
@@ -146,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label={t("nav.main")}
           className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas md:hidden"
         >
-          <ul className="mx-auto grid max-w-lg grid-cols-4">
+          <ul className="mx-auto grid max-w-lg grid-cols-5">
             {items.map((item) => {
               const active = item.match(pathname);
               const Icon = item.icon;

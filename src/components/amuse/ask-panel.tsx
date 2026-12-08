@@ -25,10 +25,16 @@ export function AskPanel({
   artworkId,
   interests,
   knowledge,
+  title,
+  prompts = [],
 }: {
   artworkId: string;
   interests: string[];
   knowledge: Knowledge;
+  /** Heading override, e.g. on the scanner result. */
+  title?: string;
+  /** Written questions with ready answers (scanner editions), shown before the guide's own. */
+  prompts?: { label: string; reply: QAResponse }[];
 }) {
   const { t, lang } = useT();
   const { state } = useDemo();
@@ -64,6 +70,10 @@ export function AskPanel({
     }
   }
 
+  function answerWritten(label: string, reply: QAResponse) {
+    setLog((l) => [...l, { question: label, reply }]);
+  }
+
   function submit(e: FormEvent) {
     e.preventDefault();
     const q = text.trim();
@@ -75,10 +85,22 @@ export function AskPanel({
   return (
     <section aria-labelledby="ask-title" className="border-t border-line pt-6">
       <h2 id="ask-title" className="text-[20px] leading-[1.25]">
-        {t("chat.title")}
+        {title ?? t("chat.title")}
       </h2>
 
       <div className="mt-4 flex flex-wrap gap-2">
+        {prompts.map((p) => (
+          <Button
+            key={p.label}
+            variant="outline"
+            size="touch-sm"
+            className="h-auto min-h-11 whitespace-normal text-left"
+            disabled={busy}
+            onClick={() => answerWritten(p.label, p.reply)}
+          >
+            {p.label}
+          </Button>
+        ))}
         {guideService.suggestedQuestions(lang).map((q) => (
           <Button
             key={q.id}

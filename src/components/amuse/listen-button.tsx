@@ -1,6 +1,7 @@
 import { Pause, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import type { AudioguideTrack } from "@/data/madrid/audioguides";
 import type { Lang } from "@/domain/types";
 import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
@@ -18,31 +19,59 @@ function pickVoice(lang: Lang): SpeechSynthesisVoice | undefined {
 }
 
 /**
- * Audio narration with the browser's own speech (free, no network). Reads the given text in the
- * app's language; hidden where speech isn't supported. Stops when the page changes.
+ * Audio narration. Plays the recorded audioguide when one exists for this work and language;
+ * otherwise reads the given text with the browser's own speech (free, no network), hidden
+ * where speech isn't supported. Stops when the page or language changes.
  */
-export function ListenButton({ text, className }: { text: string; className?: string }) {
+export function ListenButton({
+  text,
+  recording,
+  className,
+}: {
+  text: string;
+  recording?: AudioguideTrack | undefined;
+  className?: string;
+}) {
   const { t, lang } = useT();
   const [speaking, setSpeaking] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const utter = useRef<SpeechSynthesisUtterance | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     setCanSpeak(supported());
     return () => {
       if (supported()) window.speechSynthesis.cancel();
+      audio.current?.pause();
     };
   }, []);
 
   // A language switch or new text cancels the current narration.
   useEffect(() => {
     if (supported()) window.speechSynthesis.cancel();
+    audio.current?.pause();
+    audio.current = null;
     setSpeaking(false);
-  }, [lang, text]);
+  }, [lang, text, recording?.url]);
 
-  if (!canSpeak) return null;
+  if (!canSpeak && !recording) return null;
 
   function toggle() {
+    if (recording) {
+      if (speaking) {
+        audio.current?.pause();
+        setSpeaking(false);
+        return;
+      }
+      audio.current ??= new Audio(recording.url);
+      audio.current.onended = () => setSpeaking(false);
+      audio.current.onerror = () => setSpeaking(false);
+      void audio.current.play().then(
+        () => setSpeaking(true),
+        () => setSpeaking(false),
+      );
+      return;
+    }
     const synth = window.speechSynthesis;
     if (speaking) {
       synth.cancel();

@@ -7,6 +7,7 @@ import {
   Check,
   Eye,
   FileText,
+  ScanLine,
   SearchX,
 } from "lucide-react";
 import { useEffect } from "react";
@@ -16,9 +17,9 @@ import { AskPanel } from "@/components/amuse/ask-panel";
 import { Explanation } from "@/components/amuse/explanation";
 import { ListenButton } from "@/components/amuse/listen-button";
 import { FinishVisitDialog, useWhyLine } from "@/components/amuse/route-parts";
-import { ScanSheet } from "@/components/amuse/scan-sheet";
 import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
+import { getAudioguide } from "@/data/madrid/audioguides";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ function KeyedStop() {
 
 function StopPage() {
   const { routeId, stopId } = Route.useParams();
-  const { t, loc } = useT();
+  const { t, loc, lang } = useT();
   const { state, setStopStatus, toggleSavedArtwork, setCurrentStop, startRoute } = useDemo();
   const why = useWhyLine();
   const plan = state.routes[routeId];
@@ -238,8 +239,14 @@ function StopPage() {
         className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas"
       >
         <div className="mx-auto flex max-w-[1280px] items-center gap-1 px-3 py-2 md:px-12">
-          <ListenButton text={narration} />
-          <ScanSheet collectionId={plan.collectionId} />
+          <ListenButton text={narration} recording={getAudioguide(artwork.id, lang)} />
+          <Link
+            to="/scan"
+            className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[6px] px-3 text-[12px] font-medium text-ink"
+          >
+            <ScanLine aria-hidden className="size-5" />
+            {t("visit.scan")}
+          </Link>
           <div className="ml-auto">
             {isLast ? (
               <FinishVisitDialog

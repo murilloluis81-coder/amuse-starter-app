@@ -16,9 +16,11 @@ export function GuideLabel({ reply }: { reply: QAResponse }) {
   const text =
     reply.mode === "model"
       ? t("guide.model")
-      : reply.fallback
-        ? t("guide.fallback")
-        : t("guide.extractive");
+      : reply.mode === "editorial"
+        ? t("guide.editorial")
+        : reply.fallback
+          ? t("guide.fallback")
+          : t("guide.extractive");
   return (
     <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-muted">
       <Sparkles aria-hidden className="size-3" /> {text}

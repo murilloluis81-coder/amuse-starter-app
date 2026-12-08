@@ -7,12 +7,13 @@
 import { allArtworks, getCollection } from "@/data/catalogue";
 import { OPERA_ID, operaData } from "@/data/opera";
 import { REINA_ID, reinaData, reinaRecord } from "@/data/reina";
+import { LAS_MENINAS_ID, lasMeninas, lasMeninasSource } from "@/data/madrid/las-meninas";
 import type { Artwork } from "@/domain/types";
 
 export interface Passage {
   /** Stable passage ID the model must cite, e.g. "P1". */
   id: string;
-  kind: "record" | "description" | "prompt" | "museum" | "related";
+  kind: "record" | "description" | "prompt" | "museum" | "related" | "editorial";
   text: string;
   sourceIds: string[];
 }
@@ -46,6 +47,14 @@ export function buildContext(artworkId: string): GuideContext | null {
   add("description", artwork.summary.en, artwork.sourceIds);
   if (artwork.notice)
     add("prompt", `Suggested observation prompt: ${artwork.notice.en}`, artwork.sourceIds);
+  // Scanner edition (written from the Prado catalogue essay): the model may use it; the
+  // quote-only fallback skips it because it is our own interpretive writing.
+  if (artwork.id === LAS_MENINAS_ID) {
+    const src = [lasMeninasSource.id];
+    add("editorial", `${lasMeninas.story.en} ${lasMeninas.closing.en}`, src);
+    for (const d of lasMeninas.details) add("editorial", `${d.title.en}: ${d.text.en}`, src);
+    for (const q of lasMeninas.questions) add("editorial", `${q.label.en} ${q.answer.en}`, src);
+  }
   if (museum) add("museum", `${museumName}: ${museum.description.en}`, museum.sourceIds);
 
   if (artwork.creator) {
@@ -123,7 +132,7 @@ export function extractiveAnswer(ctx: GuideContext, question: string) {
   let best: Passage | null = null;
   let bestScore = 0;
   for (const p of ctx.passages) {
-    if (p.kind === "museum") continue;
+    if (p.kind === "museum" || p.kind === "editorial") continue;
     const score = keywords(p.text).filter((w) => q.has(w)).length;
     if (score > bestScore) {
       best = p;
