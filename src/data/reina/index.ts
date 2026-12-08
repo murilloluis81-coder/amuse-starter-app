@@ -2,7 +2,7 @@
 import type { Artwork, Collection, SourceDocument } from "@/domain/types";
 import legacySourceRows from "@/data/madrid/sources.json";
 import data from "./catalogue.json";
-import { reinaImages, reinaVenueImage } from "./images";
+import { officialReinaImages, reinaImages, reinaVenueImage } from "./images";
 
 export const REINA_ID = "madrid-reina-sofia";
 export const LEGACY_REINA_ID = "mad-5349304";
@@ -44,7 +44,9 @@ export const reinaCollection: Collection = {
 };
 
 function mapArtwork(row: (typeof data.artworks)[number], previous?: Artwork): Artwork {
-  const bundled = row.image.asset_path ? reinaImages[row.image.asset_path] : undefined;
+  const bundled = row.image.asset_path
+    ? reinaImages[row.image.asset_path]
+    : officialReinaImages[row.source_native_id];
   const previousImageAllowed =
     previous?.image?.licenceLabel ||
     (previous?.image?.permissionStatus &&

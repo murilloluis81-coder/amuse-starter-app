@@ -15,10 +15,12 @@ export function ArtworkImage({
   artwork,
   className,
   size = "card",
+  creditLinks = true,
 }: {
   artwork: Artwork;
   className?: string;
   size?: "thumb" | "card" | "hero";
+  creditLinks?: boolean;
 }) {
   const { t, loc } = useT();
   const { state } = useDemo();
@@ -35,6 +37,7 @@ export function ArtworkImage({
         }
         className={cn("aspect-square", className)}
         priority={size === "hero"}
+        creditLinks={creditLinks}
       />
     );
   }

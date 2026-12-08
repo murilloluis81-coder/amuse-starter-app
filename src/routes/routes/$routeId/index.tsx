@@ -306,7 +306,12 @@ function StopList({ plan, onReplace }: { plan: RoutePlan; onReplace: (i: number)
                 {i + 1}
               </span>
               <Link to="/routes/$routeId/stops/$stopId" params={href} className="shrink-0">
-                <ArtworkImage artwork={art} size="thumb" className="size-20 sm:size-24" />
+                <ArtworkImage
+                  artwork={art}
+                  size="thumb"
+                  className="size-20 sm:size-24"
+                  creditLinks={false}
+                />
               </Link>
               <div className="min-w-0 flex-1">
                 <Link
