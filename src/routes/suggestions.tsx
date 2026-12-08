@@ -76,9 +76,7 @@ function Suggestions() {
     .filter((l) => l !== undefined)
     .map((l) => loc(l).toLowerCase());
   const mood = moodOptions.find((m) => m.id === draft.mood);
-  const cover = best?.demo
-    ? catalogueService.listArtworks(best.id).find((a) => a.id === "d06")
-    : undefined;
+  const cover = best ? catalogueService.listArtworks(best.id).find((a) => a.image) : undefined;
 
   return (
     <Page className="max-w-3xl">

@@ -14,6 +14,7 @@ import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SuggestionsRouteImport } from './routes/suggestions'
 import { Route as VisitRouteImport } from './routes/visit'
 import { Route as ArtworksArtworkIdRouteImport } from './routes/artworks/$artworkId'
@@ -47,6 +48,11 @@ const PlanRoute = PlanRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScanRoute = ScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuggestionsRoute = SuggestionsRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/feed': typeof FeedRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
+  '/scan': typeof ScanRoute
   '/suggestions': typeof SuggestionsRoute
   '/visit': typeof VisitRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/feed': typeof FeedRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
+  '/scan': typeof ScanRoute
   '/suggestions': typeof SuggestionsRoute
   '/visit': typeof VisitRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/feed': typeof FeedRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
+  '/scan': typeof ScanRoute
   '/suggestions': typeof SuggestionsRoute
   '/visit': typeof VisitRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/plan'
     | '/profile'
+    | '/scan'
     | '/suggestions'
     | '/visit'
     | '/artworks/$artworkId'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/plan'
     | '/profile'
+    | '/scan'
     | '/suggestions'
     | '/visit'
     | '/artworks/$artworkId'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/plan'
     | '/profile'
+    | '/scan'
     | '/suggestions'
     | '/visit'
     | '/artworks/$artworkId'
@@ -202,6 +214,7 @@ export interface RootRouteChildren {
   FeedRoute: typeof FeedRoute
   PlanRoute: typeof PlanRoute
   ProfileRoute: typeof ProfileRoute
+  ScanRoute: typeof ScanRoute
   SuggestionsRoute: typeof SuggestionsRoute
   VisitRoute: typeof VisitRoute
   ArtworksArtworkIdRoute: typeof ArtworksArtworkIdRoute
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scan': {
+      id: '/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof ScanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/suggestions': {
@@ -322,6 +342,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedRoute: FeedRoute,
   PlanRoute: PlanRoute,
   ProfileRoute: ProfileRoute,
+  ScanRoute: ScanRoute,
   SuggestionsRoute: SuggestionsRoute,
   VisitRoute: VisitRoute,
   ArtworksArtworkIdRoute: ArtworksArtworkIdRoute,

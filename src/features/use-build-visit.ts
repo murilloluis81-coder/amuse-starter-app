@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 
-import { toPreferences } from "@/data/survey-config";
+import { goalOptions, moodOptions, toPreferences } from "@/data/survey-config";
 import { OPERA_ID } from "@/data/opera";
 import { REINA_ID } from "@/data/reina";
 import type { PlanResult, SurveyDraft } from "@/domain/types";
@@ -30,7 +30,15 @@ export function useBuildVisit() {
     busy.current = true;
     setPhase({ kind: "building" });
     try {
-      const result = await plannerService.generate(toPreferences(draft), venueId);
+      const result = await plannerService.generate(toPreferences(draft), venueId, {
+        ...(draft.favourite ? { favourite: draft.favourite } : {}),
+        ...(draft.mood
+          ? { mood: moodOptions.find((o) => o.id === draft.mood)?.label.en ?? draft.mood }
+          : {}),
+        ...(draft.goal
+          ? { goal: goalOptions.find((o) => o.id === draft.goal)?.label.en ?? draft.goal }
+          : {}),
+      });
       if (result.ok) {
         const id = createRoute(result.plan);
         void navigate({ to: "/routes/$routeId", params: { routeId: id } });

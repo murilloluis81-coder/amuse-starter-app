@@ -31,6 +31,8 @@ import { useDemo } from "@/state/demo-store";
 export function useWhyLine() {
   const { t, loc } = useT();
   return (stop: RouteStop, plan: RoutePlan) => {
+    // A personal reason (favourite artist, mood, goal) beats a generic theme match.
+    if (stop.reason) return stop.reason;
     if (stop.matchedThemes.length) {
       const names = stop.matchedThemes
         .map((id) => interestOptions.find((o) => o.id === id))

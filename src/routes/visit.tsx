@@ -20,7 +20,19 @@ function VisitTab() {
   const { t } = useT();
   const { state } = useDemo();
   const active = state.activeRouteId ? state.routes[state.activeRouteId] : undefined;
-  if (active) return <Navigate to="/routes/$routeId" params={{ routeId: active.id }} replace />;
+  if (active) {
+    // Resume exactly where the visitor was; before starting, show the plan.
+    if (active.started && active.currentIndex !== undefined && active.stops[active.currentIndex]) {
+      return (
+        <Navigate
+          to="/routes/$routeId/stops/$stopId"
+          params={{ routeId: active.id, stopId: String(active.currentIndex + 1) }}
+          replace
+        />
+      );
+    }
+    return <Navigate to="/routes/$routeId" params={{ routeId: active.id }} replace />;
+  }
   return (
     <Page>
       <StateMessage

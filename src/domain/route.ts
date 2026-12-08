@@ -285,13 +285,23 @@ export function planRoute(
 
   // 2. Deterministic matching: rank by interest overlap, add while the budget holds.
   // With no interests, interleave rooms so a "surprise me" visit spans the collection.
+  // Priority works (favourite artist / AI ranking) come first, then interest overlap.
+  const priority = new Map((prefs.priorityIds ?? []).map((id, i) => [id, i]));
+  const rankOf = (a: Artwork) => priority.get(a.id) ?? Infinity;
   const ranked = eligible
-    .map((a) => ({ a, score: useInterests ? matchedThemes(a, prefs.interests).length : 1 }))
-    .filter((x) => x.score > 0)
-    .sort((x, y) => y.score - x.score || tieBreak(x.a, y.a));
+    .map((a) => ({
+      a,
+      score: useInterests ? matchedThemes(a, prefs.interests).length : 1,
+      prio: rankOf(a),
+    }))
+    .filter((x) => x.score > 0 || x.prio !== Infinity)
+    .sort((x, y) => x.prio - y.prio || y.score - x.score || tieBreak(x.a, y.a));
   if (!ranked.length) return { ok: false, reason: "no-match" };
   const works = ranked.map((r) => r.a);
-  const candidates = useInterests ? works : spread(works, maxStops);
+  const prioritised = works.filter((a) => priority.has(a.id));
+  const rest = works.filter((a) => !priority.has(a.id));
+  const candidates =
+    useInterests || prioritised.length ? [...prioritised, ...rest] : spread(works, maxStops);
 
   const chosen: Artwork[] = [];
   let best: { ordered: Artwork[]; breakdown: TimeBreakdown } | null = null;

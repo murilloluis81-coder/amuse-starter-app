@@ -2,9 +2,11 @@ import { Loader2, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { goalOptions, moodOptions } from "@/data/survey-config";
 import type { QAResponse } from "@/domain/types";
 import { useT } from "@/i18n/use-t";
-import { catalogueService, guideService, type Knowledge } from "@/services";
+import { guideService, type Knowledge } from "@/services";
+import { useDemo } from "@/state/demo-store";
 import { GuideLabel } from "./explanation";
 import { SourcesSheet } from "./sources-sheet";
 
@@ -15,8 +17,9 @@ interface Exchange {
 }
 
 /**
- * Q&A anchored to the current artwork. Demo works: labelled canned replies. Real works: the
- * guide answers from this museum's retrieved sources and says so when they don't cover it.
+ * Q&A anchored to the current artwork. The guide answers from this museum's retrieved sources,
+ * remembers the last few questions for follow-ups, and says plainly when the sources don't
+ * cover something.
  */
 export function AskPanel({
   artworkId,
@@ -27,17 +30,34 @@ export function AskPanel({
   interests: string[];
   knowledge: Knowledge;
 }) {
-  const { t, loc, lang } = useT();
+  const { t, lang } = useT();
+  const { state } = useDemo();
   const [log, setLog] = useState<Exchange[]>([]);
   const [text, setText] = useState("");
   const busy = log.some((e) => e.reply === null && !e.error);
-  const artwork = catalogueService.getArtwork(artworkId);
+  const d = state.draft;
+  const profile = {
+    ...(d.favourite ? { favourite: d.favourite } : {}),
+    ...(d.mood ? { mood: moodOptions.find((o) => o.id === d.mood)?.label.en ?? d.mood } : {}),
+    ...(d.goal ? { goal: goalOptions.find((o) => o.id === d.goal)?.label.en ?? d.goal } : {}),
+  };
 
   async function ask(question: { id: string } | { text: string }, label: string) {
     const index = log.length;
+    const history = log
+      .filter((e) => e.reply?.status === "answered")
+      .map((e) => ({ question: e.question, answer: e.reply!.answerText }));
     setLog((l) => [...l, { question: label, reply: null }]);
     try {
-      const reply = await guideService.ask({ artworkId, question, lang, interests, knowledge });
+      const reply = await guideService.ask({
+        artworkId,
+        question,
+        lang,
+        interests,
+        knowledge,
+        history,
+        profile,
+      });
       setLog((l) => l.map((e, i) => (i === index ? { ...e, reply } : e)));
     } catch {
       setLog((l) => l.map((e, i) => (i === index ? { ...e, error: true } : e)));
@@ -57,11 +77,9 @@ export function AskPanel({
       <h2 id="ask-title" className="text-[20px] leading-[1.25]">
         {t("chat.title")}
       </h2>
-      {artwork && <p className="mt-1 text-sm text-ink-muted">{loc(artwork.title)}</p>}
-      {artwork?.demo && <p className="mt-2 text-sm text-ink-muted">{t("chat.intro")}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {guideService.suggestedQuestions(lang, artworkId).map((q) => (
+        {guideService.suggestedQuestions(lang).map((q) => (
           <Button
             key={q.id}
             variant="outline"
@@ -89,18 +107,11 @@ export function AskPanel({
               )}
               {e.error && (
                 <p role="alert" className="text-sm text-danger">
-                  {t("plan.error.generic")}
+                  {t("guide.error")}
                 </p>
               )}
               {e.reply && (
                 <div className="max-w-[92%] rounded-[6px] bg-frame px-4 py-3">
-                  {(e.reply.mode === "sample" || e.reply.status === "insufficient-evidence") && (
-                    <p className="mb-1 text-[12px] font-medium uppercase tracking-wide text-ink-muted">
-                      {e.reply.status === "insufficient-evidence"
-                        ? t("chat.limited")
-                        : t("chat.sample")}
-                    </p>
-                  )}
                   <p className="whitespace-pre-line text-[15px] leading-6">{e.reply.answerText}</p>
                   <GuideLabel reply={e.reply} />
                   {e.reply.sourceIds.length > 0 && (

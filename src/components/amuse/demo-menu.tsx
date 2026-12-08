@@ -12,7 +12,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { DEMO_COLLECTION_ID } from "@/data/demo/collection";
 import { useT } from "@/i18n/use-t";
 import { useDemo } from "@/state/demo-store";
 
@@ -55,7 +54,7 @@ export function DemoMenu({ trigger }: { trigger: ReactNode }) {
               size="touch-sm"
               className="w-full justify-start"
               onClick={() => {
-                setDraft({ minutes: 5, branch: "known", venueId: DEMO_COLLECTION_ID });
+                setDraft({ minutes: 5, branch: "known", venueId: "mad-2058" });
                 navigate({ to: "/plan", search: { branch: "known", step: "review" } });
               }}
             >

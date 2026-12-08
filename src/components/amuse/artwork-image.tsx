@@ -35,9 +35,11 @@ export function ArtworkImage({
           artwork.image.alt ??
           `${artwork.creator ?? ""}, ${loc(artwork.title)}, ${artwork.dateLabel ?? ""}`
         }
-        className={cn("aspect-square", className)}
+        // Hero images fill the given height at full width; cards and thumbs stay square.
+        className={cn(size === "hero" ? "w-full max-w-full" : "aspect-square", className)}
         priority={size === "hero"}
         creditLinks={creditLinks}
+        showCredit={size !== "thumb"}
       />
     );
   }

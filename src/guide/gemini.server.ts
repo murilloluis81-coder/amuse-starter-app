@@ -41,25 +41,28 @@ export class GeminiError extends Error {
 }
 
 /** One structured call; returns the parsed JSON object or throws GeminiError. */
-export async function generateJson(userPrompt: string): Promise<unknown> {
+export async function generateJson(
+  userPrompt: string,
+  schema: object = ANSWER_SCHEMA,
+): Promise<unknown> {
   // Free tier can be briefly overloaded: retry once, then try the second free model.
   const busy = (err: unknown) =>
     err instanceof GeminiError && (err.status === 503 || err.status === 429);
   try {
-    return await generateOnce(userPrompt, GEMINI_MODEL);
+    return await generateOnce(userPrompt, GEMINI_MODEL, schema);
   } catch (err) {
     if (!busy(err)) throw err;
   }
   await new Promise((r) => setTimeout(r, 800));
   try {
-    return await generateOnce(userPrompt, GEMINI_MODEL);
+    return await generateOnce(userPrompt, GEMINI_MODEL, schema);
   } catch (err) {
     if (!busy(err) || GEMINI_FALLBACK_MODEL === GEMINI_MODEL) throw err;
   }
-  return generateOnce(userPrompt, GEMINI_FALLBACK_MODEL);
+  return generateOnce(userPrompt, GEMINI_FALLBACK_MODEL, schema);
 }
 
-async function generateOnce(userPrompt: string, model: string): Promise<unknown> {
+async function generateOnce(userPrompt: string, model: string, schema: object): Promise<unknown> {
   const key = apiKey();
   if (!key) throw new GeminiError("not configured");
   const res = await fetch(`${ENDPOINT}/${model}:generateContent`, {
@@ -70,7 +73,7 @@ async function generateOnce(userPrompt: string, model: string): Promise<unknown>
       contents: [{ role: "user", parts: [{ text: userPrompt }] }],
       generationConfig: {
         responseMimeType: "application/json",
-        responseJsonSchema: ANSWER_SCHEMA,
+        responseJsonSchema: schema,
         maxOutputTokens: 1024,
       },
     }),

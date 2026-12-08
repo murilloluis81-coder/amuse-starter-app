@@ -35,13 +35,9 @@ export function DemoBadge() {
 /** Labels where content comes from: fictional demo or unreviewed team database. */
 export function DataBadge({ status }: { status: "demo" | "unreviewed" | "reviewed" }) {
   const { t } = useT();
-  if (status === "reviewed") return null;
-  if (status === "demo") return <DemoBadge />;
-  return (
-    <span className="inline-flex items-center rounded-[4px] border border-control-line px-1.5 py-px text-[12px] font-medium leading-4 text-ink-muted">
-      {t("data.unreviewed")}
-    </span>
-  );
+  // Visitor experience shows no data-review labels; only fictional fixtures are marked.
+  if (status !== "demo") return null;
+  return <DemoBadge />;
 }
 
 function useNavItems() {
@@ -81,7 +77,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const items = useNavItems();
   // Focused survey hides the bottom bar but keeps a clear Back control (DESIGN_SYSTEM §8.3).
-  const focused = pathname.startsWith("/plan") || pathname.startsWith("/shared");
+  // Focused screens hide the tab bar: the survey (own Back/Continue) and an artwork stop
+  // (own Listen / Scan / Next stop bar).
+  const focused =
+    pathname.startsWith("/plan") ||
+    pathname.startsWith("/shared") ||
+    /^\/routes\/[^/]+\/stops\//.test(pathname);
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
@@ -100,7 +101,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Logo />
           </Link>
-          <DemoBadge />
           <nav aria-label={t("nav.main")} className="ml-8 hidden md:block">
             <ul className="flex items-center gap-6">
               {items.map((item) => {
@@ -136,21 +136,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-
-      {hydrated && !state.noticeDismissed && (
-        <div role="note" className="border-b border-line bg-frame">
-          <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-5 py-2 text-[13px] text-ink-muted md:px-12">
-            <span className="flex-1">{t("demo.notice")}</span>
-            <button
-              type="button"
-              onClick={dismissNotice}
-              className="min-h-9 shrink-0 px-2 font-medium text-cobalt underline-offset-2 hover:underline"
-            >
-              {t("demo.dismiss")}
-            </button>
-          </div>
-        </div>
-      )}
 
       <main id="main" className={cn("flex-1", !focused && "pb-24 md:pb-0")}>
         {children}

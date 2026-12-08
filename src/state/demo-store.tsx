@@ -13,7 +13,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { DEMO_COLLECTION_ID } from "@/data/demo/collection";
 import { defaultDraft } from "@/data/survey-config";
 import type { Lang, Post, RoutePlan, StopStatus, SurveyDraft, Visit } from "@/domain/types";
 
@@ -86,6 +85,15 @@ export interface DemoStore {
   updateRoute(plan: RoutePlan): void;
   setStopStatus(routeId: string, index: number, status: StopStatus): void;
   startRoute(routeId: string): void;
+  /** Remember which stop the visitor is on. */
+  setCurrentStop(routeId: string, index: number): void;
+  /** Insert a scanned/chosen work right after the current stop; returns its new index. */
+  insertStop(
+    routeId: string,
+    afterIndex: number,
+    artworkId: string,
+    viewingMinutes: number,
+  ): number;
   /** Simulated save; rejects when the "save failure" preview flag is on. */
   saveRoute(routeId: string): Promise<void>;
   toggleSavedArtwork(artworkId: string): void;
@@ -177,6 +185,36 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             },
           };
         }),
+      setCurrentStop: (routeId, index) =>
+        update((s) => {
+          const route = s.routes[routeId];
+          if (!route || route.currentIndex === index) return s;
+          return {
+            ...s,
+            activeRouteId: routeId,
+            routes: { ...s.routes, [routeId]: { ...route, currentIndex: index } },
+          };
+        }),
+      insertStop: (routeId, afterIndex, artworkId, viewingMinutes) => {
+        const route = ref.current.routes[routeId];
+        if (!route) return -1;
+        const existing = route.stops.findIndex((st) => st.artworkId === artworkId);
+        if (existing >= 0) return existing;
+        const at = Math.min(afterIndex + 1, route.stops.length);
+        update((s) => {
+          const r = s.routes[routeId];
+          if (!r) return s;
+          const stops = [...r.stops];
+          stops.splice(at, 0, { artworkId, viewingMinutes, status: "planned", matchedThemes: [] });
+          const breakdown = {
+            ...r.breakdown,
+            viewing: r.breakdown.viewing + viewingMinutes,
+            total: r.breakdown.total + viewingMinutes,
+          };
+          return { ...s, routes: { ...s.routes, [routeId]: { ...r, stops, breakdown } } };
+        });
+        return at;
+      },
       startRoute: (routeId) =>
         update((s) => {
           const route = s.routes[routeId];
@@ -278,18 +316,18 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             "sample-1": {
               id: "sample-1",
               routeId: null,
-              collectionId: DEMO_COLLECTION_ID,
+              collectionId: "mad-2058",
               stops: [
-                { artworkId: "d01", status: "visited" },
-                { artworkId: "d02", status: "visited" },
-                { artworkId: "d04", status: "skipped" },
-                { artworkId: "d06", status: "visited" },
-                { artworkId: "d08", status: "planned" },
+                { artworkId: "mad-2058:las-meninas", status: "visited" },
+                { artworkId: "mad-2058:family-charles", status: "visited" },
+                { artworkId: "mad-2058:naked-maja", status: "skipped" },
+                { artworkId: "mad-2058:three-graces", status: "visited" },
+                { artworkId: "mad-2058:third-of-may", status: "planned" },
               ],
               reflection:
                 s.lang === "es"
-                  ? "Visita de muestra: me quedé más tiempo con los azules de Patio azul."
-                  : "Sample visit: I stayed longest with the blues in Blue Courtyard.",
+                  ? "Visita de muestra: me quedé mucho tiempo con las miradas de Las Meninas."
+                  : "Sample visit: I stayed longest with the gazes in Las Meninas.",
               rating: 8,
               durationMinutes: 48,
               saved: true,

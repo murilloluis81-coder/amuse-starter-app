@@ -183,21 +183,40 @@ export type StepId =
   | "favourite"
   | "review";
 
-export const steps: Record<SurveyBranch, StepId[]> = {
-  known: ["venue", "time", "knowledge", "styles", "subjects", "exploration", "favourite", "review"],
+/**
+ * Survey screens. Related questions share a screen (DESIGN_SYSTEM §8.3 allows combining);
+ * the first ID names the screen in the URL. Optional screens can be skipped.
+ */
+export const screens: Record<SurveyBranch, StepId[][]> = {
+  known: [
+    ["venue"],
+    ["time", "exploration"],
+    ["styles", "subjects"],
+    ["knowledge", "favourite"],
+    ["review"],
+  ],
   help: [
-    "theme",
-    "mood",
-    "time",
-    "goal",
-    "knowledge",
-    "styles",
-    "subjects",
-    "exploration",
-    "favourite",
-    "review",
+    ["theme", "mood", "goal"],
+    ["time", "exploration"],
+    ["styles", "subjects"],
+    ["knowledge", "favourite"],
+    ["review"],
   ],
 };
+
+/** Screen keys per branch (first question of each screen). */
+export const steps: Record<SurveyBranch, StepId[]> = {
+  known: screens.known.map((g) => g[0]!),
+  help: screens.help.map((g) => g[0]!),
+};
+
+/** The questions shown on the screen that contains `step`. */
+export function screenOf(branch: SurveyBranch, step: StepId): StepId[] {
+  return screens[branch].find((g) => g.includes(step)) ?? [step];
+}
+
+/** Screens a visitor may skip without answering. */
+export const optionalScreens: StepId[] = ["styles", "knowledge"];
 
 export const defaultDraft: SurveyDraft = {
   branch: null,

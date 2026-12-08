@@ -11,16 +11,16 @@ export const samplePost = {
   date: "2026-11-28T16:00:00.000Z",
   audience: "followers" as const,
   title: {
-    en: "A slow afternoon with colour",
-    es: "Una tarde tranquila con el color",
+    en: "A slow afternoon with Velázquez and Goya",
+    es: "Una tarde tranquila con Velázquez y Goya",
   } as Localized,
-  collectionId: "demo-madrid-01",
-  coverArtworkId: "d06",
+  collectionId: "mad-2058",
+  coverArtworkId: "mad-2058:las-meninas",
   durationMinutes: 48,
   worksExplored: 3,
   caption: {
-    en: "I stayed longest with the work I almost skipped. The bright line in After the Rain kept changing as I stepped back, and I ended up comparing every horizon on the route.",
-    es: "Me quedé más tiempo con la obra que casi me salto. La línea luminosa de Después de la lluvia cambiaba al alejarme, y acabé comparando todos los horizontes de la ruta.",
+    en: "I came for Las Meninas and stayed for the gazes: who is looking at whom? Then The Family of Charles IV made me look again.",
+    es: "Vine por Las Meninas y me quedé por las miradas: ¿quién mira a quién? Después, La familia de Carlos IV me hizo mirar otra vez.",
   } as Localized,
-  artworkIds: ["d01", "d02", "d06"],
+  artworkIds: ["mad-2058:las-meninas", "mad-2058:family-charles", "mad-2058:three-graces"],
 };

@@ -32,7 +32,12 @@ export interface CatalogueService {
 }
 
 export interface PlannerService {
-  generate(prefs: Preferences, collectionId: string): Promise<PlanResult>;
+  /** Build a checked visit; optional personal answers let the guide order works and explain them. */
+  generate(
+    prefs: Preferences,
+    collectionId: string,
+    personal?: { favourite?: string; mood?: string; goal?: string },
+  ): Promise<PlanResult>;
   replace(plan: RoutePlan, stopIndex: number): ReplaceResult;
   shorten(plan: RoutePlan, remainingMinutes: number, fromRoomId: string): ShortenResult;
 }
@@ -45,13 +50,17 @@ export interface SuggestedQuestion {
 export type Knowledge = "new" | "some" | "deeper";
 
 export interface GuideService {
-  suggestedQuestions(lang: Lang, artworkId?: string): SuggestedQuestion[];
+  suggestedQuestions(lang: Lang): SuggestedQuestion[];
   ask(input: {
     artworkId: string;
     question: { id: string } | { text: string };
     lang: Lang;
     interests: string[];
     knowledge: Knowledge;
+    /** Earlier exchanges about this artwork, for follow-up questions (most recent last). */
+    history?: { question: string; answer: string }[];
+    /** Optional survey answers used to explain personal relevance. */
+    profile?: { favourite?: string; mood?: string; goal?: string };
   }): Promise<QAResponse>;
   /** Regenerated explanation for a real artwork (simpler / deeper / translated). */
   explain(input: {

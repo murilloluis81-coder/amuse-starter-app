@@ -155,6 +155,8 @@ export interface Preferences {
   minutes: number;
   pace: Pace;
   lang: Lang;
+  /** Works to prefer, best first (favourite artist, AI ranking). Still validated and timed. */
+  priorityIds?: string[];
 }
 
 export interface TimingRules {
@@ -173,6 +175,8 @@ export interface RouteStop {
   status: StopStatus;
   /** Interest themes that matched, used for the "why this stop" line. */
   matchedThemes: string[];
+  /** Personal reason for this stop (from the visitor's favourite, mood or goal). */
+  reason?: string;
 }
 
 export interface TimeBreakdown {
@@ -198,6 +202,8 @@ export interface RoutePlan {
   startedAt: string | null;
   /** Set when the visitor shortened the remaining visit. */
   shortenedTo: number | null;
+  /** Zero-based stop the visitor is on, so scanning, asking or leaving never loses their place. */
+  currentIndex?: number;
   createdAt: string;
 }
 

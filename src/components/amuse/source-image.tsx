@@ -11,6 +11,7 @@ export function SourceImage({
   className,
   priority = false,
   creditLinks = true,
+  showCredit = true,
 }: {
   image: ArtworkPhoto;
   alt: string;
@@ -18,6 +19,8 @@ export function SourceImage({
   priority?: boolean;
   /** Disable nested links when the whole card already links to an artwork or collection. */
   creditLinks?: boolean;
+  /** Thumbnails omit the caption; the credit stays on the full-size image. */
+  showCredit?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const { t } = useT();
@@ -42,40 +45,42 @@ export function SourceImage({
           />
         )}
       </div>
-      <figcaption className="mt-2 text-[11px] leading-snug text-ink-muted">
-        {image.credit}
-        {image.licenceLabel && (
-          <>
-            {" · "}
-            {image.licenceUrl && creditLinks ? (
-              <a
-                href={image.licenceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                {image.licenceLabel}
-              </a>
-            ) : (
-              image.licenceLabel
-            )}
-          </>
-        )}
-        {" · "}
-        {creditLinks ? (
-          <a
-            href={image.sourcePage}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-2"
-          >
-            {t("image.originalTerms")}
-          </a>
-        ) : (
-          <span>{t("image.originalTerms")}</span>
-        )}
-        {image.changes && <span className="mt-1 block">{image.changes}</span>}
-      </figcaption>
+      {showCredit && (
+        <figcaption className="mt-2 break-words px-5 text-[11px] leading-snug text-ink-muted md:px-0">
+          {image.credit}
+          {image.licenceLabel && (
+            <>
+              {" · "}
+              {image.licenceUrl && creditLinks ? (
+                <a
+                  href={image.licenceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2"
+                >
+                  {image.licenceLabel}
+                </a>
+              ) : (
+                image.licenceLabel
+              )}
+            </>
+          )}
+          {" · "}
+          {creditLinks ? (
+            <a
+              href={image.sourcePage}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              {t("image.originalTerms")}
+            </a>
+          ) : (
+            <span>{t("image.originalTerms")}</span>
+          )}
+          {image.changes && <span className="mt-1 block">{image.changes}</span>}
+        </figcaption>
+      )}
     </figure>
   );
 }

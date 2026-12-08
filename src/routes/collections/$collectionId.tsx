@@ -76,7 +76,8 @@ function MuseumPage() {
   const matched = toPreferences(state.draft).interests.filter((th) =>
     collection.themes.includes(th),
   );
-  const identity = collection.demo ? (works.find((w) => w.id === "d02") ?? works[0]) : undefined;
+  // Lead with a real artwork picture when one is bundled (public domain or licensed).
+  const identity = works.find((w) => w.image);
   const v = collection.venue;
   const info: [string, string | undefined][] = v
     ? [
@@ -202,9 +203,6 @@ function MuseumPage() {
               {t("museum.checked", { date: v.checkedAt })}
             </p>
           )}
-          {collection.dataStatus === "unreviewed" && (
-            <p className="mt-1 text-[13px] text-ink-muted">{t("data.unreviewedNote")}</p>
-          )}
         </div>
       </div>
 
@@ -213,36 +211,22 @@ function MuseumPage() {
           <h2 id="works-title" className="text-[24px] leading-[1.2] md:text-[30px]">
             {t("museum.artworks")}
           </h2>
-          {collection.demo ? (
-            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-              {works.map((w) => (
-                <li key={w.id}>
-                  <ArtworkImage artwork={w} className="aspect-square" />
-                  <p className="mt-3 text-[16px] font-bold leading-[1.25]">{loc(w.title)}</p>
-                  <p className="text-[14px] text-ink-muted">
-                    {w.creator ?? t("stop.unknownArtist")} · {t("stop.room")} {w.roomLabel}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul className="mt-4 grid gap-x-8 border-t border-line md:grid-cols-2">
-              {works.map((w) => (
-                <li key={w.id} className="border-b border-line py-3">
-                  <p className="text-[16px] font-bold leading-[1.3]">{loc(w.title)}</p>
-                  <p className="text-[14px] text-ink-muted">
-                    {[
-                      w.creator ?? t("stop.unknownArtist"),
-                      w.dateLabel,
-                      w.roomLabel ? `${t("stop.room")} ${w.roomLabel}` : t("stop.noRoom"),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
+            {works.map((w) => (
+              <li key={w.id}>
+                <ArtworkImage
+                  artwork={w}
+                  size="card"
+                  className="aspect-square"
+                  creditLinks={false}
+                />
+                <p className="mt-3 text-[16px] font-bold leading-[1.25]">{loc(w.title)}</p>
+                <p className="text-[14px] text-ink-muted">
+                  {[w.creator ?? t("stop.unknownArtist"), w.dateLabel].filter(Boolean).join(" · ")}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </Page>

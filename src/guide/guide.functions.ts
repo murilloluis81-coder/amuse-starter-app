@@ -6,6 +6,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { buildContext, extractiveAnswer, type GuideContext } from "./context";
+import { allArtworks, getCollection } from "@/data/catalogue";
+import { favouriteMatches, rankPrompt, RANK_SCHEMA, validateRanking } from "./personalize";
 import { askPrompt, explainPrompt, validateAnswer } from "./prompt";
 
 export interface GuideReply {
@@ -68,6 +70,10 @@ export const askGuide = createServerFn({ method: "POST" })
       question: z.string().trim().min(1).max(300),
       lang: langSchema,
       knowledge: knowledgeSchema,
+      history: z
+        .array(z.object({ question: z.string().max(300), answer: z.string().max(1200) }))
+        .max(3)
+        .optional(),
     }),
   )
   .handler(async ({ data }): Promise<GuideReply> => {
@@ -84,7 +90,11 @@ export const askGuide = createServerFn({ method: "POST" })
           }
         : NOT_FOUND;
     };
-    return withModel(ctx, askPrompt(ctx, data.question, data.lang, data.knowledge), fallback);
+    return withModel(
+      ctx,
+      askPrompt(ctx, data.question, data.lang, data.knowledge, data.history ?? []),
+      fallback,
+    );
   });
 
 export const explainGuide = createServerFn({ method: "POST" })
@@ -128,4 +138,56 @@ export const explainGuide = createServerFn({ method: "POST" })
       };
     };
     return withModel(ctx, explainPrompt(ctx, data.kind, data.lang, data.knowledge), fallback);
+  });
+
+export interface RankReply {
+  ids: string[];
+  reasons: Record<string, string>;
+  mode: "model" | "favourite" | "none";
+}
+
+/**
+ * Personal ordering for a venue's eligible works. Candidates are rebuilt on the server from
+ * the catalogue (never trusted from the browser); the model may only reorder them.
+ */
+export const personalizeVisit = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      collectionId: z.string().max(200),
+      favourite: z.string().max(120).optional(),
+      mood: z.string().max(80).optional(),
+      goal: z.string().max(80).optional(),
+      interests: z.array(z.string().max(40)).max(12),
+      knowledge: knowledgeSchema,
+      lang: langSchema,
+    }),
+  )
+  .handler(async ({ data }): Promise<RankReply> => {
+    const venue = getCollection(data.collectionId);
+    const candidates = allArtworks.filter(
+      (a) => a.collectionId === venue?.id && a.displayStatus !== "unavailable" && !a.catalogueOnly,
+    );
+    const favourites = favouriteMatches(candidates, data.favourite);
+    const deterministic: RankReply = {
+      ids: favourites,
+      reasons: {},
+      mode: favourites.length ? "favourite" : "none",
+    };
+    const hasPersonal = Boolean(data.favourite || data.mood || data.goal);
+    if (!venue || !candidates.length || !hasPersonal) return deterministic;
+    const { geminiConfigured, generateJson } = await import("./gemini.server");
+    if (!geminiConfigured() || !allow()) return deterministic;
+    try {
+      const ranked = validateRanking(
+        await generateJson(rankPrompt(venue.title.en, candidates, data), RANK_SCHEMA),
+        candidates.map((a) => a.id),
+      );
+      if (!ranked) return deterministic;
+      // Favourite-artist works stay first even if the model ordered them lower.
+      const ids = [...favourites, ...ranked.ids.filter((id) => !favourites.includes(id))];
+      return { ids, reasons: ranked.reasons, mode: "model" };
+    } catch (err) {
+      console.error("[guide] personalize failed:", err instanceof Error ? err.message : err);
+      return deterministic;
+    }
   });

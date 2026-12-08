@@ -21,7 +21,10 @@ import {
   mixStyleOption,
   moodOptions,
   OPEN_STYLES_ID,
+  screenOf,
+  screens,
   steps,
+  optionalScreens,
   styleOptions,
   subjectOptions,
   themeOptions,
@@ -42,7 +45,11 @@ export const Route = createFileRoute("/plan")({
   validateSearch: (search: Record<string, unknown>): { branch: SurveyBranch; step: StepId } => {
     const branch: SurveyBranch = search["branch"] === "help" ? "help" : "known";
     const list = steps[branch];
-    const step = list.includes(search["step"] as StepId) ? (search["step"] as StepId) : list[0]!;
+    const raw = search["step"] as StepId;
+    // Old links to a question that now shares a screen open that screen.
+    const step = list.includes(raw)
+      ? raw
+      : (screens[branch].find((g) => g.includes(raw))?.[0] ?? list[0]!);
     return { branch, step };
   },
   head: () => ({
@@ -82,17 +89,23 @@ function Survey() {
 
   const list = steps[branch];
   const index = list.indexOf(step);
+  const group = screenOf(branch, step);
+  const on = (id: StepId) => group.includes(id);
+  /** Questions after the first on a screen get a smaller heading. */
+  const sub = (id: StepId) =>
+    group[0] !== id ? "mt-12 [&_legend]:text-[22px] md:[&_legend]:text-[26px]" : "";
   const venue = draft.venueId ? catalogueService.getCollection(draft.venueId) : undefined;
   const minutesValid = Number.isInteger(draft.minutes) && draft.minutes > 0;
 
-  const goto = (s: StepId, b: SurveyBranch = branch) => {
+  const goto = (target: StepId, b: SurveyBranch = branch) => {
+    const s = screenOf(b, target)[0]!;
     setShowErrors(false);
     reset();
     if (b !== draft.branch) setDraft({ branch: b, venueId: b === "help" ? null : draft.venueId });
     void navigate({ to: "/plan", search: { branch: b, step: s } });
   };
   const next = () => {
-    if (step === "time" && !minutesValid) return setShowErrors(true);
+    if (on("time") && !minutesValid) return setShowErrors(true);
     const n = list[index + 1];
     if (n) goto(n);
   };
@@ -153,262 +166,285 @@ function Survey() {
           />
         )}
 
-        {step === "time" && (
-          <Question title={t("q.time")} hint={t("time.hint")}>
-            <div className="grid grid-cols-2 gap-2">
-              {timeOptions.map((m) => (
-                <OptionCard
-                  key={m}
-                  name="minutes"
-                  value={String(m)}
-                  checked={draft.minutes === m && customText === ""}
-                  onChange={() => {
-                    setCustomText("");
-                    setDraft({ minutes: m });
-                  }}
-                  label={t("common.minutes", { n: m })}
-                />
-              ))}
-            </div>
-            <label htmlFor="custom-minutes" className="mt-5 block text-[15px] font-medium">
-              {t("time.custom")}
-            </label>
-            <input
-              id="custom-minutes"
-              inputMode="numeric"
-              value={customText}
-              aria-invalid={showErrors && !minutesValid}
-              aria-describedby={showErrors && !minutesValid ? "minutes-error" : undefined}
-              onChange={(e) => {
-                const v = e.target.value.replace(/[^\d]/g, "").slice(0, 3);
-                setCustomText(v);
-                setDraft({ minutes: v === "" ? 0 : Number(v) });
-              }}
-              placeholder="45"
-              className="mt-2 h-12 w-32 rounded-[6px] border border-control-line bg-canvas px-3 text-[16px] aria-[invalid=true]:border-danger"
-            />
-            {showErrors && !minutesValid && (
-              <p id="minutes-error" role="alert" className="mt-2 text-[14px] text-danger">
-                {t("error.minutes")}
-              </p>
-            )}
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <label className="text-[15px]" htmlFor="visit-date">
-                {state.lang === "es" ? "Fecha de visita (opcional)" : "Visit date (optional)"}
-                <input
-                  id="visit-date"
-                  type="date"
-                  value={draft.visitDate ?? ""}
-                  onChange={(e) =>
+        {on("time") && (
+          <div className={sub("time")}>
+            <Question title={t("q.time")} hint={t("time.hint")}>
+              <div className="grid grid-cols-2 gap-2">
+                {timeOptions.map((m) => (
+                  <OptionCard
+                    key={m}
+                    name="minutes"
+                    value={String(m)}
+                    checked={draft.minutes === m && customText === ""}
+                    onChange={() => {
+                      setCustomText("");
+                      setDraft({ minutes: m });
+                    }}
+                    label={t("common.minutes", { n: m })}
+                  />
+                ))}
+              </div>
+              <label htmlFor="custom-minutes" className="mt-5 block text-[15px] font-medium">
+                {t("time.custom")}
+              </label>
+              <input
+                id="custom-minutes"
+                inputMode="numeric"
+                value={customText}
+                aria-invalid={showErrors && !minutesValid}
+                aria-describedby={showErrors && !minutesValid ? "minutes-error" : undefined}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/[^\d]/g, "").slice(0, 3);
+                  setCustomText(v);
+                  setDraft({ minutes: v === "" ? 0 : Number(v) });
+                }}
+                placeholder="45"
+                className="mt-2 h-12 w-32 rounded-[6px] border border-control-line bg-canvas px-3 text-[16px] aria-[invalid=true]:border-danger"
+              />
+              {showErrors && !minutesValid && (
+                <p id="minutes-error" role="alert" className="mt-2 text-[14px] text-danger">
+                  {t("error.minutes")}
+                </p>
+              )}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <label className="text-[15px]" htmlFor="visit-date">
+                  {state.lang === "es" ? "Fecha de visita (opcional)" : "Visit date (optional)"}
+                  <input
+                    id="visit-date"
+                    type="date"
+                    value={draft.visitDate ?? ""}
+                    onChange={(e) =>
+                      setDraft({
+                        visitDate: e.target.value || null,
+                        visitTime: e.target.value ? (draft.visitTime ?? null) : null,
+                      })
+                    }
+                    className="mt-2 h-12 w-full min-w-0 rounded-[6px] border border-control-line bg-canvas px-2"
+                  />
+                </label>
+                <label className="text-[15px]" htmlFor="visit-time">
+                  {state.lang === "es" ? "Hora en Madrid (opcional)" : "Madrid time (optional)"}
+                  <input
+                    id="visit-time"
+                    type="time"
+                    disabled={!draft.visitDate}
+                    value={draft.visitTime ?? ""}
+                    onChange={(e) => setDraft({ visitTime: e.target.value || null })}
+                    className="mt-2 h-12 w-full min-w-0 rounded-[6px] border border-control-line bg-canvas px-2 disabled:opacity-50"
+                  />
+                </label>
+              </div>
+            </Question>
+          </div>
+        )}
+
+        {on("knowledge") && (
+          <div className={sub("knowledge")}>
+            <Question title={t("q.knowledge")} hint={t("knowledge.hint")}>
+              <div className="grid gap-2">
+                {knowledgeOptions.map((o) => (
+                  <OptionCard
+                    key={o.id}
+                    name="knowledge"
+                    value={o.id}
+                    checked={draft.knowledge === o.id}
+                    onChange={() => setDraft({ knowledge: o.id })}
+                    label={loc(o.label)}
+                  />
+                ))}
+              </div>
+            </Question>
+          </div>
+        )}
+
+        {on("styles") && (
+          <div className={sub("styles")}>
+            <Question title={t("q.styles")} hint={t("styles.hint")}>
+              <p className="mb-3 text-[13px] font-medium text-ink-muted">{t("styles.taste")}</p>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-5">
+                {imageStyleOptions.map((o) => {
+                  const selected = draft.styles.includes(o.id);
+                  const blocked = !selected && draft.styles.length >= MAX_STYLES;
+                  return (
+                    <li key={o.id}>
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        disabled={blocked}
+                        onClick={() =>
+                          setDraft({ styles: updateStyleSelection(draft.styles, o.id) })
+                        }
+                        className={cn(
+                          "w-full text-left disabled:cursor-not-allowed disabled:opacity-50",
+                          selected && "text-cobalt",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "relative block aspect-square overflow-hidden bg-frame",
+                            selected
+                              ? "outline outline-2 outline-cobalt"
+                              : "outline outline-1 outline-line",
+                          )}
+                        >
+                          <img
+                            src={o.image}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                          {selected && (
+                            <span className="absolute right-2 top-2 flex size-7 items-center justify-center bg-cobalt text-primary-foreground">
+                              <Check aria-hidden className="size-5" strokeWidth={2.5} />
+                            </span>
+                          )}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-2 block text-[15px] leading-5",
+                            selected && "font-bold",
+                          )}
+                        >
+                          {loc(o.label)}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <ChoiceChip
+                  selected={draft.styles.includes(mixStyleOption.id)}
+                  disabled={
+                    !draft.styles.includes(mixStyleOption.id) && draft.styles.length >= MAX_STYLES
+                  }
+                  onToggle={() =>
                     setDraft({
-                      visitDate: e.target.value || null,
-                      visitTime: e.target.value ? (draft.visitTime ?? null) : null,
+                      styles: updateStyleSelection(draft.styles, mixStyleOption.id),
                     })
                   }
-                  className="mt-2 h-12 w-full min-w-0 rounded-[6px] border border-control-line bg-canvas px-2"
-                />
-              </label>
-              <label className="text-[15px]" htmlFor="visit-time">
-                {state.lang === "es" ? "Hora en Madrid (opcional)" : "Madrid time (optional)"}
-                <input
-                  id="visit-time"
-                  type="time"
-                  disabled={!draft.visitDate}
-                  value={draft.visitTime ?? ""}
-                  onChange={(e) => setDraft({ visitTime: e.target.value || null })}
-                  className="mt-2 h-12 w-full min-w-0 rounded-[6px] border border-control-line bg-canvas px-2 disabled:opacity-50"
-                />
-              </label>
-            </div>
-          </Question>
-        )}
-
-        {step === "knowledge" && (
-          <Question title={t("q.knowledge")} hint={t("knowledge.hint")}>
-            <div className="grid gap-2">
-              {knowledgeOptions.map((o) => (
-                <OptionCard
-                  key={o.id}
-                  name="knowledge"
-                  value={o.id}
-                  checked={draft.knowledge === o.id}
-                  onChange={() => setDraft({ knowledge: o.id })}
-                  label={loc(o.label)}
-                />
-              ))}
-            </div>
-          </Question>
-        )}
-
-        {step === "styles" && (
-          <Question title={t("q.styles")} hint={t("styles.hint")}>
-            <p className="mb-3 text-[13px] font-medium text-ink-muted">{t("styles.taste")}</p>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-5">
-              {imageStyleOptions.map((o) => {
-                const selected = draft.styles.includes(o.id);
-                const blocked = !selected && draft.styles.length >= MAX_STYLES;
-                return (
-                  <li key={o.id}>
-                    <button
-                      type="button"
-                      aria-pressed={selected}
-                      disabled={blocked}
-                      onClick={() => setDraft({ styles: updateStyleSelection(draft.styles, o.id) })}
-                      className={cn(
-                        "w-full text-left disabled:cursor-not-allowed disabled:opacity-50",
-                        selected && "text-cobalt",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "relative block aspect-square overflow-hidden bg-frame",
-                          selected
-                            ? "outline outline-2 outline-cobalt"
-                            : "outline outline-1 outline-line",
-                        )}
-                      >
-                        <img
-                          src={o.image}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                        {selected && (
-                          <span className="absolute right-2 top-2 flex size-7 items-center justify-center bg-cobalt text-primary-foreground">
-                            <Check aria-hidden className="size-5" strokeWidth={2.5} />
-                          </span>
-                        )}
-                      </span>
-                      <span
-                        className={cn("mt-2 block text-[15px] leading-5", selected && "font-bold")}
-                      >
-                        {loc(o.label)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <ChoiceChip
-                selected={draft.styles.includes(mixStyleOption.id)}
-                disabled={
-                  !draft.styles.includes(mixStyleOption.id) && draft.styles.length >= MAX_STYLES
-                }
-                onToggle={() =>
-                  setDraft({
-                    styles: updateStyleSelection(draft.styles, mixStyleOption.id),
-                  })
-                }
-              >
-                {loc(mixStyleOption.label)}
-              </ChoiceChip>
-              <ChoiceChip
-                selected={draft.styles.length === 0}
-                onToggle={() =>
-                  setDraft({ styles: updateStyleSelection(draft.styles, OPEN_STYLES_ID) })
-                }
-              >
-                {t("common.open")}
-              </ChoiceChip>
-            </div>
-            {draft.styles.length >= MAX_STYLES && (
-              <p className="mt-3 text-[14px] text-ink-muted">{t("styles.max")}</p>
-            )}
-          </Question>
-        )}
-
-        {step === "subjects" && (
-          <Question title={t("q.subjects")}>
-            <div className="flex flex-wrap gap-2">
-              {subjectOptions.map((o) => (
-                <ChoiceChip
-                  key={o.id}
-                  selected={draft.subjects.includes(o.id)}
-                  onToggle={() => toggle("subjects", o.id)}
                 >
-                  {loc(o.label)}
+                  {loc(mixStyleOption.label)}
                 </ChoiceChip>
-              ))}
-              <ChoiceChip
-                selected={draft.subjects.length === 0}
-                onToggle={() => setDraft({ subjects: [] })}
-              >
-                {t("common.open")}
-              </ChoiceChip>
-            </div>
-          </Question>
+                <ChoiceChip
+                  selected={draft.styles.length === 0}
+                  onToggle={() =>
+                    setDraft({ styles: updateStyleSelection(draft.styles, OPEN_STYLES_ID) })
+                  }
+                >
+                  {t("common.open")}
+                </ChoiceChip>
+              </div>
+              {draft.styles.length >= MAX_STYLES && (
+                <p className="mt-3 text-[14px] text-ink-muted">{t("styles.max")}</p>
+              )}
+            </Question>
+          </div>
         )}
 
-        {step === "exploration" && (
-          <Question title={t("q.exploration")}>
-            <div className="grid gap-2">
-              {explorationOptions.map((o) => (
-                <OptionCard
-                  key={o.id}
-                  name="exploration"
-                  value={o.id}
-                  checked={draft.exploration === o.id}
-                  onChange={() => setDraft({ exploration: o.id })}
-                  label={loc(o.label)}
-                />
-              ))}
-            </div>
-          </Question>
+        {on("subjects") && (
+          <div className={sub("subjects")}>
+            <Question title={t("q.subjects")}>
+              <div className="flex flex-wrap gap-2">
+                {subjectOptions.map((o) => (
+                  <ChoiceChip
+                    key={o.id}
+                    selected={draft.subjects.includes(o.id)}
+                    onToggle={() => toggle("subjects", o.id)}
+                  >
+                    {loc(o.label)}
+                  </ChoiceChip>
+                ))}
+                <ChoiceChip
+                  selected={draft.subjects.length === 0}
+                  onToggle={() => setDraft({ subjects: [] })}
+                >
+                  {t("common.open")}
+                </ChoiceChip>
+              </div>
+            </Question>
+          </div>
         )}
 
-        {step === "favourite" && (
-          <Question title={t("q.favourite")} hint={t("favourite.hint")}>
-            <label htmlFor="favourite" className="sr-only">
-              {t("q.favourite")}
-            </label>
-            <input
-              id="favourite"
-              value={draft.favourite}
-              maxLength={120}
-              onChange={(e) => setDraft({ favourite: e.target.value })}
-              placeholder={t("favourite.placeholder")}
-              className="h-12 w-full rounded-[6px] border border-control-line bg-canvas px-3 text-[16px]"
+        {on("exploration") && (
+          <div className={sub("exploration")}>
+            <Question title={t("q.exploration")}>
+              <div className="grid gap-2">
+                {explorationOptions.map((o) => (
+                  <OptionCard
+                    key={o.id}
+                    name="exploration"
+                    value={o.id}
+                    checked={draft.exploration === o.id}
+                    onChange={() => setDraft({ exploration: o.id })}
+                    label={loc(o.label)}
+                  />
+                ))}
+              </div>
+            </Question>
+          </div>
+        )}
+
+        {on("favourite") && (
+          <div className={sub("favourite")}>
+            <Question title={t("q.favourite")} hint={t("favourite.hint")}>
+              <label htmlFor="favourite" className="sr-only">
+                {t("q.favourite")}
+              </label>
+              <input
+                id="favourite"
+                value={draft.favourite}
+                maxLength={120}
+                onChange={(e) => setDraft({ favourite: e.target.value })}
+                placeholder={t("favourite.placeholder")}
+                className="h-12 w-full rounded-[6px] border border-control-line bg-canvas px-3 text-[16px]"
+              />
+              <div className="mt-4">
+                <ChoiceChip
+                  selected={draft.favourite === ""}
+                  onToggle={() => setDraft({ favourite: "" })}
+                >
+                  {t("favourite.none")}
+                </ChoiceChip>
+              </div>
+            </Question>
+          </div>
+        )}
+
+        {on("theme") && (
+          <div className={sub("theme")}>
+            <SingleChoice
+              title={t("q.theme")}
+              name="theme"
+              options={themeOptions}
+              value={draft.theme}
+              onChange={(v) => setDraft({ theme: v })}
             />
-            <div className="mt-4">
-              <ChoiceChip
-                selected={draft.favourite === ""}
-                onToggle={() => setDraft({ favourite: "" })}
-              >
-                {t("favourite.none")}
-              </ChoiceChip>
-            </div>
-          </Question>
+          </div>
         )}
-
-        {step === "theme" && (
-          <SingleChoice
-            title={t("q.theme")}
-            name="theme"
-            options={themeOptions}
-            value={draft.theme}
-            onChange={(v) => setDraft({ theme: v })}
-          />
+        {on("mood") && (
+          <div className={sub("mood")}>
+            <SingleChoice
+              title={t("q.mood")}
+              hint={t("mood.hint")}
+              name="mood"
+              options={moodOptions}
+              value={draft.mood}
+              onChange={(v) => setDraft({ mood: v })}
+            />
+          </div>
         )}
-        {step === "mood" && (
-          <SingleChoice
-            title={t("q.mood")}
-            hint={t("mood.hint")}
-            name="mood"
-            options={moodOptions}
-            value={draft.mood}
-            onChange={(v) => setDraft({ mood: v })}
-          />
-        )}
-        {step === "goal" && (
-          <SingleChoice
-            title={t("q.goal")}
-            name="goal"
-            options={goalOptions}
-            value={draft.goal}
-            onChange={(v) => setDraft({ goal: v })}
-          />
+        {on("goal") && (
+          <div className={sub("goal")}>
+            <SingleChoice
+              title={t("q.goal")}
+              name="goal"
+              options={goalOptions}
+              value={draft.goal}
+              onChange={(v) => setDraft({ goal: v })}
+            />
+          </div>
         )}
 
         {step === "review" && (
@@ -539,6 +575,18 @@ function Survey() {
                 onClick={() => navigate({ to: "/suggestions" })}
               >
                 {t("survey.showSuggestions")}
+              </Button>
+            )}
+            {optionalScreens.includes(step) && (
+              <Button
+                variant="ghost"
+                size="touch"
+                onClick={() => {
+                  const n = list[index + 1];
+                  if (n) goto(n);
+                }}
+              >
+                {t("survey.skip")}
               </Button>
             )}
             {step !== "review" ? (
