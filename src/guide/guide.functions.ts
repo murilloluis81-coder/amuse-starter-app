@@ -8,14 +8,13 @@ import { z } from "zod";
 import { buildContext, extractiveAnswer, type GuideContext } from "./context";
 import { allArtworks, getCollection } from "@/data/catalogue";
 import { favouriteMatches, rankPrompt, RANK_SCHEMA, validateRanking } from "./personalize";
-import { askPrompt, explainPrompt, validateAnswer } from "./prompt";
+import { ANSWER_SCHEMA, ASK_ANSWER_SCHEMA, askPrompt, explainPrompt, validateAnswer } from "./prompt";
 
 export interface GuideReply {
   status: "answered" | "insufficient-evidence";
   text: string;
   sourceIds: string[];
-  /** model = Gemini answer checked against sources; extractive = database text, no AI. */
-  mode: "model" | "extractive";
+  mode: "model" | "historical-context" | "extractive";
   /** Set when a model was configured but could not be used for this reply. */
   fallback?: "rate-limit" | "error" | "invalid-output";
 }
@@ -37,18 +36,21 @@ async function withModel(
   ctx: GuideContext,
   prompt: string,
   fallback: () => GuideReply,
+  allowHistoricalContext = false,
 ): Promise<GuideReply> {
   const { geminiConfigured, generateJson } = await import("./gemini.server");
   if (!geminiConfigured()) return fallback();
   if (!allow()) return { ...fallback(), fallback: "rate-limit" };
   try {
-    const checked = validateAnswer(ctx, await generateJson(prompt));
+    const schema = allowHistoricalContext ? ASK_ANSWER_SCHEMA : ANSWER_SCHEMA;
+    const checked = validateAnswer(ctx, await generateJson(prompt, schema), allowHistoricalContext);
     if (!checked.ok) return { ...fallback(), fallback: "invalid-output" };
+    const isHistoricalContext = checked.status === "historical-context";
     return {
-      status: checked.status,
+      status: checked.status === "insufficient-evidence" ? "insufficient-evidence" : "answered",
       text: checked.text,
       sourceIds: checked.sourceIds,
-      mode: "model",
+      mode: isHistoricalContext ? "historical-context" : "model",
     };
   } catch (err) {
     console.error("[guide] model call failed:", err instanceof Error ? err.message : err);
@@ -90,11 +92,7 @@ export const askGuide = createServerFn({ method: "POST" })
           }
         : NOT_FOUND;
     };
-    return withModel(
-      ctx,
-      askPrompt(ctx, data.question, data.lang, data.knowledge, data.history ?? []),
-      fallback,
-    );
+    return withModel(ctx, askPrompt(ctx, data.question, data.lang, data.knowledge, data.history ?? []), fallback, true);
   });
 
 export const explainGuide = createServerFn({ method: "POST" })
