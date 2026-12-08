@@ -110,6 +110,7 @@ function Discover() {
                         image={c.image}
                         alt={c.image.alt ?? loc(c.title)}
                         className="mb-5 aspect-[16/9]"
+                        creditLinks={false}
                       />
                     )}
                     <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">

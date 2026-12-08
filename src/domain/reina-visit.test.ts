@@ -8,6 +8,7 @@ import {
   REINA_ID,
 } from "@/data/reina";
 import { madridArtworks, madridCollections } from "@/data/madrid";
+import { officialReinaImages } from "@/data/reina/images";
 import { reinaExhibitionStatus, reinaVisit, recommendReina } from "./reina-visit";
 import { defaultDraft } from "@/data/survey-config";
 
@@ -50,6 +51,27 @@ describe("Reina Sofía import", () => {
     expect(reinaData.artworks.find((a) => a.source_native_id === "AS00915")?.artist_id).toBe(
       "solana",
     );
+  });
+
+  it("keeps every official picture credit aligned with its catalogue artist", () => {
+    for (const row of reinaData.artworks) {
+      const image = officialReinaImages[row.source_native_id];
+      if (!image) continue;
+      const artist = reinaData.artists.find((entry) => entry.id === row.artist_id);
+      expect(image.credit).toContain(artist?.name);
+      expect(image.alt).toContain(artist?.name);
+    }
+  });
+
+  it("gives all 15 records an image and uses the official museum lead picture", () => {
+    const works = mergeReinaArtworks(madridArtworks).filter((a) => a.collectionId === REINA_ID);
+    expect(works.filter((a) => a.image)).toHaveLength(15);
+    expect(Object.keys(officialReinaImages)).toHaveLength(12);
+    expect(officialReinaImages["DE00050"]?.sourcePage).toBe(
+      "https://www.museoreinasofia.es/colecciones/obra/guernica",
+    );
+    expect(Object.values(officialReinaImages).every((image) => image.permissionStatus)).toBe(true);
+    expect(reinaCollection.image?.sourcePage).toBe("https://www.museoreinasofia.es/");
   });
 });
 

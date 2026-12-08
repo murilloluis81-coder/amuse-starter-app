@@ -402,7 +402,7 @@ export function ReinaSofiaPage() {
                     params={{ artworkId: artwork.id }}
                     className="block"
                   >
-                    <ArtworkImage artwork={artwork} className="aspect-square" />
+                    <ArtworkImage artwork={artwork} className="aspect-square" creditLinks={false} />
                   </Link>
                 )}
                 <h3 className="mt-3 text-[18px] leading-[1.25]">

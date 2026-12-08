@@ -6,3 +6,6 @@
 - [x] Apply Madrid opening, closure, last-admission and exit-time rules in survey recommendations.
 - [x] Add focused import, guide and boundary tests.
 - [x] Verify desktop/mobile flows, tests and build; update project documentation.
+- [x] Match and bundle the 12 official Reina Sofía artwork pictures with credits and alt text.
+- [x] Replace the museum lead picture with an official Reina Sofía website image.
+- [x] Verify every collection image, repeated import, tests and desktop/mobile layouts; update documentation.

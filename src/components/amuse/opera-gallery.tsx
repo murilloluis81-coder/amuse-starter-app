@@ -356,7 +356,7 @@ export function OperaGalleryPage() {
           {operaArtworks.map((a) => (
             <li key={a.id}>
               <Link to="/artworks/$artworkId" params={{ artworkId: a.id }} className="group block">
-                <ArtworkImage artwork={a} className="aspect-square" />
+                <ArtworkImage artwork={a} className="aspect-square" creditLinks={false} />
                 <h3 className="mt-3 text-[16px] leading-[1.25] group-hover:text-cobalt">
                   {loc(a.title)}
                 </h3>

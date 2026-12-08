@@ -10,11 +10,14 @@ export function SourceImage({
   alt,
   className,
   priority = false,
+  creditLinks = true,
 }: {
   image: ArtworkPhoto;
   alt: string;
   className?: string;
   priority?: boolean;
+  /** Disable nested links when the whole card already links to an artwork or collection. */
+  creditLinks?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const { t } = useT();
@@ -44,7 +47,7 @@ export function SourceImage({
         {image.licenceLabel && (
           <>
             {" · "}
-            {image.licenceUrl ? (
+            {image.licenceUrl && creditLinks ? (
               <a
                 href={image.licenceUrl}
                 target="_blank"
@@ -59,14 +62,18 @@ export function SourceImage({
           </>
         )}
         {" · "}
-        <a
-          href={image.sourcePage}
-          target="_blank"
-          rel="noreferrer"
-          className="underline underline-offset-2"
-        >
-          {t("image.originalTerms")}
-        </a>
+        {creditLinks ? (
+          <a
+            href={image.sourcePage}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2"
+          >
+            {t("image.originalTerms")}
+          </a>
+        ) : (
+          <span>{t("image.originalTerms")}</span>
+        )}
         {image.changes && <span className="mt-1 block">{image.changes}</span>}
       </figcaption>
     </figure>
