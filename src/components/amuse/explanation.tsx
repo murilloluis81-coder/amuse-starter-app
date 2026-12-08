@@ -9,18 +9,20 @@ import { SourcesSheet } from "./sources-sheet";
 
 type Kind = "simpler" | "deeper" | "translate";
 
-/** Shows how a generated text was produced: model (checked) or quoted database text. */
+/** Shows where the guide got its information. */
 export function GuideLabel({ reply }: { reply: QAResponse }) {
   const { t } = useT();
   if (reply.mode === "sample") return null;
   const text =
     reply.mode === "model"
       ? t("guide.model")
-      : reply.mode === "editorial"
-        ? t("guide.editorial")
-        : reply.fallback
-          ? t("guide.fallback")
-          : t("guide.extractive");
+      : reply.mode === "historical-context"
+        ? t(reply.sourceIds.length ? "guide.historicalSource" : "guide.historicalContext")
+        : reply.mode === "editorial"
+          ? t("guide.editorial")
+          : reply.fallback
+            ? t("guide.fallback")
+            : t("guide.extractive");
   return (
     <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-muted">
       <Sparkles aria-hidden className="size-3" /> {text}
@@ -35,9 +37,7 @@ export function GuideLabel({ reply }: { reply: QAResponse }) {
 export function Explanation({ artwork, knowledge }: { artwork: Artwork; knowledge: Knowledge }) {
   const { t, loc, lang } = useT();
   const real = !artwork.demo;
-  const [open, setOpen] = useState<Kind | null>(
-    real ? null : knowledge === "new" ? "simpler" : null,
-  );
+  const [open, setOpen] = useState<Kind | null>(real ? null : knowledge === "new" ? "simpler" : null);
   const [replies, setReplies] = useState<Partial<Record<Kind, QAResponse>>>({});
   const [loading, setLoading] = useState<Kind | null>(null);
   const [error, setError] = useState(false);
@@ -77,9 +77,7 @@ export function Explanation({ artwork, knowledge }: { artwork: Artwork; knowledg
       {open === "translate" && replies.translate?.status === "insufficient-evidence" && (
         <p className="mt-2 text-[14px] text-ink-muted">{replies.translate.answerText}</p>
       )}
-      {open === "translate" && replies.translate?.status === "answered" && (
-        <GuideLabel reply={replies.translate} />
-      )}
+      {open === "translate" && replies.translate?.status === "answered" && <GuideLabel reply={replies.translate} />}
       {needsTranslation && open !== "translate" && (
         <p className="mt-1 text-[13px] text-ink-muted">{t("guide.englishOnly")}</p>
       )}
@@ -99,9 +97,7 @@ export function Explanation({ artwork, knowledge }: { artwork: Artwork; knowledg
       </div>
 
       {open === "deeper" && !real && artwork.deeper && (
-        <p className="measure mt-2 text-[16px] leading-[1.5] text-ink-muted">
-          {loc(artwork.deeper)}
-        </p>
+        <p className="measure mt-2 text-[16px] leading-[1.5] text-ink-muted">{loc(artwork.deeper)}</p>
       )}
 
       {loading && (
@@ -122,10 +118,7 @@ export function Explanation({ artwork, knowledge }: { artwork: Artwork; knowledg
             <SourcesSheet
               sourceIds={generated.sourceIds}
               trigger={
-                <button
-                  type="button"
-                  className="mt-1 text-[13px] text-cobalt underline underline-offset-2"
-                >
+                <button type="button" className="mt-1 text-[13px] text-cobalt underline underline-offset-2">
                   {t("stop.sources")} · {generated.sourceIds.length}
                 </button>
               }
