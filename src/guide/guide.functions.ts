@@ -52,7 +52,7 @@ async function withModel(
   if (!allow()) return { ...fallback(), fallback: "rate-limit" };
   try {
     if (questionLanguage) {
-      let webAnswer: { text: string; research?: GuideWebResearch } | undefined;
+      let webAnswer: { text: string; research: GuideWebResearch | undefined } | undefined;
       if (tavilyConfigured()) {
         try {
           webAnswer = await researchWithTavily(prompt, questionLanguage);
