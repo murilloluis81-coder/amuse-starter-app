@@ -47,6 +47,7 @@ export function SourceImage({
       </div>
       {showCredit && (
         <figcaption className="mt-2 break-words px-5 text-[11px] leading-snug text-ink-muted md:px-0">
+          {image.caption && <>{image.caption} · </>}
           {image.credit}
           {image.licenceLabel && (
             <>

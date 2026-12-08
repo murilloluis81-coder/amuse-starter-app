@@ -13,17 +13,21 @@ import {
   REINA_ID,
   reinaSources,
 } from "@/data/reina";
+import { albarranSources, mergeAlbarranCollections } from "@/data/albarran";
 import type { Artwork, Collection, SourceDocument } from "@/domain/types";
 import { withVerifiedImages } from "@/data/madrid/images";
 import { lasMeninasSource } from "@/data/madrid/las-meninas";
 
 // Guided venues first, then discovery-only venues.
-export const allCollections: Collection[] = mergeOperaCollection(
-  mergeReinaCollection([
-    ...madridCollections.filter((c) => c.coverageLevel !== "discovery"),
-    ...madridCollections.filter((c) => c.coverageLevel === "discovery"),
-  ]),
+const albarran = mergeAlbarranCollections(
+  mergeOperaCollection(
+    mergeReinaCollection([
+      ...madridCollections.filter((c) => c.coverageLevel !== "discovery"),
+      ...madridCollections.filter((c) => c.coverageLevel === "discovery"),
+    ]),
+  ),
 );
+export const allCollections: Collection[] = albarran.collections;
 
 export const allArtworks: Artwork[] = withVerifiedImages([
   ...mergeReinaArtworks(madridArtworks).filter((a) => !operaArtworks.some((o) => o.id === a.id)),
@@ -36,12 +40,14 @@ export const allSources: SourceDocument[] = [
   ),
   ...operaSources,
   ...reinaSources,
+  ...albarranSources.filter((a) => !madridSources.some((m) => m.id === a.id)),
   lasMeninasSource,
 ];
 
 const artworkIndex = new Map(allArtworks.map((a) => [a.id, a]));
 /** Old Reina Sofía ID from the database still resolves to the merged venue. */
-export const canonicalVenueId = (id: string) => (id === LEGACY_REINA_ID ? REINA_ID : id);
+export const canonicalVenueId = (id: string) =>
+  id === LEGACY_REINA_ID ? REINA_ID : (albarran.legacyIds[id] ?? id);
 
 export const getArtwork = (id: string) => artworkIndex.get(id);
 export const getCollection = (id: string) =>

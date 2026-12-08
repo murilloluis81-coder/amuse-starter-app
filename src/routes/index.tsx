@@ -8,6 +8,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { Collection } from "@/domain/types";
 import { OPERA_ID } from "@/data/opera";
 import { REINA_ID } from "@/data/reina";
+import { isAlbarranId } from "@/data/albarran";
+import { cityLabel, DESTINATIONS, inDestination, resolveDestination } from "@/domain/destination";
 import { SourceImage } from "@/components/amuse/source-image";
 import { normalize } from "@/lib/text";
 import { useT } from "@/i18n/use-t";
@@ -47,15 +49,22 @@ function Discover() {
     open: openFold === k || (Boolean(q) && k !== "how"),
     onToggle: () => setOpenFold((cur) => (cur === k ? null : k)),
   });
-  const { state, hydrated } = useDemo();
+  const { state, hydrated, setDraft } = useDemo();
   const active = state.activeRouteId ? state.routes[state.activeRouteId] : undefined;
   const activeVenue = active ? catalogueService.getCollection(active.collectionId) : undefined;
   const q = normalize(query);
+  // Typing a destination (Maó, Mahón, Menorca, Madrid) switches the city instead of filtering text.
+  const typedCity = resolveDestination(query);
+  const destination = typedCity ?? resolveDestination(state.draft.destination) ?? "madrid";
   const matches = (c: Collection) =>
     !q ||
+    Boolean(typedCity) ||
     normalize(`${c.title.en} ${c.title.es} ${c.subtitle.en} ${c.venue?.address ?? ""}`).includes(q);
-  const all = catalogueService.listCollections().filter(matches);
-  const hasLookingGuides = (c: Collection) => c.id === OPERA_ID || c.id === REINA_ID;
+  const all = catalogueService
+    .listCollections()
+    .filter((c) => inDestination(c, destination) && matches(c));
+  const hasLookingGuides = (c: Collection) =>
+    c.id === OPERA_ID || c.id === REINA_ID || isAlbarranId(c.id);
   const guided = all.filter((c) => c.coverageLevel !== "discovery" || hasLookingGuides(c));
   const more = all.filter((c) => c.coverageLevel === "discovery" && !hasLookingGuides(c));
   const visible = showAll || q ? more : more.slice(0, PAGE);
@@ -133,7 +142,24 @@ function Discover() {
       </h2>
       <p className="mt-2 max-w-[640px] text-[15px] text-ink-muted">{t("discover.lead")}</p>
 
-      <div className="relative mt-8 max-w-md">
+      <div role="group" aria-label="Destination" className="mt-6 flex flex-wrap gap-2">
+        {DESTINATIONS.map((d) => (
+          <Button
+            key={d.id}
+            variant={destination === d.id ? "default" : "outline"}
+            size="touch-sm"
+            aria-pressed={destination === d.id}
+            onClick={() => {
+              setQuery("");
+              setDraft({ destination: d.id });
+            }}
+          >
+            {d.label}
+          </Button>
+        ))}
+      </div>
+
+      <div className="relative mt-4 max-w-md">
         <label htmlFor="discover-search" className="sr-only">
           {t("discover.search")}
         </label>
@@ -199,7 +225,9 @@ function Discover() {
                           className="ml-2 inline size-5 align-[-2px] text-ink-muted"
                         />
                       </h3>
-                      <p className="mt-1 text-[15px] text-ink-muted">{loc(c.subtitle)} · Madrid</p>
+                      <p className="mt-1 text-[15px] text-ink-muted">
+                        {loc(c.subtitle)} · {cityLabel(c)}
+                      </p>
                       <p className="mt-3 line-clamp-3 max-w-[560px] text-[16px]">
                         {loc(c.description)}
                       </p>
@@ -208,11 +236,15 @@ function Discover() {
                           ? lang === "es"
                             ? "Visitas autoguiadas · 15 o 30 minutos"
                             : "Self-guided looking visits · 15 or 30 minutes"
-                          : c.id === REINA_ID
+                          : isAlbarranId(c.id)
                             ? lang === "es"
-                              ? "Guías de colección · 30–90 minutos"
-                              : "Collection looking guides · 30–90 minutes"
-                            : t("museum.guidedWorks", { n: works.length })}
+                              ? "Visitas autoguiadas · 15 o 30 minutos"
+                              : "Self-guided looking visits · 15 or 30 minutes"
+                            : c.id === REINA_ID
+                              ? lang === "es"
+                                ? "Guías de colección · 30–90 minutos"
+                                : "Collection looking guides · 30–90 minutes"
+                              : t("museum.guidedWorks", { n: works.length })}
                       </p>
                     </Link>
                   </li>

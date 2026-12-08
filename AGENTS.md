@@ -54,3 +54,8 @@ use the editor.
 ## AI recommendations and Home dropdowns
 - Visit-plan artwork ranking calls the Lovable AI Gateway in `src/guide/gateway.server.ts` with interests and available minutes; the model only reorders server-built candidates and the planner still enforces time, so AI can never break the budget.
 - Home sections are one-open-at-a-time `PaintFold` dropdowns from `paint.tsx`, reusing the tab brush at panel scale; keeps decoration in one place.
+
+## Albarrán Bourdais and destinations
+- Keep Albarrán Bourdais records in `src/data/albarran`; `mergeAlbarranCollections` matches by stable ID or city+street address and reports legacy IDs to `canonicalVenueId`, so reimports never duplicate and old links resolve.
+- Session-fit, exhibition-status and Maó no-auto-recommend rules live in `src/domain/albarran-visit.ts` with tests; a guide must fit inside one published session.
+- Destination (city) filtering lives only in `src/domain/destination.ts` (`Collection.city`, `SurveyDraft.destination`, absent = Madrid); Discovery, venue picker and suggestions all use it.

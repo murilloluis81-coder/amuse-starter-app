@@ -27,6 +27,8 @@ export interface Museum {
 export interface Collection {
   id: string;
   museumId: string;
+  /** Destination city ID (e.g. madrid, mao); absent means Madrid. */
+  city?: string;
   title: Localized;
   subtitle: Localized;
   description: Localized;
@@ -64,6 +66,8 @@ export interface ArtworkPhoto {
   sourcePage: string;
   /** Supplied accessible description; never inferred from the artwork title. */
   alt?: string;
+  /** Supplied literal caption, shown before the credit. */
+  caption?: string;
   licenceLabel?: string;
   licenceUrl?: string;
   permissionStatus?: string;
@@ -253,6 +257,8 @@ export type Exploration = "depth" | "balanced" | "broad" | "unexpected" | "none"
 export interface SurveyDraft {
   branch: SurveyBranch | null;
   venueId: string | null;
+  /** Destination being browsed (madrid, mao); absent means Madrid. */
+  destination?: string | null;
   /** Requested local date/time in Madrid; absent means visiting now. */
   visitDate?: string | null;
   visitTime?: string | null;

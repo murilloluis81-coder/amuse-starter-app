@@ -12,6 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { OPERA_ID } from "@/data/opera";
 import { REINA_ID } from "@/data/reina";
+import { isAlbarranId } from "@/data/albarran";
+import { cityLabel, inDestination, resolveDestination } from "@/domain/destination";
 import {
   explorationOptions,
   goalOptions,
@@ -43,9 +45,7 @@ import { useDemo } from "@/state/demo-store";
 import { PlanEntry } from "@/components/amuse/plan-entry";
 
 export const Route = createFileRoute("/plan")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { branch?: SurveyBranch; step?: StepId } => {
+  validateSearch: (search: Record<string, unknown>): { branch?: SurveyBranch; step?: StepId } => {
     // No step = the planning entry screen ("Do you already know…?").
     if (search["step"] === undefined && search["branch"] === undefined) return {};
     const branch: SurveyBranch = search["branch"] === "help" ? "help" : "known";
@@ -698,25 +698,23 @@ function SingleChoice({
 
 function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: () => void }) {
   const { t, loc } = useT();
+  const { state } = useDemo();
   const [query, setQuery] = useState("");
   const q = normalize(query);
-  const all = catalogueService.listCollections();
+  // Same city filter as Discovery: only venues in the destination being browsed.
+  const typedCity = resolveDestination(query);
+  const destination = typedCity ?? state.draft.destination;
+  const all = catalogueService.listCollections().filter((c) => inDestination(c, destination));
+  const looking = (c: (typeof all)[number]) =>
+    c.id === OPERA_ID || c.id === REINA_ID || isAlbarranId(c.id);
   const match = (c: (typeof all)[number]) =>
-    !q || normalize(`${c.title.en} ${c.title.es}`).includes(q);
+    !q || Boolean(typedCity) || normalize(`${c.title.en} ${c.title.es}`).includes(q);
   // Guided venues always listed; discovery-only venues appear when searching, so the visitor
   // learns a missing museum exists but isn't guided yet (DESIGN_SYSTEM §8.2).
   const results = [
-    ...all.filter(
-      (c) =>
-        (c.coverageLevel !== "discovery" || c.id === OPERA_ID || c.id === REINA_ID) && match(c),
-    ),
+    ...all.filter((c) => (c.coverageLevel !== "discovery" || looking(c)) && match(c)),
     ...(q
-      ? all
-          .filter(
-            (c) =>
-              c.coverageLevel === "discovery" && c.id !== OPERA_ID && c.id !== REINA_ID && match(c),
-          )
-          .slice(0, 8)
+      ? all.filter((c) => c.coverageLevel === "discovery" && !looking(c) && match(c)).slice(0, 8)
       : []),
   ];
 
@@ -750,14 +748,13 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
       ) : (
         <div className="mt-4 border-t border-line">
           {results.map((c) => {
-            const guided =
-              c.coverageLevel !== "discovery" || c.id === OPERA_ID || c.id === REINA_ID;
+            const guided = c.coverageLevel !== "discovery" || looking(c);
             return (
               <SelectRow
                 key={c.id}
                 icon={<Landmark />}
                 title={loc(c.title)}
-                hint={guided ? `${loc(c.subtitle)} · Madrid` : t("venue.discoveryNote")}
+                hint={guided ? `${loc(c.subtitle)} · ${cityLabel(c)}` : t("venue.discoveryNote")}
                 meta={
                   <span className="mt-1 block text-[13px] text-ink-muted">{venueLabel(c, t)}</span>
                 }

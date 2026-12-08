@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, MapPinOff, SearchX } from "lucide-react";
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { OperaGalleryPage } from "@/components/amuse/opera-gallery";
 import { OPERA_ID } from "@/data/opera";
+import { isAlbarranId } from "@/data/albarran";
+import { AlbarranGalleryPage } from "@/components/amuse/albarran-gallery";
 import { REINA_ID } from "@/data/reina";
 import { ReinaSofiaPage } from "@/components/amuse/reina-sofia";
 import { DataBadge } from "@/components/amuse/app-shell";
@@ -46,6 +48,8 @@ function MuseumPage() {
   const collection = catalogueService.getCollection(collectionId);
 
   if (collectionId === OPERA_ID) return <OperaGalleryPage />;
+  if (collection && isAlbarranId(collection.id))
+    return <AlbarranGalleryPage key={collection.id} venueId={collection.id} />;
   if (collectionId === REINA_ID || collection?.id === REINA_ID) return <ReinaSofiaPage />;
 
   if (!collection) {
@@ -55,10 +59,7 @@ function MuseumPage() {
           icon={<SearchX />}
           title={t("museum.notFound")}
           action={
-            <Link
-              to="/"
-              className={buttonVariants({ variant: "outline", size: "touch-sm" })}
-            >
+            <Link to="/" className={buttonVariants({ variant: "outline", size: "touch-sm" })}>
               {t("nav.discover")}
             </Link>
           }

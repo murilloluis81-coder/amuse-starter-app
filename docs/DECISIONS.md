@@ -75,3 +75,6 @@ For later changes record date, who confirmed, affected requirements, migration/t
 - Paint wipe, corner splash, launch reveal and walkthrough are Passes 2–3, not built yet.
 
 - 2026-12-08: Pass 2 — tab changes play a ~1 s decorative paint wipe (direction follows tab order, newest change restarts it, skipped with reduced motion); each main tab shows a small decorative corner splash.
+
+## 2026-12-08 — Albarrán Bourdais Madrid and Maó
+- Imported the supplied research pack as two separate gallery venues. Added a destination choice (Madrid / Menorca; Maó and Mahón also recognised) used by Discovery, the venue picker and suggestions. Guides must fit in one opening session; Maó is never auto-recommended until opening is confirmed. Area photos re-hosted unchanged with their credits and licences; exhibition imagery is linked to the gallery site.

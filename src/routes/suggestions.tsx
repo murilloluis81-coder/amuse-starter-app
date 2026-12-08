@@ -10,6 +10,9 @@ import { OPERA_ID } from "@/data/opera";
 import { REINA_ID } from "@/data/reina";
 import { recommendOpera } from "@/domain/opera-visit";
 import { recommendReina } from "@/domain/reina-visit";
+import { AB_MADRID_ID } from "@/data/albarran";
+import { recommendAlbarran } from "@/domain/albarran-visit";
+import { cityLabel, inDestination } from "@/domain/destination";
 import { SourceImage } from "@/components/amuse/source-image";
 import { useBuildVisit } from "@/features/use-build-visit";
 import { useT } from "@/i18n/use-t";
@@ -46,7 +49,7 @@ function Suggestions() {
   const { phase, build } = useBuildVisit();
   const draft = state.draft;
   const prefs = toPreferences(draft);
-  const all = catalogueService.listCollections();
+  const all = catalogueService.listCollections().filter((c) => inDestination(c, draft.destination));
   // Rank guided venues by how many of their works match the visitor's themes (catalogue
   // tags only); ties keep catalogue order. Discovery-only venues are never "best fit".
   const guided = all.filter((c) => c.coverageLevel !== "discovery" || c.id === REINA_ID);
@@ -61,7 +64,10 @@ function Suggestions() {
   const reinaQuickVisit = recommendReina(draft);
   const opera = all.find((c) => c.id === OPERA_ID);
   const reina = all.find((c) => c.id === REINA_ID);
+  const abVisit = recommendAlbarran(AB_MADRID_ID, draft);
+  const abMadrid = all.find((c) => c.id === AB_MADRID_ID);
   const ranked = [
+    ...(abVisit && abMadrid ? [abMadrid] : []),
     ...(quickVisit && opera ? [opera] : []),
     ...(reinaQuickVisit && reina ? [reina] : []),
     ...[...guided]
@@ -112,7 +118,9 @@ function Suggestions() {
           <h2 id="best-title" className="mt-1 text-[24px] leading-[1.2] md:text-[30px]">
             {loc(best.title)}
           </h2>
-          <p className="text-[15px] text-ink-muted">{loc(best.subtitle)} · Madrid</p>
+          <p className="text-[15px] text-ink-muted">
+            {loc(best.subtitle)} · {cityLabel(best)}
+          </p>
 
           {best.id === OPERA_ID && quickVisit?.guide && (
             <div className="mt-4 border border-line p-4">
@@ -142,6 +150,26 @@ function Suggestions() {
                 {state.lang === "es"
                   ? "Confirma las obras expuestas al llegar"
                   : "Confirm what’s on display when you arrive"}
+              </p>
+            </div>
+          )}
+
+          {best.id === AB_MADRID_ID && abVisit?.guide && (
+            <div className="mt-4 border border-line p-4">
+              <h3 className="text-[17px]">
+                {state.lang === "es" ? "Visita breve a la galería" : "Quick gallery visit"}
+              </h3>
+              <p className="mt-1">
+                {abVisit.guide.title} · {abVisit.guide.duration_minutes}{" "}
+                {state.lang === "es" ? "minutos" : "minutes"}
+              </p>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                {abVisit.date}
+                {abVisit.time ? ` · ${abVisit.time} Europe/Madrid` : ""} ·{" "}
+                {state.lang === "es" ? "Tramo" : "Session"} {abVisit.session?.join("–")} ·{" "}
+                {state.lang === "es"
+                  ? "Tiempo dentro de la galería; desplazamiento aparte."
+                  : "Time inside the venue; travel is separate."}
               </p>
             </div>
           )}

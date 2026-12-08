@@ -1,0 +1,985 @@
+{
+  "version": "1.0",
+  "language": "en",
+  "checked_on": "2026-12-08",
+  "coverage": {
+    "venues": 2,
+    "exhibitions": 4,
+    "individual_artworks": 1,
+    "editorial_features_and_series": 7,
+    "visit_guides": 5,
+    "remote_area_images": 2,
+    "full_inventory": false,
+    "live_installation_status_verified": false
+  },
+  "organisations": [
+    {
+      "id": "albarran-bourdais",
+      "name": "Albarrán Bourdais",
+      "official_url": "https://albarran-bourdais.com/",
+      "source_ids": [
+        "ab-about"
+      ]
+    }
+  ],
+  "venues": [
+    {
+      "id": "madrid-albarran-bourdais",
+      "name": "Albarrán Bourdais Madrid",
+      "type": "gallery",
+      "organisation_id": "albarran-bourdais",
+      "aliases": [
+        "Albarrán Bourdais",
+        "Albarran Bourdais Madrid"
+      ],
+      "city_id": "madrid",
+      "city": "Madrid",
+      "region": "Community of Madrid",
+      "country_code": "ES",
+      "timezone": "Europe/Madrid",
+      "address": {
+        "street": "Calle del Barquillo, 13",
+        "postal_code": "28004",
+        "city": "Madrid",
+        "country": "Spain"
+      },
+      "description": "A contemporary art gallery occupying two floors of a former workshop in the Justicia neighbourhood.",
+      "official_url": "https://albarran-bourdais.com/contact/",
+      "programming_url": "https://albarran-bourdais.com/exhibitions/",
+      "phone": "+34611555693",
+      "email": "info@albarran-bourdais.com",
+      "directions_url": "https://www.google.com/maps/search/?api=1&query=Albarr%C3%A1n+Bourdais+Madrid%2C+Calle+del+Barquillo%2C+13%2C+28004+Madrid",
+      "weekly_hours": {
+        "monday": [],
+        "tuesday": [
+          [
+            "10:30",
+            "19:00"
+          ]
+        ],
+        "wednesday": [
+          [
+            "10:30",
+            "19:00"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:30",
+            "19:00"
+          ]
+        ],
+        "friday": [
+          [
+            "10:30",
+            "19:00"
+          ]
+        ],
+        "saturday": [
+          [
+            "11:00",
+            "14:00"
+          ]
+        ],
+        "sunday": []
+      },
+      "hours_checked_on": "2026-12-08",
+      "hours_note": "Published weekly hours. Confirm holidays and special closures with the gallery.",
+      "holiday_policy": "check_directly_with_gallery",
+      "admission": {
+        "price": null,
+        "booking_required": null,
+        "wheelchair_access_verified": null,
+        "verify_url": "https://albarran-bourdais.com/contact/"
+      },
+      "partnership_status": "none",
+      "source_ids": [
+        "ab-contact",
+        "ab-about",
+        "ab-city-madrid",
+        "ab-holiday-madrid"
+      ],
+      "image": {
+        "asset_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Calle_del_Barquillo_%28Madrid%29_01.jpg/960px-Calle_del_Barquillo_%28Madrid%29_01.jpg",
+        "width": 960,
+        "height": 1440,
+        "caption": "Calle del Barquillo, Madrid",
+        "alt": "An urban streetscape on Calle del Barquillo in Madrid.",
+        "credit": "Luis García / Wikimedia Commons",
+        "licence_label": "CC BY-SA 3.0 ES",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/es/",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Calle_del_Barquillo_(Madrid)_01.jpg",
+        "source_ids": [
+          "ab-image-madrid"
+        ],
+        "subject_type": "area_context_photo",
+        "is_gallery_exterior": false,
+        "changes": "Wikimedia Commons thumbnail. No edits by amuse."
+      },
+      "requested_surfaces": [
+        "discovery",
+        "known_venue_picker",
+        "guided_collection_guide",
+        "survey_recommendations"
+      ],
+      "editorial_theme_tags": [
+        "contemporary_art",
+        "sculpture",
+        "installation",
+        "materials"
+      ],
+      "metro": [
+        {
+          "station": "Chueca",
+          "lines": [
+            "5"
+          ]
+        },
+        {
+          "station": "Banco de España",
+          "lines": [
+            "2"
+          ]
+        }
+      ],
+      "published_programme_at_check": "dated_exhibition_listed",
+      "dates_requiring_direct_check": [
+        "2026-12-08",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-31",
+        "2027-01-01",
+        "2027-01-06"
+      ]
+    },
+    {
+      "id": "mao-albarran-bourdais",
+      "name": "Albarrán Bourdais Menorca",
+      "type": "gallery",
+      "organisation_id": "albarran-bourdais",
+      "aliases": [
+        "Albarrán Bourdais Maó",
+        "Albarrán Bourdais Mahón",
+        "Albarran Bourdais Menorca"
+      ],
+      "city_id": "mao",
+      "city": "Maó",
+      "region": "Menorca, Balearic Islands",
+      "country_code": "ES",
+      "timezone": "Europe/Madrid",
+      "address": {
+        "street": "Costa de’n Deià, 51",
+        "postal_code": "07702",
+        "city": "Maó",
+        "country": "Spain"
+      },
+      "description": "A contemporary art gallery in a historic town house opposite the Teatre Principal de Maó.",
+      "official_url": "https://albarran-bourdais.com/contact/",
+      "programming_url": "https://albarran-bourdais.com/exhibitions/",
+      "phone": "+34611555693",
+      "email": "info@albarran-bourdais.com",
+      "directions_url": "https://www.google.com/maps/search/?api=1&query=Albarr%C3%A1n+Bourdais+Menorca%2C+Costa+de%E2%80%99n+Dei%C3%A0%2C+51%2C+07702+Ma%C3%B3",
+      "weekly_hours": {
+        "monday": [],
+        "tuesday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "18:00",
+            "21:00"
+          ]
+        ],
+        "wednesday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "18:00",
+            "21:00"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "18:00",
+            "21:00"
+          ]
+        ],
+        "friday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "18:00",
+            "21:00"
+          ]
+        ],
+        "saturday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "18:00",
+            "21:00"
+          ]
+        ],
+        "sunday": []
+      },
+      "hours_checked_on": "2026-12-08",
+      "hours_note": "The gallery lists split hours. Confirm opening dates and seasonal or holiday exceptions directly before making a visit plan.",
+      "holiday_policy": "check_directly_with_gallery",
+      "admission": {
+        "price": null,
+        "booking_required": null,
+        "wheelchair_access_verified": null,
+        "verify_url": "https://albarran-bourdais.com/contact/"
+      },
+      "partnership_status": "none",
+      "source_ids": [
+        "ab-contact",
+        "ab-about",
+        "ab-tourism-mao"
+      ],
+      "image": {
+        "asset_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Teatreprincipaldemao.jpg/960px-Teatreprincipaldemao.jpg",
+        "width": 960,
+        "height": 1280,
+        "caption": "Teatre Principal de Maó, opposite the gallery",
+        "alt": "The exterior of the Teatre Principal opera house in Maó.",
+        "credit": "Gabino Bolívar Subirats / Wikimedia Commons",
+        "licence_label": "CC BY-SA 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Teatreprincipaldemao.jpg",
+        "source_ids": [
+          "ab-image-mao"
+        ],
+        "subject_type": "area_context_photo",
+        "is_gallery_exterior": false,
+        "changes": "Wikimedia Commons thumbnail. No edits by amuse."
+      },
+      "requested_surfaces": [
+        "discovery",
+        "known_venue_picker",
+        "guided_collection_guide",
+        "survey_recommendations"
+      ],
+      "editorial_theme_tags": [
+        "contemporary_art",
+        "sculpture",
+        "installation",
+        "materials"
+      ],
+      "published_programme_at_check": "no_current_exhibition_verified",
+      "require_confirmed_opening_for_automatic_visit_recommendation": true
+    }
+  ],
+  "exhibitions": [
+    {
+      "id": "ab-madrid-comte-2026",
+      "venue_id": "madrid-albarran-bourdais",
+      "artist_ids": [
+        "claudia-comte"
+      ],
+      "title": "What does it mean to live a Finite, Fragile Life in an Infinite Eternal Universe",
+      "starts_on": "2026-10-31",
+      "ends_on": "2026-12-31",
+      "date_status": "derive_from_visit_date",
+      "official_url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+      "context": "Carrara marble sculptures based on flowers share the gallery with a floor installation. The exhibition uses this pairing to compare the brief life of a flower with the age of the stone.",
+      "interest_tags": [
+        "sculpture",
+        "installation",
+        "materials",
+        "contemporary_art"
+      ],
+      "source_ids": [
+        "ab-madrid-comte-2026-source",
+        "ab-galeries-madrid"
+      ],
+      "notes": null,
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+        "permission_status": "not_cleared_for_app"
+      }
+    },
+    {
+      "id": "ab-mao-heroes-2026",
+      "venue_id": "mao-albarran-bourdais",
+      "artist_ids": [
+        "marco-castillo"
+      ],
+      "title": "Héroes Arcaicos",
+      "starts_on": "2026-06-04",
+      "ends_on": "2026-10-03",
+      "date_status": "derive_from_visit_date",
+      "official_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "context": "Drawings, reliefs and video reconsider the visual language of Cuba’s revolutionary era through its design and imagery.",
+      "interest_tags": [
+        "history",
+        "drawing",
+        "video",
+        "materials"
+      ],
+      "source_ids": [
+        "ab-mao-heroes-2026-source",
+        "ab-index",
+        "ab-heroes-opening",
+        "ab-heroes-later-date"
+      ],
+      "notes": "Archive only. The detailed exhibition page and later coverage list 3 October. The gallery index lists 29 August. Both dates have passed.",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+        "permission_status": "not_cleared_for_app"
+      }
+    },
+    {
+      "id": "ab-madrid-vega-2026",
+      "venue_id": "madrid-albarran-bourdais",
+      "artist_ids": [
+        "simon-vega"
+      ],
+      "title": "Tiempos Cíclicos / Futuros Pasados",
+      "starts_on": "2026-09-10",
+      "ends_on": "2026-10-19",
+      "date_status": "derive_from_visit_date",
+      "official_url": "https://albarran-bourdais.com/exhibition/tiempos-ciclicos-futuros-pasados/",
+      "context": "Vega makes new sculptural monuments using contemporary materials and symbols, drawing on the forms of Mesoamerican stelae and zoomorphs.",
+      "interest_tags": [
+        "installation",
+        "sculpture",
+        "history",
+        "materials"
+      ],
+      "source_ids": [
+        "ab-madrid-vega-2026-source",
+        "ab-index"
+      ],
+      "notes": null,
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/tiempos-ciclicos-futuros-pasados/",
+        "permission_status": "not_cleared_for_app"
+      }
+    },
+    {
+      "id": "ab-mao-varini-2024",
+      "venue_id": "mao-albarran-bourdais",
+      "artist_ids": [
+        "felice-varini"
+      ],
+      "title": "Opening of our new space in Menorca",
+      "starts_on": "2024-07-06",
+      "ends_on": "2024-10-26",
+      "date_status": "derive_from_visit_date",
+      "official_url": "https://albarran-bourdais.com/exhibition/opening-of-our-new-space-in-menorca/",
+      "context": "The gallery inaugurated its Maó location with a presentation by Felice Varini, whose work uses the built setting to change what becomes visible from different positions.",
+      "interest_tags": [
+        "abstract_geometric",
+        "installation",
+        "architecture"
+      ],
+      "source_ids": [
+        "ab-mao-varini-2024-source",
+        "ab-index",
+        "ab-tourism-mao"
+      ],
+      "notes": null,
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/opening-of-our-new-space-in-menorca/",
+        "permission_status": "not_cleared_for_app"
+      }
+    }
+  ],
+  "artists": [
+    {
+      "id": "claudia-comte",
+      "name": "Claudia Comte",
+      "context": "Swiss artist working across sculpture and installation, often using organic shapes and repeated patterns.",
+      "source_ids": [
+        "ab-artist-claudia-comte"
+      ]
+    },
+    {
+      "id": "marco-castillo",
+      "name": "Marco A. Castillo",
+      "context": "Cuban artist working with design histories, drawing, sculpture and moving image.",
+      "source_ids": [
+        "ab-artist-marco-castillo"
+      ]
+    },
+    {
+      "id": "simon-vega",
+      "name": "Simón Vega",
+      "context": "Salvadoran artist whose sculpture and installations connect contemporary objects to historical monuments and speculative futures.",
+      "source_ids": [
+        "ab-artist-simon-vega"
+      ]
+    },
+    {
+      "id": "felice-varini",
+      "name": "Felice Varini",
+      "context": "Swiss artist whose geometric paintings use architecture and depend on where the viewer stands.",
+      "source_ids": [
+        "ab-artist-felice-varini"
+      ]
+    }
+  ],
+  "artworks": [
+    {
+      "id": "ab-castillo-generation",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": "ab-mao-heroes-2026",
+      "artist_id": "marco-castillo",
+      "title": "Generation",
+      "record_kind": "individual_artwork",
+      "medium": "Single-channel 2K video",
+      "context": "The video was made in connection with La Casa del Decorador and offers a moving-image counterpart to the drawings and reliefs.",
+      "looking_prompt": "As you watch, note how a repeated or fading image changes what you remember.",
+      "source_ids": [
+        "ab-mao-heroes-2026-source",
+        "ab-generation"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      },
+      "date_display": "2019",
+      "duration_seconds": 405
+    }
+  ],
+  "exhibition_features": [
+    {
+      "id": "ab-comte-marble-flowers",
+      "venue_id": "madrid-albarran-bourdais",
+      "exhibition_id": "ab-madrid-comte-2026",
+      "artist_id": "claudia-comte",
+      "title": "Carrara marble flower sculptures",
+      "record_kind": "editorial_work_group",
+      "medium": "Carrara marble",
+      "context": "The gallery describes both small and monumental flower forms, including works standing freely and others emerging from walls.",
+      "looking_prompt": "Compare a sculpture’s outline with the way its volume or shadow changes as you move.",
+      "source_ids": [
+        "ab-madrid-comte-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    },
+    {
+      "id": "ab-comte-floor-installation",
+      "venue_id": "madrid-albarran-bourdais",
+      "exhibition_id": "ab-madrid-comte-2026",
+      "artist_id": "claudia-comte",
+      "title": "Swamp-pattern floor installation",
+      "record_kind": "editorial_installation_feature",
+      "medium": null,
+      "context": "A continuous floor pattern links parts of the gallery and changes how the sculptures relate to the space around them.",
+      "looking_prompt": "Look from an allowed path and notice where the pattern changes your sense of scale or direction.",
+      "source_ids": [
+        "ab-madrid-comte-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    },
+    {
+      "id": "ab-castillo-a-los-heroes",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": "ab-mao-heroes-2026",
+      "artist_id": "marco-castillo",
+      "title": "A los Héroes",
+      "record_kind": "artist_series",
+      "medium": "Drawings",
+      "context": "Castillo reworks the conventions of revolutionary portraiture and refers to the Pop imagery of Raúl Martínez.",
+      "looking_prompt": "Compare what remains recognisable in a portrait with what has been deliberately distorted.",
+      "source_ids": [
+        "ab-mao-heroes-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    },
+    {
+      "id": "ab-castillo-petaloides",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": "ab-mao-heroes-2026",
+      "artist_id": "marco-castillo",
+      "title": "Petaloides",
+      "record_kind": "artist_series",
+      "medium": "Drawings and reliefs represented in the exhibition",
+      "context": "The series is shown alongside Wakamba in an exploration of motifs that have circulated through the construction of national identity.",
+      "looking_prompt": "Follow one shape across the surface and notice when it reads as a symbol.",
+      "source_ids": [
+        "ab-mao-heroes-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    },
+    {
+      "id": "ab-castillo-wakamba",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": "ab-mao-heroes-2026",
+      "artist_id": "marco-castillo",
+      "title": "Wakamba",
+      "record_kind": "artist_series",
+      "medium": "Drawings and reliefs represented in the exhibition",
+      "context": "The gallery situates this series alongside Petaloides and describes both as engaging with Indigenous and Afro-Cuban visual references.",
+      "looking_prompt": "Compare a repeated shape with a break in the pattern.",
+      "source_ids": [
+        "ab-mao-heroes-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    },
+    {
+      "id": "ab-castillo-paper-reliefs",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": "ab-mao-heroes-2026",
+      "artist_id": "marco-castillo",
+      "title": "Layered paper reliefs",
+      "record_kind": "editorial_work_group",
+      "medium": "Hand-cut paper layers",
+      "context": "Castillo draws on political posters and uses layers of paper to transform their printed format into a relief.",
+      "looking_prompt": "Notice where the edge of the paper begins to read as volume.",
+      "source_ids": [
+        "ab-mao-heroes-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    },
+    {
+      "id": "ab-vega-futuros-pasados",
+      "venue_id": "madrid-albarran-bourdais",
+      "exhibition_id": "ab-madrid-vega-2026",
+      "artist_id": "simon-vega",
+      "title": "Futuros Pasados",
+      "record_kind": "artist_series",
+      "medium": "Metal, found materials, lighting and plants",
+      "context": "Vega refers to ancient monumental forms while incorporating materials and symbols from contemporary life.",
+      "looking_prompt": "Choose a recognisable present-day detail and see how it changes the effect of the monument.",
+      "source_ids": [
+        "ab-madrid-vega-2026-source"
+      ],
+      "official_url": "https://albarran-bourdais.com/exhibition/tiempos-ciclicos-futuros-pasados/",
+      "image": {
+        "asset_url": null,
+        "view_on_source_url": "https://albarran-bourdais.com/exhibition/tiempos-ciclicos-futuros-pasados/",
+        "permission_status": "not_cleared_for_app"
+      },
+      "display": {
+        "live_verified": false,
+        "route_eligible": false,
+        "status": "listed_in_exhibition_description"
+      }
+    }
+  ],
+  "visit_guides": [
+    {
+      "id": "ab-guide-madrid-15",
+      "venue_id": "madrid-albarran-bourdais",
+      "exhibition_id": null,
+      "title": "A quick look at the Madrid gallery",
+      "duration_minutes": 15,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 3,
+          "instruction": "Choose one work in the current display.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 8,
+          "instruction": "Compare its surface and outline from two allowed positions.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 4,
+          "instruction": "Notice what the surrounding room adds to the work.",
+          "feature_ids": []
+        }
+      ],
+      "source_ids": [
+        "ab-contact"
+      ]
+    },
+    {
+      "id": "ab-guide-comte-15",
+      "venue_id": "madrid-albarran-bourdais",
+      "exhibition_id": "ab-madrid-comte-2026",
+      "title": "A flower made of stone",
+      "duration_minutes": 15,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 3,
+          "instruction": "Enter and choose an accessible part of the exhibition.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 8,
+          "instruction": "Look at a marble form and compare the weight of the material with the lightness of its shape.",
+          "feature_ids": [
+            "ab-comte-marble-flowers"
+          ]
+        },
+        {
+          "minutes": 4,
+          "instruction": "Notice how the floor pattern affects the space around the work.",
+          "feature_ids": [
+            "ab-comte-floor-installation"
+          ]
+        }
+      ],
+      "source_ids": [
+        "ab-madrid-comte-2026-source"
+      ]
+    },
+    {
+      "id": "ab-guide-comte-30",
+      "venue_id": "madrid-albarran-bourdais",
+      "exhibition_id": "ab-madrid-comte-2026",
+      "title": "Marble, pattern and time",
+      "duration_minutes": 30,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 5,
+          "instruction": "Use the gallery’s current directions and choose the areas available to you.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 9,
+          "instruction": "Compare two marble forms at different scales, where both are available.",
+          "feature_ids": [
+            "ab-comte-marble-flowers"
+          ]
+        },
+        {
+          "minutes": 9,
+          "instruction": "Follow the floor pattern from permitted viewing areas and notice when it becomes foreground or background.",
+          "feature_ids": [
+            "ab-comte-floor-installation"
+          ]
+        },
+        {
+          "minutes": 7,
+          "instruction": "Return to one piece and consider which feels more temporary, the form or the material.",
+          "feature_ids": [
+            "ab-comte-marble-flowers"
+          ]
+        }
+      ],
+      "source_ids": [
+        "ab-madrid-comte-2026-source"
+      ]
+    },
+    {
+      "id": "ab-guide-mao-15",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": null,
+      "title": "One work in Maó",
+      "duration_minutes": 15,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 3,
+          "instruction": "Choose an available work in the current gallery display.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 8,
+          "instruction": "Look at how the work relates to a window, wall or passage in the building.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 4,
+          "instruction": "Choose a detail that would feel different in another room.",
+          "feature_ids": []
+        }
+      ],
+      "source_ids": [
+        "ab-contact"
+      ]
+    },
+    {
+      "id": "ab-guide-mao-30",
+      "venue_id": "mao-albarran-bourdais",
+      "exhibition_id": null,
+      "title": "Art and architecture in Maó",
+      "duration_minutes": 30,
+      "duration_kind": "amuse_editorial_inside_venue_estimate",
+      "guide_type": "self_guided_looking_plan",
+      "steps": [
+        {
+          "minutes": 5,
+          "instruction": "Ask which spaces are open and start in one accessible room.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 10,
+          "instruction": "Look at one work in relation to its setting and light.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 10,
+          "instruction": "Choose a second work or view the first from another place. Compare how your attention shifts.",
+          "feature_ids": []
+        },
+        {
+          "minutes": 5,
+          "instruction": "Keep one detail that connected the exhibition with the building.",
+          "feature_ids": []
+        }
+      ],
+      "source_ids": [
+        "ab-contact"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ab-contact",
+      "title": "Albarrán Bourdais contact and regular hours",
+      "url": "https://albarran-bourdais.com/contact/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-about",
+      "title": "Albarrán Bourdais gallery and locations",
+      "url": "https://albarran-bourdais.com/about/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-programme",
+      "title": "Gallery exhibition index",
+      "url": "https://albarran-bourdais.com/exhibitions/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-index",
+      "title": "Gallery homepage and archive date index",
+      "url": "https://albarran-bourdais.com/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-city-madrid",
+      "title": "Madrid City Council gallery listing",
+      "url": "https://www.madrid.es/portales/munimadrid/es/Inicio/Cultura-ocio-y-deporte/Publicaciones/Galeria-de-arte-Albarran-Bourdais/?vgnextchannel=f9e2f073808fe410VgnVCM2000000c205a0aRCRD&vgnextoid=ee56be30cbdf7710VgnVCM1000001d4a900aRCRD",
+      "source_type": "municipal_visitor_directory",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-tourism-mao",
+      "title": "Balearic Islands tourism gallery listing",
+      "url": "https://www.illesbalears.travel/index.php/en/menorca/art-gallery-albarran-bourdais",
+      "source_type": "official_tourism",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-galeries-madrid",
+      "title": "ArteMadrid programme",
+      "url": "https://www.artemadrid.com/en/agenda/",
+      "source_type": "gallery_association",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-holiday-madrid",
+      "title": "Madrid public holiday calendar 2026",
+      "url": "https://diario.madrid.es/blog/2026/01/04/calendario-laboral-2026-todos-los-dias-festivos-en-la-ciudad-de-madrid/",
+      "source_type": "municipal_calendar",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-generation",
+      "title": "Marco A. Castillo portfolio, Generation listing",
+      "url": "https://nararoesler.art/usr/library/documents/main/nara-roesler_marco-castillo_portfolio_en.pdf#page=43",
+      "source_type": "representing_gallery_portfolio",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-heroes-opening",
+      "title": "Maó opening report for Héroes Arcaicos",
+      "url": "https://menorcaaldia.com/articulo/sociedad/fotos-albarran-bourdais-presenta-en-mao-heroes-arcaicos-de-marco-a-castillo",
+      "source_type": "local_reporting",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-heroes-later-date",
+      "title": "Héroes Arcaicos later published end date",
+      "url": "https://es.artealdia.com/Galerias/LOS-DIBUJOS-DE-MARCO-A.-CASTILLO-COMO-REVISION-DE-LA-UTOPIA-REVOLUCIONARIA",
+      "source_type": "publication",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-image-madrid",
+      "title": "Calle del Barquillo, Madrid",
+      "url": "https://commons.wikimedia.org/wiki/File:Calle_del_Barquillo_(Madrid)_01.jpg",
+      "source_type": "commons_image_licence_record",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-image-mao",
+      "title": "Teatre Principal de Maó, opposite the gallery",
+      "url": "https://commons.wikimedia.org/wiki/File:Teatreprincipaldemao.jpg",
+      "source_type": "commons_image_licence_record",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-artist-claudia-comte",
+      "title": "Claudia Comte",
+      "url": "https://albarran-bourdais.com/artist/claudia-comte/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-artist-marco-castillo",
+      "title": "Marco A. Castillo",
+      "url": "https://albarran-bourdais.com/artist/marco-castillo/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-artist-simon-vega",
+      "title": "Simón Vega",
+      "url": "https://albarran-bourdais.com/exhibition/tiempos-ciclicos-futuros-pasados/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-artist-felice-varini",
+      "title": "Felice Varini",
+      "url": "https://albarran-bourdais.com/exhibition/opening-of-our-new-space-in-menorca/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-madrid-comte-2026-source",
+      "title": "What does it mean to live a Finite, Fragile Life in an Infinite Eternal Universe",
+      "url": "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-mao-heroes-2026-source",
+      "title": "Héroes Arcaicos",
+      "url": "https://albarran-bourdais.com/exhibition/heroes-arcaicos/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-madrid-vega-2026-source",
+      "title": "Tiempos Cíclicos / Futuros Pasados",
+      "url": "https://albarran-bourdais.com/exhibition/tiempos-ciclicos-futuros-pasados/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    },
+    {
+      "id": "ab-mao-varini-2024-source",
+      "title": "Opening of our new space in Menorca",
+      "url": "https://albarran-bourdais.com/exhibition/opening-of-our-new-space-in-menorca/",
+      "source_type": "official_gallery",
+      "checked_on": "2026-12-08"
+    }
+  ],
+  "recommendation_rules": {
+    "use_existing_city_filter": true,
+    "require_matching_city_for_recommendations": true,
+    "mao_city_aliases": [
+      "Maó",
+      "Mahón",
+      "Menorca"
+    ],
+    "honour_known_venue_choice": true,
+    "budget_input": "timeMinutes",
+    "minutes_inside_only": true,
+    "short_visit_badge": "Quick gallery visit",
+    "short_visit_budget_min_minutes": 15,
+    "short_visit_budget_max_minutes": 45,
+    "require_guide_to_fit_in_one_published_session": true,
+    "prefer_longest_fitting_guide": true,
+    "prefer_exhibition_specific_guide_if_active": true,
+    "date_status_uses_venue_timezone": true,
+    "exhibition_dates_inclusive": true,
+    "archive_never_recommended_as_current": true,
+    "holiday_or_uncertain_visit_copy": "Confirm opening with the gallery before visiting.",
+    "no_verified_current_exhibition_copy": "Check what’s on with the gallery.",
+    "photo_rule": "Use the licensed area photos for venue cards with their literal captions. Use the gallery source links for exhibition imagery until reuse is documented."
+  }
+}
