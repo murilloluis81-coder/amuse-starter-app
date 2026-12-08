@@ -20,7 +20,11 @@ const GUIDE_LABELS = {
 export function GuideLabel({ reply }: { reply: QAResponse }) {
   const { t } = useT();
   const mode = reply.mode ?? "extractive";
-  if (mode === "sample") return null;
+  if (
+    mode === "sample" ||
+    (mode === "extractive" && reply.status === "insufficient-evidence" && !reply.sourceIds.length)
+  )
+    return null;
   const label =
     mode === "historical-context"
       ? reply.sourceIds.length
