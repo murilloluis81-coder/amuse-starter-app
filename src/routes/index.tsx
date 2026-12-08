@@ -1,121 +1,238 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Plus, Users } from "lucide-react";
+import { ArrowRight, Plus, Search } from "lucide-react";
+import { useState } from "react";
 
-import { FeedPost } from "@/components/amuse/feed-post";
-import { DemoBadge } from "@/components/amuse/app-shell";
-import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
+import { DataBadge } from "@/components/amuse/app-shell";
+import { Page } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { samplePost } from "@/data/demo/feed";
+import type { Collection } from "@/domain/types";
+import { OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
+import { SourceImage } from "@/components/amuse/source-image";
+import { normalize } from "@/lib/text";
 import { useT } from "@/i18n/use-t";
-import { cn } from "@/lib/utils";
+import { venueLabel } from "@/i18n/venue-label";
 import { catalogueService } from "@/services";
+import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo-store";
+import { Tour } from "@/components/amuse/tour";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "amuse — Friends' museum visits" },
-      {
-        name: "description",
-        content: "See friends' museum visits and plan your own in Madrid (design preview).",
-      },
-      { property: "og:title", content: "amuse — Friends' museum visits" },
+      { title: "amuse — Plan your museum visit in Madrid" },
+      { name: "description", content: "Madrid museums and guided visits in amuse." },
+      { property: "og:title", content: "amuse — Plan your museum visit in Madrid" },
       {
         property: "og:description",
-        content: "A museum companion built around friends' visits (design preview).",
+        content: "Explore Madrid museums, galleries and self-guided visits.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => (
-    <HydrationGate>
-      <Feed />
-    </HydrationGate>
-  ),
+  component: Discover,
 });
 
-/** Home: friends' visits. No social backend in Phase 0, so only a labelled sample post. */
-function Feed() {
-  const { t, loc } = useT();
-  const { state, setShowSampleFeed } = useDemo();
-  const museum = catalogueService.getCollection(samplePost.collectionId);
+const PAGE = 20;
+
+function Discover() {
+  const { t, loc, lang } = useT();
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [tour, setTour] = useState(false);
+  const { state, hydrated } = useDemo();
   const active = state.activeRouteId ? state.routes[state.activeRouteId] : undefined;
   const activeVenue = active ? catalogueService.getCollection(active.collectionId) : undefined;
-  const showPost = state.showSampleFeed && state.following.includes(samplePost.authorId);
+  const q = normalize(query);
+  const matches = (c: Collection) =>
+    !q ||
+    normalize(`${c.title.en} ${c.title.es} ${c.subtitle.en} ${c.venue?.address ?? ""}`).includes(q);
+  const all = catalogueService.listCollections().filter(matches);
+  const hasLookingGuides = (c: Collection) => c.id === OPERA_ID || c.id === REINA_ID;
+  const guided = all.filter((c) => c.coverageLevel !== "discovery" || hasLookingGuides(c));
+  const more = all.filter((c) => c.coverageLevel === "discovery" && !hasLookingGuides(c));
+  const visible = showAll || q ? more : more.slice(0, PAGE);
 
   return (
-    <Page className="max-w-[680px] pt-5 md:pt-10">
-      <Link to="/plan" className={cn(buttonVariants({ size: "touch" }), "w-full bg-ink text-canvas hover:bg-ink/90 sm:w-auto")}>
-        <Plus aria-hidden /> {t("feed.plan")}
-      </Link>
-
-      {active && (
-        <section aria-labelledby="active-title" className="mt-6 border-y border-line py-5">
-          <h2 id="active-title" className="text-[20px] leading-[1.25]">
-            {t("start.active")}
-          </h2>
-          {activeVenue && (
-            <p className="mt-1 text-[15px] text-ink-muted">{loc(activeVenue.title)}</p>
-          )}
+    <Page className="pt-6 md:pt-10">
+      <section id="welcome" aria-labelledby="welcome-title" className="max-w-[640px] pr-16 md:pr-0">
+        <h1 id="welcome-title" className="text-[32px] leading-[1.12] md:text-[44px]">
+          {t("home.title")}
+        </h1>
+        <p className="mt-3 text-[16px] text-ink-muted md:text-[17px]">{t("home.lead")}</p>
+      </section>
+      <div className="mt-6 flex max-w-[640px] flex-col gap-3 sm:flex-row sm:items-center">
+        <Link
+          to="/plan"
+          className={cn(buttonVariants({ size: "touch" }), "w-full bg-ink text-canvas hover:bg-ink/90 sm:w-auto")}
+        >
+          <Plus aria-hidden /> {t("feed.plan")}
+        </Link>
+        <a href="#browse" className="min-h-11 content-center text-center text-[15px] font-medium underline underline-offset-4 sm:text-left">
+          {t("home.browse")}
+        </a>
+      </div>
+      {hydrated && active && (
+        <div className="mt-4 flex max-w-[640px] items-center justify-between gap-3 rounded-[6px] border border-ink px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-[15px] font-bold">{t("home.resumeNote")}</p>
+            {activeVenue && <p className="truncate text-[14px] text-ink-muted">{loc(activeVenue.title)}</p>}
+          </div>
           <Link
             to="/routes/$routeId"
             params={{ routeId: active.id }}
-            className={buttonVariants({ variant: "outline", size: "touch-sm", className: "mt-4" })}
+            className={buttonVariants({ variant: "outline", size: "touch-sm", className: "shrink-0" })}
           >
             {t("feed.resume")} <ArrowRight aria-hidden />
           </Link>
+        </div>
+      )}
+      <section aria-labelledby="how-title" className="mt-8 max-w-[640px] border-y border-line py-5">
+        <h2 id="how-title" className="text-[18px] font-bold">{t("home.how")}</h2>
+        <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+          {(["home.step1", "home.step2", "home.step3"] as const).map((k, n) => (
+            <li key={k} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-[15px]">
+              <span aria-hidden className="grid size-6 place-items-center rounded-full bg-ink text-[13px] font-bold text-canvas">
+                {n + 1}
+              </span>
+              <span className="min-w-0">{t(k)}</span>
+            </li>
+          ))}
+        </ol>
+        <Button variant="link" className="mt-2 h-11 px-0" onClick={() => setTour(true)}>
+          {t("home.tour")}
+        </Button>
+      </section>
+      <Tour open={tour} onClose={() => setTour(false)} />
+
+      <h2 id="browse" className="mt-10 scroll-mt-20 text-[24px] leading-[1.2] md:text-[30px]">
+        {t("discover.title")}
+      </h2>
+      <p className="mt-2 max-w-[640px] text-[15px] text-ink-muted">{t("discover.lead")}</p>
+
+      <div className="relative mt-8 max-w-md">
+        <label htmlFor="discover-search" className="sr-only">
+          {t("discover.search")}
+        </label>
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-muted"
+        />
+        <input
+          id="discover-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("discover.search")}
+          className="h-12 w-full rounded-[6px] border border-control-line bg-canvas pl-10 pr-3 text-[16px]"
+        />
+      </div>
+
+      {all.length === 0 && (
+        <div className="mt-10">
+          <p className="text-ink-muted">{t("discover.empty")}</p>
+          <Button variant="outline" size="touch-sm" className="mt-3" onClick={() => setQuery("")}>
+            {t("discover.clear")}
+          </Button>
+        </div>
+      )}
+
+      {guided.length > 0 && (
+        <section aria-labelledby="guided-title" className="mt-10">
+          <h2 id="guided-title" className="text-[20px] leading-[1.2] md:text-[24px]">
+            {t("discover.guided")}
+          </h2>
+          <ul className="mt-5 grid gap-x-8 border-t border-line md:grid-cols-2">
+            {guided.map((c) => {
+              const works = catalogueService
+                .listArtworks(c.id)
+                .filter((a) => a.displayStatus !== "unavailable");
+              return (
+                <li key={c.id} className="border-b border-line">
+                  <Link
+                    to="/collections/$collectionId"
+                    params={{ collectionId: c.id }}
+                    className="group block py-6"
+                  >
+                    {c.image && (
+                      <SourceImage
+                        image={c.image}
+                        alt={c.image.alt ?? loc(c.title)}
+                        className="mb-5 aspect-[16/9]"
+                        creditLinks={false}
+                      />
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                      <span>{venueLabel(c, t)}</span>
+                      <DataBadge status={c.dataStatus} />
+                    </div>
+                    <h3 className="mt-2 text-[24px] leading-[1.2] md:text-[28px]">
+                      <span className="group-hover:text-cobalt">{loc(c.title)}</span>
+                      <ArrowRight
+                        aria-hidden
+                        className="ml-2 inline size-5 align-[-2px] text-ink-muted"
+                      />
+                    </h3>
+                    <p className="mt-1 text-[15px] text-ink-muted">{loc(c.subtitle)} · Madrid</p>
+                    <p className="mt-3 line-clamp-3 max-w-[560px] text-[16px]">
+                      {loc(c.description)}
+                    </p>
+                    <p className="mt-3 text-[14px] font-medium">
+                      {c.id === OPERA_ID
+                        ? lang === "es"
+                          ? "Visitas autoguiadas · 15 o 30 minutos"
+                          : "Self-guided looking visits · 15 or 30 minutes"
+                        : c.id === REINA_ID
+                          ? lang === "es"
+                            ? "Guías de colección · 30–90 minutos"
+                            : "Collection looking guides · 30–90 minutes"
+                          : t("museum.guidedWorks", { n: works.length })}
+                    </p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
-      <h1 className="mt-8 text-[32px] leading-[1.12] md:text-[44px]">{t("feed.title")}</h1>
-
-      {showPost ? (
-        <div className="mt-6">
-          <FeedPost
-            post={{
-              id: samplePost.id,
-              author: samplePost.author,
-              initials: samplePost.initials,
-              date: samplePost.date,
-              audience: samplePost.audience,
-              title: loc(samplePost.title),
-              museum: `${museum ? loc(museum.title) : ""} · Madrid`,
-              coverArtworkId: samplePost.coverArtworkId,
-              stats: [
-                {
-                  value: t("common.minutes", { n: samplePost.durationMinutes }),
-                  label: t("review.duration"),
-                },
-                { value: String(samplePost.worksExplored), label: t("review.works") },
-              ],
-              caption: loc(samplePost.caption),
-              artworkIds: samplePost.artworkIds,
-              sample: true,
-            }}
-          />
-          <Button variant="link" className="mt-4 h-11 px-0" onClick={() => setShowSampleFeed(false)}>
-            {t("feed.hideSample")}
-          </Button>
-        </div>
-      ) : (
-        <StateMessage
-          icon={<Users />}
-          title={t("feed.empty.title")}
-          body={t("feed.empty.body")}
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <Link to="/friends" className={buttonVariants({ variant: "outline", size: "touch" })}>
-                {t("nav.friends")}
-              </Link>
-              {!state.showSampleFeed && (
-                <Button variant="ghost" size="touch" onClick={() => setShowSampleFeed(true)}>
-                  {t("feed.showSample")} <DemoBadge />
-                </Button>
-              )}
-            </div>
-          }
-        />
+      {more.length > 0 && (
+        <section aria-labelledby="more-title" className="mt-14">
+          <h2 id="more-title" className="text-[24px] leading-[1.2] md:text-[30px]">
+            {t("discover.more")}
+          </h2>
+          <p className="mt-2 max-w-[640px] text-[14px] text-ink-muted">{t("discover.moreNote")}</p>
+          <ul className="mt-4 grid gap-x-8 border-t border-line md:grid-cols-2">
+            {visible.map((c) => (
+              <li key={c.id} className="border-b border-line">
+                <Link
+                  to="/collections/$collectionId"
+                  params={{ collectionId: c.id }}
+                  className="group block py-4"
+                >
+                  <p className="text-[17px] font-bold leading-[1.3] group-hover:text-cobalt">
+                    {loc(c.title)}
+                  </p>
+                  <p className="text-[14px] text-ink-muted">
+                    {loc(c.subtitle)}
+                    {c.venue?.address ? ` · ${c.venue.address}` : ""}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {!showAll && !q && more.length > PAGE && (
+            <Button
+              variant="outline"
+              size="touch-sm"
+              className="mt-5"
+              onClick={() => setShowAll(true)}
+            >
+              {t("discover.showAll", { n: more.length })}
+            </Button>
+          )}
+        </section>
       )}
     </Page>
   );

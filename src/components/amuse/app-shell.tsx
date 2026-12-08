@@ -11,6 +11,7 @@ import { useDemo } from "@/state/demo-store";
 import { DemoMenu } from "./demo-menu";
 import { LanguageSwitch } from "./language-switch";
 import { CornerSplash, PaintWipe } from "./paint";
+import { LaunchReveal } from "./launch-reveal";
 
 /** Supplied painted wordmark; min 120px visible width (docs/DESIGN_SYSTEM.md §2). */
 export function Logo({ className }: { className?: string }) {
@@ -45,8 +46,8 @@ export function DataBadge({ status }: { status: "demo" | "unreviewed" | "reviewe
 function useNavItems() {
   const { t } = useT();
   return [
-    { to: "/", label: t("nav.feed"), icon: Newspaper },
-    { to: "/discover", label: t("nav.discover"), icon: Compass },
+    { to: "/", label: t("nav.discover"), icon: Compass },
+    { to: "/feed", label: t("nav.feed"), icon: Newspaper },
     { to: "/plan", label: t("nav.plan"), icon: Plus, primary: true },
     { to: "/friends", label: t("nav.friends"), icon: Users },
     { to: "/profile", label: t("nav.profile"), icon: User },
@@ -103,7 +104,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             to="/"
             className="flex shrink-0 items-center py-2"
-            aria-label="amuse — Feed"
+            aria-label={t("home.label")}
+            onClick={(e) => {
+              // Already Home: back to the welcome section, no wipe or launch reveal.
+              if (pathname !== "/") return;
+              e.preventDefault();
+              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            }}
           >
             <Logo />
           </Link>
@@ -201,6 +209,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
       )}
+      <LaunchReveal />
       <Toaster position="top-center" />
     </div>
   );

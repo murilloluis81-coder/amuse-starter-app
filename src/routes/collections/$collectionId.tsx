@@ -56,7 +56,7 @@ function MuseumPage() {
           title={t("museum.notFound")}
           action={
             <Link
-              to="/discover"
+              to="/"
               className={buttonVariants({ variant: "outline", size: "touch-sm" })}
             >
               {t("nav.discover")}
@@ -99,7 +99,7 @@ function MuseumPage() {
   return (
     <Page>
       <Link
-        to="/discover"
+        to="/"
         className="inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-muted hover:text-ink"
       >
         <ArrowLeft aria-hidden className="size-4" /> {t("nav.discover")}

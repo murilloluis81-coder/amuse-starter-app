@@ -82,7 +82,7 @@ function Profile() {
               body={t("profile.empty.body")}
               action={
                 <>
-                  <Link to="/discover" className={buttonVariants({ size: "touch" })}>
+                  <Link to="/" className={buttonVariants({ size: "touch" })}>
                     {t("profile.empty.cta")}
                   </Link>
                   <Button variant="ghost" size="touch" onClick={loadSampleJourney}>

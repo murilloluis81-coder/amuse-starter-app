@@ -4,8 +4,8 @@ import { TAB_PATHS, type TabPath } from "@/lib/tab-swipe";
 
 /** Paint pairs per tab; decorative only. */
 export const TAB_PAINT: Record<TabPath, [string, string]> = {
-  "/": ["#2b4bd8", "#f0a33a"],
-  "/discover": ["#1f3fc9", "#f26b5b"],
+  "/feed": ["#2b4bd8", "#f0a33a"],
+  "/": ["#1f3fc9", "#f26b5b"],
   "/plan": ["#c8237a", "#e8b23a"],
   "/friends": ["#1f8a70", "#f26b5b"],
   "/profile": ["#6b3fc9", "#e8b23a"],

@@ -67,7 +67,7 @@ export function OperaGalleryPage() {
   return (
     <Page>
       <Link
-        to="/discover"
+        to="/"
         className="inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-muted"
       >
         <ArrowLeft aria-hidden className="size-4" />

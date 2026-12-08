@@ -1,11 +1,11 @@
 /** Main tabs in bottom-bar order; swipes and the paint wipe follow this order. */
-export const TAB_PATHS = ["/", "/discover", "/plan", "/friends", "/profile"] as const;
+export const TAB_PATHS = ["/", "/feed", "/plan", "/friends", "/profile"] as const;
 export type TabPath = (typeof TAB_PATHS)[number];
 
 /** Which main tab a path belongs to (null for focused or unrelated screens). */
 export function tabOf(pathname: string): TabPath | null {
-  if (pathname === "/" || pathname.startsWith("/feed")) return "/";
-  if (pathname.startsWith("/discover") || pathname.startsWith("/collections")) return "/discover";
+  if (pathname === "/" || pathname.startsWith("/discover") || pathname.startsWith("/collections")) return "/";
+  if (pathname.startsWith("/feed")) return "/feed";
   if (pathname === "/plan" || pathname.startsWith("/suggestions")) return "/plan";
   if (pathname.startsWith("/friends")) return "/friends";
   if (pathname.startsWith("/profile") || pathname.startsWith("/visits")) return "/profile";

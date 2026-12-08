@@ -47,4 +47,6 @@ use the editor.
 ## Main navigation
 - Tab order and path→tab mapping live only in `src/lib/tab-swipe.ts`; shell, swipes and future transitions read it so they never disagree.
 - `/plan` without search params is the shared planning entry; never reintroduce a second survey entry at `/`.
+- `/` is Discover-as-Home (welcome, How it works, museum browsing); Feed lives at `/feed` and `/discover` redirects to `/`, so old links keep working.
+- Launch reveal (`launch-reveal.tsx`) runs once per session and only when the session starts on `/`; the tour (`tour.tsx`) is read-only so it never alters survey or visit state.
 - Tab paint colours, wipe and corner splash live in `src/components/amuse/paint.tsx`, triggered only from AppShell on main-tab changes; keeps decoration in one place.
