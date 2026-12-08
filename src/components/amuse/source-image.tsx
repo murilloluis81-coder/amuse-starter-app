@@ -12,6 +12,10 @@ export function SourceImage({
   priority = false,
   creditLinks = true,
   showCredit = true,
+  fit = "contain",
+  focal,
+  frameClassName,
+  captionClassName,
 }: {
   image: ArtworkPhoto;
   alt: string;
@@ -21,12 +25,17 @@ export function SourceImage({
   creditLinks?: boolean;
   /** Thumbnails omit the caption; the credit stays on the full-size image. */
   showCredit?: boolean;
+  /** "cover" fills the frame edge to edge, cropped around `focal`. */
+  fit?: "contain" | "cover";
+  focal?: string;
+  frameClassName?: string;
+  captionClassName?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const { t } = useT();
   return (
     <figure className={cn("flex flex-col", className)}>
-      <div className="relative min-h-0 flex-1 bg-frame">
+      <div className={cn("relative min-h-0 flex-1 bg-frame", frameClassName)}>
         {failed ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink-muted">
             <ImageOff aria-hidden className="size-6" />
@@ -41,12 +50,21 @@ export function SourceImage({
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             onError={() => setFailed(true)}
-            className="absolute inset-0 size-full object-contain"
+            style={focal ? { objectPosition: focal } : undefined}
+            className={cn(
+              "absolute inset-0 size-full",
+              fit === "cover" ? "object-cover" : "object-contain",
+            )}
           />
         )}
       </div>
       {showCredit && (
-        <figcaption className="mt-2 break-words px-5 text-[11px] leading-snug text-ink-muted md:px-0">
+        <figcaption
+          className={cn(
+            "mt-2 break-words px-5 text-[11px] leading-snug text-ink-muted md:px-0",
+            captionClassName,
+          )}
+        >
           {image.caption && <>{image.caption} · </>}
           {image.credit}
           {image.licenceLabel && (

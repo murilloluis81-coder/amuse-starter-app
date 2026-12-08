@@ -59,3 +59,6 @@ use the editor.
 - Keep Albarrán Bourdais records in `src/data/albarran`; `mergeAlbarranCollections` matches by stable ID or city+street address and reports legacy IDs to `canonicalVenueId`, so reimports never duplicate and old links resolve.
 - Session-fit, exhibition-status and Maó no-auto-recommend rules live in `src/domain/albarran-visit.ts` with tests; a guide must fit inside one published session.
 - Destination (city) filtering lives only in `src/domain/destination.ts` (`Collection.city`, `SurveyDraft.destination`, absent = Madrid); Discovery, venue picker and suggestions all use it.
+
+## Discover guided-visit covers
+- Cover image + focal point per collection lives in `src/data/discover-covers.ts` (`coverFor`), falling back to the collection's own image, then a neutral frame; keeps card imagery consistent and credited.

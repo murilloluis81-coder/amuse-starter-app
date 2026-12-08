@@ -11,6 +11,7 @@ import { REINA_ID } from "@/data/reina";
 import { isAlbarranId } from "@/data/albarran";
 import { cityLabel, DESTINATIONS, inDestination, resolveDestination } from "@/domain/destination";
 import { SourceImage } from "@/components/amuse/source-image";
+import { coverFor } from "@/data/discover-covers";
 import { normalize } from "@/lib/text";
 import { useT } from "@/i18n/use-t";
 import { venueLabel } from "@/i18n/venue-label";
@@ -194,58 +195,65 @@ function Discover() {
             meta={guided.length}
             {...fold("guided")}
           >
-            <ul className="grid gap-x-8 border-t border-line md:grid-cols-2">
+            <ul className="grid gap-5 pt-2 md:grid-cols-2 md:gap-6">
               {guided.map((c) => {
                 const works = catalogueService
                   .listArtworks(c.id)
                   .filter((a) => a.displayStatus !== "unavailable");
+                const cover = coverFor(c);
                 return (
-                  <li key={c.id} className="border-b border-line">
+                  <li key={c.id}>
                     <Link
                       to="/collections/$collectionId"
                       params={{ collectionId: c.id }}
-                      className="group block py-6"
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas"
                     >
-                      {c.image && (
+                      {cover ? (
                         <SourceImage
-                          image={c.image}
-                          alt={c.image.alt ?? loc(c.title)}
-                          className="mb-5 aspect-[16/9]"
+                          image={cover.image}
+                          alt={cover.image.alt ?? loc(c.title)}
+                          fit="cover"
+                          focal={cover.focal}
+                          className="w-full"
+                          frameClassName="aspect-[16/9] w-full flex-none"
+                          captionClassName="px-4 md:px-5"
                           creditLinks={false}
                         />
+                      ) : (
+                        <div aria-hidden className="aspect-[16/9] w-full bg-frame" />
                       )}
-                      <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-                        <span>{venueLabel(c, t)}</span>
-                        <DataBadge status={c.dataStatus} />
-                      </div>
-                      <h3 className="mt-2 text-[24px] leading-[1.2] md:text-[28px]">
-                        <span className="group-hover:text-cobalt">{loc(c.title)}</span>
-                        <ArrowRight
-                          aria-hidden
-                          className="ml-2 inline size-5 align-[-2px] text-ink-muted"
-                        />
-                      </h3>
-                      <p className="mt-1 text-[15px] text-ink-muted">
-                        {loc(c.subtitle)} · {cityLabel(c)}
-                      </p>
-                      <p className="mt-3 line-clamp-3 max-w-[560px] text-[16px]">
-                        {loc(c.description)}
-                      </p>
-                      <p className="mt-3 text-[14px] font-medium">
-                        {c.id === OPERA_ID
-                          ? lang === "es"
-                            ? "Visitas autoguiadas · 15 o 30 minutos"
-                            : "Self-guided looking visits · 15 or 30 minutes"
-                          : isAlbarranId(c.id)
+                      <div className="flex flex-1 flex-col px-4 pb-4 pt-3 md:px-5">
+                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                          <span>{venueLabel(c, t)}</span>
+                          <DataBadge status={c.dataStatus} />
+                        </div>
+                        <h3 className="mt-1 text-[22px] leading-[1.2] md:text-[24px]">
+                          <span className="group-hover:text-cobalt">{loc(c.title)}</span>
+                          <ArrowRight
+                            aria-hidden
+                            className="ml-2 inline size-5 align-[-2px] text-ink-muted"
+                          />
+                        </h3>
+                        <p className="mt-1 text-[15px] text-ink-muted">
+                          {loc(c.subtitle)} · {cityLabel(c)}
+                        </p>
+                        <p className="mt-2 line-clamp-2 text-[15px]">{loc(c.description)}</p>
+                        <p className="mt-2 text-[14px] font-medium">
+                          {c.id === OPERA_ID
                             ? lang === "es"
                               ? "Visitas autoguiadas · 15 o 30 minutos"
                               : "Self-guided looking visits · 15 or 30 minutes"
-                            : c.id === REINA_ID
+                            : isAlbarranId(c.id)
                               ? lang === "es"
-                                ? "Guías de colección · 30–90 minutos"
-                                : "Collection looking guides · 30–90 minutes"
-                              : t("museum.guidedWorks", { n: works.length })}
-                      </p>
+                                ? "Visitas autoguiadas · 15 o 30 minutos"
+                                : "Self-guided looking visits · 15 or 30 minutes"
+                              : c.id === REINA_ID
+                                ? lang === "es"
+                                  ? "Guías de colección · 30–90 minutos"
+                                  : "Collection looking guides · 30–90 minutes"
+                                : t("museum.guidedWorks", { n: works.length })}
+                        </p>
+                      </div>
                     </Link>
                   </li>
                 );
