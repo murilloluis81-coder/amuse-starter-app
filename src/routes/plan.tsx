@@ -11,6 +11,7 @@ import {
 } from "@/components/amuse/ui";
 import { Button } from "@/components/ui/button";
 import { OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
 import {
   explorationOptions,
   goalOptions,
@@ -647,10 +648,16 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
   // Guided venues always listed; discovery-only venues appear when searching, so the visitor
   // learns a missing museum exists but isn't guided yet (DESIGN_SYSTEM §8.2).
   const results = [
-    ...all.filter((c) => (c.coverageLevel !== "discovery" || c.id === OPERA_ID) && match(c)),
+    ...all.filter(
+      (c) =>
+        (c.coverageLevel !== "discovery" || c.id === OPERA_ID || c.id === REINA_ID) && match(c),
+    ),
     ...(q
       ? all
-          .filter((c) => c.coverageLevel === "discovery" && c.id !== OPERA_ID && match(c))
+          .filter(
+            (c) =>
+              c.coverageLevel === "discovery" && c.id !== OPERA_ID && c.id !== REINA_ID && match(c),
+          )
           .slice(0, 8)
       : []),
   ];
@@ -685,7 +692,8 @@ function VenueStep({ onPick, onHelp }: { onPick: (id: string) => void; onHelp: (
       ) : (
         <div className="mt-4 border-t border-line">
           {results.map((c) => {
-            const guided = c.coverageLevel !== "discovery" || c.id === OPERA_ID;
+            const guided =
+              c.coverageLevel !== "discovery" || c.id === OPERA_ID || c.id === REINA_ID;
             return (
               <SelectRow
                 key={c.id}

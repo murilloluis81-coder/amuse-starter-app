@@ -38,6 +38,8 @@ export interface Collection {
   dataStatus: DataStatus;
   /** Practical visitor information for real venues (from the team database). */
   venue?: VenueInfo;
+  /** Licensed venue photograph used on discovery and collection cards. */
+  image?: ArtworkPhoto;
 }
 
 export interface VenueInfo {
@@ -60,6 +62,12 @@ export interface ArtworkPhoto {
   height: number;
   credit: string;
   sourcePage: string;
+  /** Supplied accessible description; never inferred from the artwork title. */
+  alt?: string;
+  licenceLabel?: string;
+  licenceUrl?: string;
+  permissionStatus?: string;
+  changes?: string;
 }
 
 export interface Artwork {
@@ -99,6 +107,12 @@ export interface Artwork {
   genre?: string | null;
   /** Official page for the work, when the database lists one. */
   url?: string | null;
+  /** Stable museum registration number, used for idempotent source imports. */
+  registrationNumber?: string;
+  /** Museum viewer/page to use when no licensed image is bundled. */
+  viewOnMuseumUrl?: string | null;
+  /** Catalogue records excluded from all automatic visit suggestions. */
+  catalogueOnly?: boolean;
 }
 
 export interface Room {

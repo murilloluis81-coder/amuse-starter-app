@@ -24,6 +24,13 @@ import {
 } from "@/data/madrid";
 import { interestOptions } from "@/data/quiz-config";
 import { mergeOperaCollection, operaArtworks, operaSources } from "@/data/opera";
+import {
+  LEGACY_REINA_ID,
+  mergeReinaArtworks,
+  mergeReinaCollection,
+  REINA_ID,
+  reinaSources,
+} from "@/data/reina";
 import { planRoute, replaceStop, shortenRemaining, type RouteCatalogue } from "@/domain/route";
 import type { Lang, QAResponse } from "@/domain/types";
 import { askGuide, explainGuide, type GuideReply } from "@/guide/guide.functions";
@@ -40,27 +47,36 @@ const demoCatalogue: RouteCatalogue = {
 };
 
 // Real guided venues first, then the demo collection, then discovery-only venues.
-const allCollections = mergeOperaCollection([
+const mergedMadridCollections = mergeReinaCollection([
   ...madridCollections.filter((c) => c.coverageLevel !== "discovery"),
   ...demoCollections,
   ...madridCollections.filter((c) => c.coverageLevel === "discovery"),
 ]);
+const allCollections = mergeOperaCollection(mergedMadridCollections);
+const mergedMadridArtworks = mergeReinaArtworks(madridArtworks);
 const allArtworks = [
-  ...madridArtworks.filter((a) => !operaArtworks.some((o) => o.id === a.id)),
+  ...mergedMadridArtworks.filter((a) => !operaArtworks.some((o) => o.id === a.id)),
   ...operaArtworks,
   ...demoArtworks,
 ];
 const artworkById = new Map(allArtworks.map((a) => [a.id, a]));
 const allSources = [
-  ...madridSources.filter((s) => !operaSources.some((o) => o.id === s.id)),
+  ...madridSources.filter(
+    (s) => !operaSources.some((o) => o.id === s.id) && !reinaSources.some((r) => r.id === s.id),
+  ),
   ...operaSources,
+  ...reinaSources,
   ...demoSources,
 ];
 
 export const catalogueService: CatalogueService = {
   listCollections: () => allCollections,
-  getCollection: (id) => allCollections.find((c) => c.id === id),
-  listArtworks: (collectionId) => allArtworks.filter((a) => a.collectionId === collectionId),
+  getCollection: (id) =>
+    allCollections.find((c) => c.id === (id === LEGACY_REINA_ID ? REINA_ID : id)),
+  listArtworks: (collectionId) =>
+    allArtworks.filter(
+      (a) => a.collectionId === (collectionId === LEGACY_REINA_ID ? REINA_ID : collectionId),
+    ),
   getArtwork: (id) => artworkById.get(id),
   getRoom: (id) => rooms.find((r) => r.id === id) ?? madridRoom(id),
   listRooms: () => rooms,

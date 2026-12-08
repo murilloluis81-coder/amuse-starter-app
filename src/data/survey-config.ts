@@ -22,7 +22,7 @@ import type {
 
 type Option<T extends string = string> = { id: T; label: Localized; hint?: Localized };
 
-export const timeOptions = [30, 60, 90, 120] as const;
+export const timeOptions = [30, 45, 60, 90, 120] as const;
 
 export const knowledgeOptions: (Option<Knowledge> & { familiarity: Familiarity })[] = [
   { id: "new", label: { en: "New to it", es: "Soy nuevo en esto" }, familiarity: "curious" },

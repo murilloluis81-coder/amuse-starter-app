@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,10 +28,18 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Gallery research and looking visits
+
 - Keep fixed Opera research records in `src/data/opera`, mapped into domain types through its adapter; stable-ID merges preserve source links so reimporting cannot duplicate the venue.
 - Keep Madrid date/hour/holiday and longest-fitting-guide rules in `src/domain/opera-visit.ts`, with boundary tests; do not use the room-route planner for unverified exhibition examples.
 - Render Opera looking visits separately from saved route/history flows; checklist completion is temporary and cannot imply an artwork was visited.
 - Keep official Opera images in a typed source/credit map backed by asset pointers, separate from fictional image keys; use owner-confirmed permission without inferring rights from public availability.
+
+## Reina Sofía collection research and looking visits
+
+- Keep the supplied Reina Sofía records in `src/data/reina`; merge legacy artworks by registration/official URL while retaining public page IDs, and keep the venue ID `madrid-reina-sofia` stable across repeated imports.
+- Keep Madrid opening, last-admission, required-exit and interest-matched guide selection in `src/domain/reina-visit.ts`; editorial looking guides are not room routes because published rooms are unverified hints.
+- Keep supplied image files in the exact `asset_path`-keyed credit map with alt text and licences; works without a licensed bundle link to the museum rather than receiving a substitute image.

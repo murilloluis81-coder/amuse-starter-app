@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { operaArtworks, operaData, OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
+import { ReinaArtworkDetail } from "@/components/amuse/reina-artwork";
+import { catalogueService } from "@/services";
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
@@ -13,13 +16,12 @@ export const Route = createFileRoute("/artworks/$artworkId")({
       { title: "Artwork examples — amuse" },
       {
         name: "description",
-        content:
-          "Source-attributed artwork examples and looking prompts from Opera Gallery Madrid.",
+        content: "Source-attributed Madrid artwork records, official links and looking prompts.",
       },
       { property: "og:title", content: "Artwork examples — amuse" },
       {
         property: "og:description",
-        content: "Explore Opera Gallery artwork records and looking prompts.",
+        content: "Explore Madrid artwork records, image credits and looking prompts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -34,6 +36,9 @@ export const Route = createFileRoute("/artworks/$artworkId")({
 function ArtworkPage() {
   const { artworkId } = Route.useParams();
   const { loc, lang } = useT();
+  const catalogueArtwork = catalogueService.getArtwork(artworkId);
+  if (catalogueArtwork?.collectionId === REINA_ID)
+    return <ReinaArtworkDetail artwork={catalogueArtwork} />;
   const art = operaArtworks.find((a) => a.id === artworkId);
   const row = operaData.artworks.find((a) => a.id === artworkId);
   const copy = (en: string, es: string) => (lang === "es" ? es : en);

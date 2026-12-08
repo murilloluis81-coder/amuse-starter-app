@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, MapPinOff, SearchX } from "lucide-react";
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { OperaGalleryPage } from "@/components/amuse/opera-gallery";
 import { OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
+import { ReinaSofiaPage } from "@/components/amuse/reina-sofia";
 import { DataBadge } from "@/components/amuse/app-shell";
 import { SourcesSheet } from "@/components/amuse/sources-sheet";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
@@ -44,6 +46,7 @@ function MuseumPage() {
   const collection = catalogueService.getCollection(collectionId);
 
   if (collectionId === OPERA_ID) return <OperaGalleryPage />;
+  if (collectionId === REINA_ID || collection?.id === REINA_ID) return <ReinaSofiaPage />;
 
   if (!collection) {
     return (

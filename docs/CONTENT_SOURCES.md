@@ -26,6 +26,12 @@ An official source can be read without necessarily permitting unrestricted copyi
 
 For galleries, start with exhibition discovery/date/official link. Add route-ready coverage only when a specific exhibition has adequate artwork and location data. Treat temporary exhibitions as time-bounded records with update ownership.
 
+## Reina Sofía supplied research and images (8 December 2026)
+
+Louisa supplied `reina-sofia-madrid.json`, checked 8 December 2026, containing the main-site practical details, 12 existing object updates, three optional illustrated works, three temporary exhibitions and five editorial looking guides. The bundled source records retain their official URLs and check dates. Room numbers and display status are published hints, not live verification or a checked navigation graph.
+
+The four supplied JPEGs are mapped only by their exact `asset_path`. `src/data/reina/IMAGE-CREDITS.md` records the Wikimedia Commons credits, original terms, CC BY-SA 4.0 / CC BY 2.0 / Public Domain Mark 1.0 licences and resize-only changes. No other museum artwork image is inferred to be reusable; those records link to the official object or viewer page instead.
+
 ## Platform and model sources
 
 - Lovable GitHub sync: https://docs.lovable.dev/integrations/github

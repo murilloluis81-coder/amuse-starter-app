@@ -7,6 +7,8 @@ import { Page } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Collection } from "@/domain/types";
 import { OPERA_ID } from "@/data/opera";
+import { REINA_ID } from "@/data/reina";
+import { SourceImage } from "@/components/amuse/source-image";
 import { normalize } from "@/lib/text";
 import { useT } from "@/i18n/use-t";
 import { venueLabel } from "@/i18n/venue-label";
@@ -40,8 +42,9 @@ function Discover() {
     !q ||
     normalize(`${c.title.en} ${c.title.es} ${c.subtitle.en} ${c.venue?.address ?? ""}`).includes(q);
   const all = catalogueService.listCollections().filter(matches);
-  const guided = all.filter((c) => c.coverageLevel !== "discovery" || c.id === OPERA_ID);
-  const more = all.filter((c) => c.coverageLevel === "discovery" && c.id !== OPERA_ID);
+  const hasLookingGuides = (c: Collection) => c.id === OPERA_ID || c.id === REINA_ID;
+  const guided = all.filter((c) => c.coverageLevel !== "discovery" || hasLookingGuides(c));
+  const more = all.filter((c) => c.coverageLevel === "discovery" && !hasLookingGuides(c));
   const visible = showAll || q ? more : more.slice(0, PAGE);
 
   return (
@@ -102,6 +105,13 @@ function Discover() {
                     params={{ collectionId: c.id }}
                     className="group block py-6"
                   >
+                    {c.image && (
+                      <SourceImage
+                        image={c.image}
+                        alt={c.image.alt ?? loc(c.title)}
+                        className="mb-5 aspect-[16/9]"
+                      />
+                    )}
                     <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
                       <span>{venueLabel(c, t)}</span>
                       <DataBadge status={c.dataStatus} />
@@ -122,7 +132,11 @@ function Discover() {
                         ? lang === "es"
                           ? "Visitas autoguiadas · 15 o 30 minutos"
                           : "Self-guided looking visits · 15 or 30 minutes"
-                        : t("museum.guidedWorks", { n: works.length })}
+                        : c.id === REINA_ID
+                          ? lang === "es"
+                            ? "Guías de colección · 30–90 minutos"
+                            : "Collection looking guides · 30–90 minutes"
+                          : t("museum.guidedWorks", { n: works.length })}
                     </p>
                   </Link>
                 </li>

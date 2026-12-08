@@ -29,7 +29,10 @@ export function ArtworkImage({
     return (
       <SourceImage
         image={artwork.image}
-        alt={`${artwork.creator ?? ""}, ${loc(artwork.title)}, ${artwork.dateLabel ?? ""}`}
+        alt={
+          artwork.image.alt ??
+          `${artwork.creator ?? ""}, ${loc(artwork.title)}, ${artwork.dateLabel ?? ""}`
+        }
         className={cn("aspect-square", className)}
         priority={size === "hero"}
       />
