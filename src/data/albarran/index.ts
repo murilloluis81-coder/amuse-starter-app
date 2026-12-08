@@ -3,6 +3,10 @@ import type { ArtworkPhoto, Collection, SourceDocument } from "@/domain/types";
 import data from "./catalogue.json";
 import madridPhoto from "@/assets/albarran/calle-del-barquillo-madrid.jpg.asset.json";
 import maoPhoto from "@/assets/albarran/teatre-principal-mao.jpg.asset.json";
+import comte4437 from "@/assets/albarran/comte-installation-dsf4437.jpg.asset.json";
+import comte4277 from "@/assets/albarran/comte-installation-dsf4277.jpg.asset.json";
+import comte4263 from "@/assets/albarran/comte-installation-dsf4263.jpg.asset.json";
+import comte4168 from "@/assets/albarran/comte-installation-dsf4168.jpg.asset.json";
 
 export const AB_MADRID_ID = "madrid-albarran-bourdais";
 export const AB_MAO_ID = "mao-albarran-bourdais";
@@ -33,6 +37,56 @@ export function albarranPhoto(v: AlbarranVenue): ArtworkPhoto & { caption: strin
   };
 }
 
+/** Installation views from the gallery's exhibition page; reuse permission confirmed by the app owner. */
+const COMTE_PAGE =
+  "https://albarran-bourdais.com/exhibition/what-does-it-mean-to-live-a-finite-fragile-life-in-an-infinite-eternal-universe/";
+const comtePhoto = (
+  url: string,
+  width: number,
+  height: number,
+  alt: string,
+): ArtworkPhoto & { caption: string } => ({
+  url,
+  width,
+  height,
+  alt,
+  caption: "Claudia Comte, installation view, Albarrán Bourdais Madrid, 2026",
+  credit: "Albarrán Bourdais",
+  sourcePage: COMTE_PAGE,
+  permissionStatus: "owner_confirmed",
+});
+export const exhibitionPhotos: Record<string, (ArtworkPhoto & { caption: string })[]> = {
+  "ab-madrid-comte-2026": [
+    comtePhoto(
+      comte4437.url,
+      1600,
+      1200,
+      "White marble flower sculptures on a painted floor under wooden beams, with a visitor looking at wall pieces.",
+    ),
+    comtePhoto(
+      comte4277.url,
+      1200,
+      1600,
+      "Installation view of Claudia Comte's marble works at Albarrán Bourdais Madrid.",
+    ),
+    comtePhoto(
+      comte4263.url,
+      1200,
+      1600,
+      "A white marble flower on a green and blue painted floor beneath a skylight.",
+    ),
+    comtePhoto(
+      comte4168.url,
+      1200,
+      1600,
+      "Installation view of Claudia Comte's exhibition at Albarrán Bourdais Madrid.",
+    ),
+  ],
+};
+/** Lead picture: the current exhibition's installation view when one exists, else the area photo. */
+export const albarranLeadPhoto = (v: AlbarranVenue) =>
+  v.id === AB_MADRID_ID ? exhibitionPhotos["ab-madrid-comte-2026"]![0]! : albarranPhoto(v);
+
 const same = (text: string) => ({ en: text, es: text });
 const hoursLine = (v: AlbarranVenue) => {
   const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -60,7 +114,7 @@ export const albarranCollections: Collection[] = data.venues.map((v) => ({
   sourceIds: v.source_ids,
   demo: false,
   dataStatus: "unreviewed",
-  image: albarranPhoto(v),
+  image: albarranLeadPhoto(v),
   venue: {
     officialName: v.name,
     venueType: "Gallery",

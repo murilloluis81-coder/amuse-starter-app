@@ -4,7 +4,8 @@ import { ArrowLeft, Check, ExternalLink } from "lucide-react";
 import {
   albarranAddress,
   albarranData,
-  albarranPhoto,
+  albarranLeadPhoto,
+  exhibitionPhotos,
   albarranVenue,
   AB_MAO_ID,
 } from "@/data/albarran";
@@ -49,7 +50,8 @@ export function AlbarranGalleryPage({ venueId }: { venueId: string }) {
   const visit = albarranVisit(venueId, date, time, draft.minutes);
   const guide = visit.guide;
   const isMao = venueId === AB_MAO_ID;
-  const photo = albarranPhoto(venue);
+  const photo = albarranLeadPhoto(venue);
+  const areaOnly = !exhibitionPhotos["ab-madrid-comte-2026"]!.includes(photo);
   const weekly = venue.weekly_hours as Record<string, string[][]>;
   const reset = () => {
     setStarted(false);
@@ -347,6 +349,20 @@ export function AlbarranGalleryPage({ venueId }: { venueId: string }) {
             <div className="mt-6 grid gap-8 md:grid-cols-2">
               {sec.list.map((e) => (
                 <article key={e.id} className="border-t border-line pt-5">
+                  {exhibitionPhotos[e.id] && (
+                    <ul className="mb-4 grid grid-cols-2 gap-2">
+                      {exhibitionPhotos[e.id]!.map((ph, i) => (
+                        <li key={ph.url} className={i === 0 ? "col-span-2" : ""}>
+                          <SourceImage
+                            image={ph}
+                            alt={ph.alt ?? e.title}
+                            className={i === 0 ? "aspect-[4/3]" : "aspect-[3/4]"}
+                            showCredit={i === 0}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <p className="text-[13px] text-ink-muted">
                     {statusLabel(e.status)} · {e.starts_on} – {e.ends_on}
                   </p>
