@@ -65,6 +65,51 @@ describe("Google Search grounding", () => {
 });
 
 describe("Tavily web research with Gemini", () => {
+  it("keeps a catalogue-based follow-up to one model call when no search is needed", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "mock-only-key");
+    vi.stubEnv("TAVILY_API_KEY", "mock-tavily-key");
+    const reply = {
+      query: "",
+      status: "answered",
+      answer: "Notice the echoed curves.",
+      passage_ids: ["P2"],
+    };
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await researchWithTavily("What are the most important aspects of it?", "en")).toEqual({
+      draft: reply,
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the first Gemini answer if web search times out", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "mock-only-key");
+    vi.stubEnv("TAVILY_API_KEY", "mock-tavily-key");
+    const reply = {
+      query: "Descent from the Cross composition Prado",
+      status: "answered",
+      answer: "Notice the echoed curves.",
+      passage_ids: ["P2"],
+    };
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }))
+      .mockRejectedValueOnce(new DOMException("Timed out", "TimeoutError"));
+    vi.stubGlobal("fetch", fetch);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await researchWithTavily("Can you research this composition?", "en")).toEqual({
+        draft: reply,
+        searchFailed: true,
+      });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it.each(["W1", "W99"])("shows only links Gemini cites from the real result set (%s)", async (citation) => {
     vi.stubEnv("GEMINI_API_KEY", "mock-only-key");
     vi.stubEnv("TAVILY_API_KEY", "mock-tavily-key");
@@ -98,9 +143,9 @@ describe("Tavily web research with Gemini", () => {
       );
     vi.stubGlobal("fetch", fetch);
 
-    const answer = await researchWithTavily("What happened in the year Las Meninas was painted?", "en");
+    const result = await researchWithTavily("What happened in the year Las Meninas was painted?", "en");
     if (citation === "W1") {
-      expect(answer).toEqual({
+      expect(result?.webAnswer).toEqual({
         text: "Spanish troops lifted the siege in 1656.",
         research: {
           sources: [{ title: "Rijksmuseum", url: "https://museum.example/valenciennes" }],
@@ -108,7 +153,7 @@ describe("Tavily web research with Gemini", () => {
         },
       });
     } else {
-      expect(answer).toBeUndefined();
+      expect(result?.webAnswer).toBeUndefined();
     }
     expect(fetch).toHaveBeenCalledTimes(3);
     const [, searchOptions] = fetch.mock.calls[1]!;
@@ -147,6 +192,15 @@ describe("guide retrieval", () => {
 
   it("answers 'what to look at first' with the observation prompt", () => {
     expect(extractiveAnswer(ctx, "What should I look at first?")?.passage.kind).toBe("prompt");
+  });
+
+  it("finds the artwork overview during an outage without conflating unrelated questions", () => {
+    const descent = buildContext("mad-2058:descent")!;
+    expect(extractiveAnswer(descent, "what are the most important aspects of it?")).toMatchObject({
+      passage: { kind: "description" },
+      text: expect.stringContaining("Christ and Mary"),
+    });
+    expect(extractiveAnswer(descent, "What are the most important aspects of the French Revolution?")).toBeNull();
   });
 });
 
