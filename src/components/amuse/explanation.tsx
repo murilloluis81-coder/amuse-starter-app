@@ -9,23 +9,31 @@ import { SourcesSheet } from "./sources-sheet";
 
 type Kind = "simpler" | "deeper" | "translate";
 
+const GUIDE_LABELS = {
+  model: "guide.model",
+  web: "guide.web",
+  gemini: "guide.gemini",
+  editorial: "guide.editorial",
+} as const;
+
 /** Shows where the guide got its information. */
 export function GuideLabel({ reply }: { reply: QAResponse }) {
   const { t } = useT();
-  if (reply.mode === "sample") return null;
-  const text =
-    reply.mode === "model"
-      ? t("guide.model")
-      : reply.mode === "historical-context"
-        ? t(reply.sourceIds.length ? "guide.historicalSource" : "guide.historicalContext")
-        : reply.mode === "editorial"
-          ? t("guide.editorial")
-          : reply.fallback
-            ? t("guide.fallback")
-            : t("guide.extractive");
+  const mode = reply.mode ?? "extractive";
+  if (mode === "sample") return null;
+  const label =
+    mode === "historical-context"
+      ? reply.sourceIds.length
+        ? "guide.historicalSource"
+        : "guide.historicalContext"
+      : mode === "extractive"
+        ? reply.fallback
+          ? "guide.fallback"
+          : "guide.extractive"
+        : GUIDE_LABELS[mode];
   return (
     <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-muted">
-      <Sparkles aria-hidden className="size-3" /> {text}
+      <Sparkles aria-hidden className="size-3" /> {t(label)}
     </p>
   );
 }
