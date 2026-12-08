@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ScanRouteImport } from './routes/scan'
@@ -38,6 +39,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
+  '/friends': typeof FriendsRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
   '/scan': typeof ScanRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
+  '/friends': typeof FriendsRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
   '/scan': typeof ScanRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
+  '/friends': typeof FriendsRoute
   '/plan': typeof PlanRoute
   '/profile': typeof ProfileRoute
   '/scan': typeof ScanRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/'
     | '/discover'
     | '/feed'
+    | '/friends'
     | '/plan'
     | '/profile'
     | '/scan'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/'
     | '/discover'
     | '/feed'
+    | '/friends'
     | '/plan'
     | '/profile'
     | '/scan'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/'
     | '/discover'
     | '/feed'
+    | '/friends'
     | '/plan'
     | '/profile'
     | '/scan'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DiscoverRoute: typeof DiscoverRoute
   FeedRoute: typeof FeedRoute
+  FriendsRoute: typeof FriendsRoute
   PlanRoute: typeof PlanRoute
   ProfileRoute: typeof ProfileRoute
   ScanRoute: typeof ScanRoute
@@ -247,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DiscoverRoute: DiscoverRoute,
   FeedRoute: FeedRoute,
+  FriendsRoute: FriendsRoute,
   PlanRoute: PlanRoute,
   ProfileRoute: ProfileRoute,
   ScanRoute: ScanRoute,

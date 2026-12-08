@@ -56,7 +56,7 @@ function Discover() {
             {t("discover.lead")}
           </p>
         </div>
-        <Link to="/" className={buttonVariants({ size: "touch" })}>
+        <Link to="/plan" className={buttonVariants({ size: "touch" })}>
           {t("discover.plan")}
         </Link>
       </div>

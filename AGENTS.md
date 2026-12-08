@@ -43,3 +43,7 @@ use the editor.
 - Keep the supplied Reina Sofía records in `src/data/reina`; merge legacy artworks by registration/official URL while retaining public page IDs, and keep the venue ID `madrid-reina-sofia` stable across repeated imports.
 - Keep Madrid opening, last-admission, required-exit and interest-matched guide selection in `src/domain/reina-visit.ts`; editorial looking guides are not room routes because published rooms are unverified hints.
 - Keep supplied image files in the exact `asset_path`-keyed credit map with alt text and licences; works without a licensed bundle link to the museum rather than receiving a substitute image.
+
+## Main navigation
+- Tab order and path→tab mapping live only in `src/lib/tab-swipe.ts`; shell, swipes and future transitions read it so they never disagree.
+- `/plan` without search params is the shared planning entry; never reintroduce a second survey entry at `/`.

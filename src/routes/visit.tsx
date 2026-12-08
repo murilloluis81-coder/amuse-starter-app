@@ -40,7 +40,7 @@ function VisitTab() {
         title={t("visit.empty.title")}
         body={t("visit.empty.body")}
         action={
-          <Link to="/" className={buttonVariants({ size: "touch" })}>
+          <Link to="/plan" className={buttonVariants({ size: "touch" })}>
             {t("visit.empty.cta")}
           </Link>
         }

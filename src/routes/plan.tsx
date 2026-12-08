@@ -40,9 +40,14 @@ import { normalize } from "@/lib/text";
 import { venueLabel } from "@/i18n/venue-label";
 import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
+import { PlanEntry } from "@/components/amuse/plan-entry";
 
 export const Route = createFileRoute("/plan")({
-  validateSearch: (search: Record<string, unknown>): { branch: SurveyBranch; step: StepId } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { branch?: SurveyBranch; step?: StepId } => {
+    // No step = the planning entry screen ("Do you already know…?").
+    if (search["step"] === undefined && search["branch"] === undefined) return {};
     const branch: SurveyBranch = search["branch"] === "help" ? "help" : "known";
     const list = steps[branch];
     const raw = search["step"] as StepId;
@@ -70,13 +75,18 @@ export const Route = createFileRoute("/plan")({
   }),
   component: () => (
     <HydrationGate>
-      <Survey />
+      <PlanScreen />
     </HydrationGate>
   ),
 });
 
-function Survey() {
-  const { branch, step } = Route.useSearch();
+function PlanScreen() {
+  const search = Route.useSearch();
+  if (!search.step) return <PlanEntry />;
+  return <Survey branch={search.branch ?? "known"} step={search.step} />;
+}
+
+function Survey({ branch, step }: { branch: SurveyBranch; step: StepId }) {
   const navigate = useNavigate();
   const { t, loc } = useT();
   const { state, setDraft } = useDemo();
@@ -109,7 +119,7 @@ function Survey() {
     const n = list[index + 1];
     if (n) goto(n);
   };
-  const back = () => (index > 0 ? goto(list[index - 1]!) : navigate({ to: "/" }));
+  const back = () => (index > 0 ? goto(list[index - 1]!) : navigate({ to: "/plan" }));
   const canSuggest =
     branch === "help" && index >= list.indexOf("time") && draft.theme !== null && minutesValid;
 

@@ -1,10 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Landmark, MapPin, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Plus, Users } from "lucide-react";
 
-import { HydrationGate, SelectRow } from "@/components/amuse/ui";
-import { buttonVariants } from "@/components/ui/button";
-import { steps } from "@/data/survey-config";
-import type { SurveyBranch } from "@/domain/types";
+import { FeedPost } from "@/components/amuse/feed-post";
+import { DemoBadge } from "@/components/amuse/app-shell";
+import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { samplePost } from "@/data/demo/feed";
 import { useT } from "@/i18n/use-t";
 import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
@@ -12,46 +13,41 @@ import { useDemo } from "@/state/demo-store";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "amuse — Art at your pace." },
+      { title: "amuse — Friends' museum visits" },
       {
         name: "description",
-        content:
-          "Plan a personal museum visit in Madrid. Design preview with fictional sample content.",
+        content: "See friends' museum visits and plan your own in Madrid (design preview).",
       },
-      { property: "og:title", content: "amuse — Art at your pace." },
+      { property: "og:title", content: "amuse — Friends' museum visits" },
       {
         property: "og:description",
-        content: "A museum companion shaped around you (design preview).",
+        content: "A museum companion built around friends' visits (design preview).",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
     <HydrationGate>
-      <Start />
+      <Feed />
     </HydrationGate>
   ),
 });
 
-/** First entry opens straight into the survey (DESIGN_SYSTEM §8.1): no landing page in between. */
-function Start() {
+/** Home: friends' visits. No social backend in Phase 0, so only a labelled sample post. */
+function Feed() {
   const { t, loc } = useT();
-  const { state, setDraft } = useDemo();
-  const navigate = useNavigate();
+  const { state, setShowSampleFeed } = useDemo();
+  const museum = catalogueService.getCollection(samplePost.collectionId);
   const active = state.activeRouteId ? state.routes[state.activeRouteId] : undefined;
   const activeVenue = active ? catalogueService.getCollection(active.collectionId) : undefined;
-
-  function choose(branch: SurveyBranch) {
-    // Shared answers are kept; switching to "help" drops the hard venue constraint.
-    setDraft({ branch, venueId: branch === "help" ? null : state.draft.venueId });
-    const first = branch === "known" && state.draft.venueId ? "time" : steps[branch][0]!;
-    void navigate({ to: "/plan", search: { branch, step: first } });
-  }
+  const showPost = state.showSampleFeed && state.following.includes(samplePost.authorId);
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 pb-16 pt-8 md:pt-16">
-      <p className="flex items-center gap-1.5 text-[14px] font-medium text-ink">
-        <MapPin aria-hidden className="size-4" /> {t("start.location")}
-      </p>
+    <Page className="max-w-[680px] pt-5 md:pt-10">
+      <Link to="/plan" className={buttonVariants({ size: "touch", className: "w-full bg-ink text-canvas hover:bg-ink/90 sm:w-auto" })}>
+        <Plus aria-hidden /> {t("feed.plan")}
+      </Link>
 
       {active && (
         <section aria-labelledby="active-title" className="mt-6 border-y border-line py-5">
@@ -64,39 +60,62 @@ function Start() {
           <Link
             to="/routes/$routeId"
             params={{ routeId: active.id }}
-            className={buttonVariants({ size: "touch", className: "mt-4" })}
+            className={buttonVariants({ variant: "outline", size: "touch-sm", className: "mt-4" })}
           >
-            {t("start.continue")} <ArrowRight aria-hidden />
+            {t("feed.resume")} <ArrowRight aria-hidden />
           </Link>
         </section>
       )}
 
-      <h1 className="mt-8 text-[40px] leading-[1.06] md:text-[56px]">
-        {active ? t("start.new") : t("start.title")}
-      </h1>
-      <h2 className="mt-6 text-[24px] font-medium leading-[1.2] tracking-[-0.02em] md:text-[28px]">
-        {t("start.q")}
-      </h2>
+      <h1 className="mt-8 text-[32px] leading-[1.12] md:text-[44px]">{t("feed.title")}</h1>
 
-      <div className="mt-6 border-t border-line">
-        <SelectRow
-          icon={<Landmark />}
-          title={t("start.yes")}
-          hint={t("start.yesHint")}
-          onClick={() => choose("known")}
+      {showPost ? (
+        <div className="mt-6">
+          <FeedPost
+            post={{
+              id: samplePost.id,
+              author: samplePost.author,
+              initials: samplePost.initials,
+              date: samplePost.date,
+              audience: samplePost.audience,
+              title: loc(samplePost.title),
+              museum: `${museum ? loc(museum.title) : ""} · Madrid`,
+              coverArtworkId: samplePost.coverArtworkId,
+              stats: [
+                {
+                  value: t("common.minutes", { n: samplePost.durationMinutes }),
+                  label: t("review.duration"),
+                },
+                { value: String(samplePost.worksExplored), label: t("review.works") },
+              ],
+              caption: loc(samplePost.caption),
+              artworkIds: samplePost.artworkIds,
+              sample: true,
+            }}
+          />
+          <Button variant="link" className="mt-4 h-11 px-0" onClick={() => setShowSampleFeed(false)}>
+            {t("feed.hideSample")}
+          </Button>
+        </div>
+      ) : (
+        <StateMessage
+          icon={<Users />}
+          title={t("feed.empty.title")}
+          body={t("feed.empty.body")}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link to="/friends" className={buttonVariants({ variant: "outline", size: "touch" })}>
+                {t("nav.friends")}
+              </Link>
+              {!state.showSampleFeed && (
+                <Button variant="ghost" size="touch" onClick={() => setShowSampleFeed(true)}>
+                  {t("feed.showSample")} <DemoBadge />
+                </Button>
+              )}
+            </div>
+          }
         />
-        <SelectRow
-          icon={<Sparkles />}
-          title={t("start.no")}
-          hint={t("start.noHint")}
-          onClick={() => choose("help")}
-        />
-      </div>
-
-      <p className="mt-6 text-[13px] text-ink-muted">{t("start.madrid")}</p>
-      <p className="mt-12 text-[13px] text-ink-muted">
-        {t("brand.slogan")} {t("brand.supporting")}
-      </p>
-    </div>
+      )}
+    </Page>
   );
 }

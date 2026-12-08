@@ -81,3 +81,5 @@ Official-picture follow-up: all 15 collection cards and all 15 artwork detail pa
 ## Remaining external dependencies
 
 Real approved images and wordmark; final museum content audit; route-ready room data; any image reuse permissions; provider account and budget; actual repository setup; additional language reviewers; named content/build/evaluation owners. Phase 0 can proceed with declared fixtures while these are resolved.
+
+- 2026-12-08: Home is the Feed of friends' visits; five tabs Feed · Discover · Plan · Friends · Profile. Friends is sample-only until a social backend exists.

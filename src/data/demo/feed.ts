@@ -6,6 +6,7 @@ import type { Localized } from "@/domain/types";
 
 export const samplePost = {
   id: "sample-post-1",
+  authorId: "sample-visitor",
   author: "Sample visitor",
   initials: "SV",
   date: "2026-11-28T16:00:00.000Z",

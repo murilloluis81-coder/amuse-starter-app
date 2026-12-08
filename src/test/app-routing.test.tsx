@@ -15,3 +15,13 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+describe("Feed-first navigation", () => {
+  const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+  it("opens the feed at / and keeps planning, friends and the old feed link", () => {
+    expect(router.matchRoutes("/").at(-1)?.routeId).toBe("/");
+    expect(router.matchRoutes("/plan").at(-1)?.routeId).toBe("/plan");
+    expect(router.matchRoutes("/friends").at(-1)?.routeId).toBe("/friends");
+    expect(router.matchRoutes("/feed").at(-1)?.routeId).toBe("/feed");
+  });
+});

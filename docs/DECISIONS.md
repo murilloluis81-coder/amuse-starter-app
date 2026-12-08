@@ -65,3 +65,11 @@ Frequent visitors first; accessible deeper content; before/during/after journey;
 | 8 Dec | Luis: integrate the groupmate's art scanner (tested by her) | On-device recognition (OpenCV ORB + homography in a web worker, 54 reference images) at `/scan`, now a bottom tab and the stop-page Scan button. Inside an active visit in the same museum a recognised work opens as a visit stop (added after the current stop if needed), keeping the visitor's place; otherwise the standalone scan result opens. `?artworkId=` deep links kept. Her reference manifest replaces the 22 Commons images (`images.json`, `fetch_pd_images.py` removed). Recorded EN/ES audioguides play from Listen, with browser speech as fallback. Las Meninas edition text is a guide source (labelled "Written by the amuse team…"; quote-only fallback skips it). Shared files from her older snapshot were ported by hand, not copied, so Opera/Reina support is kept |
 
 For later changes record date, who confirmed, affected requirements, migration/test implications and whether new approval is needed. A completed design iteration is not implicit approval of paid integrations or public sharing.
+
+## 2026-12-08 — Feed-first navigation (Pass 1)
+- `/` is now the friends' visits Feed; `/feed` permanently redirects to `/`.
+- Bottom bar: Feed · Discover · Plan (center, dark plus) · Friends · Profile. Scan left the bar; it stays reachable from visits and artwork stops.
+- `/plan` with no search params is the planning entry ("Do you already know…?"), shared by the Feed's Plan a visit button and the Plan tab; survey steps are unchanged.
+- Friends uses fictional sample people (labelled Demo) and a browser-only `following` list that also gates the Feed sample post. No social backend yet.
+- Horizontal swipes move between adjacent tabs on top-level screens only (`src/lib/tab-swipe.ts`).
+- Paint wipe, corner splash, launch reveal and walkthrough are Passes 2–3, not built yet.

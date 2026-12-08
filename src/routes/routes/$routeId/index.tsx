@@ -58,7 +58,7 @@ function VisitPlan() {
           icon={<SearchX />}
           title={t("visit.notFound")}
           action={
-            <Link to="/" className={buttonVariants({ size: "touch-sm" })}>
+            <Link to="/plan" className={buttonVariants({ size: "touch-sm" })}>
               {t("visit.empty.cta")}
             </Link>
           }

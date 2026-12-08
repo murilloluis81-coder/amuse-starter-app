@@ -2,6 +2,7 @@
  * Phase 0 preview state. Lives in this browser only (localStorage "amuse-demo-v2").
  * This is demo state, never a real account or cloud save (docs/DEMO_CONTENT.md).
  */
+import { defaultFollowing } from "@/data/demo/friends";
 import {
   createContext,
   useCallback,
@@ -31,6 +32,8 @@ export interface DemoState {
   demoProfile: boolean;
   noticeDismissed: boolean;
   showSampleFeed: boolean;
+  /** Sample people the visitor follows (demo only; no social backend). */
+  following: string[];
   appreciated: string[];
   flags: { imageMissing: boolean; saveFailure: boolean };
   seq: number;
@@ -49,6 +52,7 @@ const initialState: DemoState = {
   demoProfile: false,
   noticeDismissed: false,
   showSampleFeed: false,
+  following: defaultFollowing,
   appreciated: [],
   flags: { imageMissing: false, saveFailure: false },
   seq: 0,
@@ -104,6 +108,7 @@ export interface DemoStore {
   toggleAppreciate(postId: string): void;
   loadSampleJourney(): void;
   setShowSampleFeed(v: boolean): void;
+  toggleFollow(personId: string): void;
   reset(): void;
   dismissNotice(): void;
   setFlag(flag: keyof DemoState["flags"], value: boolean): void;
@@ -337,6 +342,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           },
         })),
       setShowSampleFeed: (v) => update((s) => ({ ...s, showSampleFeed: v })),
+      toggleFollow: (id) =>
+        update((s) => ({
+          ...s,
+          following: s.following.includes(id)
+            ? s.following.filter((x) => x !== id)
+            : [...s.following, id],
+        })),
       reset: () => {
         try {
           window.localStorage.removeItem(STORAGE_KEY);
