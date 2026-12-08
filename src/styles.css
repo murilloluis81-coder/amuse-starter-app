@@ -237,3 +237,30 @@
     max-width: 640px;
   }
 }
+
+/* Paint wipe between main tabs (see components/amuse/paint.tsx). */
+@keyframes paint-sweep {
+  from { left: -70vw; }
+  to { left: 100vw; }
+}
+@keyframes paint-sweep-rev {
+  from { left: 100vw; }
+  to { left: -70vw; }
+}
+@keyframes paint-reveal {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+@keyframes paint-reveal-rev {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 100% 0 0); }
+}
+.paint-wipe { animation: paint-hold 1000ms linear forwards; }
+@keyframes paint-hold { to { opacity: 1; } }
+.paint-wipe .paint-wipe-band { animation: paint-sweep 1000ms cubic-bezier(.6,.05,.3,1) forwards; }
+.paint-wipe .paint-wipe-cover { animation: paint-reveal 1000ms cubic-bezier(.6,.05,.3,1) forwards; }
+.paint-wipe[data-dir="back"] .paint-wipe-band { animation-name: paint-sweep-rev; }
+.paint-wipe[data-dir="back"] .paint-wipe-cover { animation-name: paint-reveal-rev; }
+@media (prefers-reduced-motion: reduce) {
+  .paint-wipe { display: none; }
+}

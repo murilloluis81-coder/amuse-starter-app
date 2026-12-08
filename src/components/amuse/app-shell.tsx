@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo-store";
 import { DemoMenu } from "./demo-menu";
 import { LanguageSwitch } from "./language-switch";
+import { CornerSplash, PaintWipe } from "./paint";
 
 /** Supplied painted wordmark; min 120px visible width (docs/DESIGN_SYSTEM.md §2). */
 export function Logo({ className }: { className?: string }) {
@@ -147,12 +148,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         className={cn(
-          "flex-1",
+          "relative isolate flex-1",
           !focused && "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] md:pb-0",
         )}
       >
+        {!focused && <CornerSplash tab={tab} />}
         {children}
       </main>
+      {!focused && <PaintWipe tab={tab} />}
 
       {!focused && (
         <nav

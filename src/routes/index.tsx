@@ -7,6 +7,7 @@ import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { samplePost } from "@/data/demo/feed";
 import { useT } from "@/i18n/use-t";
+import { cn } from "@/lib/utils";
 import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
 
@@ -45,7 +46,7 @@ function Feed() {
 
   return (
     <Page className="max-w-[680px] pt-5 md:pt-10">
-      <Link to="/plan" className={buttonVariants({ size: "touch", className: "w-full bg-ink text-canvas hover:bg-ink/90 sm:w-auto" })}>
+      <Link to="/plan" className={cn(buttonVariants({ size: "touch" }), "w-full bg-ink text-canvas hover:bg-ink/90 sm:w-auto")}>
         <Plus aria-hidden /> {t("feed.plan")}
       </Link>
 

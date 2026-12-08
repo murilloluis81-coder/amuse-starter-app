@@ -73,3 +73,5 @@ For later changes record date, who confirmed, affected requirements, migration/t
 - Friends uses fictional sample people (labelled Demo) and a browser-only `following` list that also gates the Feed sample post. No social backend yet.
 - Horizontal swipes move between adjacent tabs on top-level screens only (`src/lib/tab-swipe.ts`).
 - Paint wipe, corner splash, launch reveal and walkthrough are Passes 2–3, not built yet.
+
+- 2026-12-08: Pass 2 — tab changes play a ~1 s decorative paint wipe (direction follows tab order, newest change restarts it, skipped with reduced motion); each main tab shows a small decorative corner splash.
