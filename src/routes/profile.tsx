@@ -1,5 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, Lock, MapPin, Plus } from "lucide-react";
+import { useState } from "react";
+
+import { useMapCopy } from "@/components/amuse/museum-map/copy";
+import { LogVisitDialog } from "@/components/amuse/museum-map/log-visit-dialog";
+import { MuseumMapSection, type MapSearch } from "@/components/amuse/museum-map/museum-map-section";
+import { resolvePlace } from "@/data/museum-places";
+import { backSearch, mapSearchSchema, merge, toMapSearch } from "@/lib/museum-map-search";
+import { ownerMapData } from "@/state/museum-map-data";
+import type { LoggedVisit } from "@/state/demo-store";
 
 import { ArtworkImage } from "@/components/amuse/artwork-image";
 import { HydrationGate, Page, StateMessage } from "@/components/amuse/ui";
@@ -10,10 +19,15 @@ import { catalogueService } from "@/services";
 import { useDemo } from "@/state/demo-store";
 
 export const Route = createFileRoute("/profile")({
+  validateSearch: mapSearchSchema,
   head: () => ({
     meta: [
       { title: "Profile — amuse" },
-      { name: "description", content: "Saved visits, saved works and settings (design preview)." },
+      { name: "description", content: "Saved visits, your museum map, saved works and settings (design preview)." },
+      { property: "og:title", content: "Profile — amuse" },
+      { property: "og:description", content: "Your museum map, rankings and visit journal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -75,6 +89,8 @@ function Profile() {
         </TabsList>
 
         <TabsContent value="visits" className="mt-6">
+          <OwnerMuseumMap />
+          <div className="mt-10" />
           {visits.length === 0 && posts.length === 0 && savedPlans.length === 0 ? (
             <StateMessage
               icon={<BookOpen />}
@@ -235,5 +251,93 @@ function Profile() {
         </TabsContent>
       </Tabs>
     </Page>
+  );
+}
+
+function OwnerMuseumMap() {
+  const { m, lang } = useMapCopy();
+  const { state, loadSampleMap, removeLoggedVisit } = useDemo();
+  const search = toMapSearch(Route.useSearch());
+  const navigate = Route.useNavigate();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<LoggedVisit | null>(null);
+  const data = ownerMapData(state, lang);
+  const setSearch = (patch: MapSearch) =>
+    void navigate({ to: ".", search: (prev) => merge(prev, patch), replace: true, resetScroll: false });
+  const openLog = (l: LoggedVisit | null) => {
+    setEditing(l);
+    setOpen(true);
+  };
+  const logs = Object.values(state.museumLog).sort((a, b) => (b.visitedOn ?? b.createdAt).localeCompare(a.visitedOn ?? a.createdAt));
+
+  return (
+    <>
+      <MuseumMapSection
+        data={data}
+        search={search}
+        setSearch={setSearch}
+        openCity={(countryCode, city) =>
+          void navigate({ to: "/profile/city/$countryCode/$city", params: { countryCode, city }, search: backSearch(search) })
+        }
+        actions={
+          data.visits.length > 0 ? (
+            <Button size="touch-sm" onClick={() => openLog(null)}>
+              <Plus aria-hidden /> {m("log")}
+            </Button>
+          ) : null
+        }
+        empty={
+          <div className="mt-4 rounded-[12px] bg-cobalt-soft p-6 text-center">
+            <MapPin aria-hidden className="mx-auto size-6 text-cobalt" />
+            <p className="mx-auto mt-2 max-w-sm text-[15px]">{m("ownerEmpty")}</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Button size="touch" onClick={() => openLog(null)}>
+                <Plus aria-hidden /> {m("logFirst")}
+              </Button>
+              <Button variant="ghost" size="touch" onClick={loadSampleMap}>
+                {m("loadSample")}
+              </Button>
+            </div>
+          </div>
+        }
+      />
+      <p className="mt-3 text-[12px] text-ink-muted">{m("demoNote")}</p>
+
+      {logs.length > 0 && (
+        <section aria-labelledby="logged-title" className="mt-8">
+          <h3 id="logged-title" className="text-[18px] font-bold">{m("pastVisits")}</h3>
+          <ul className="mt-2">
+            {logs.map((l) => {
+              const p = resolvePlace(l, lang);
+              return (
+                <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-line py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{p?.name ?? "—"}</p>
+                    <p className="text-[13px] text-ink-muted">
+                      {l.visitedOn ?? m("dateUnknown")} · {l.rating === null ? m("unrated") : m("outOf10", { s: l.rating })} ·{" "}
+                      {l.shared ? m("sharedTag") : m("privateTag")}
+                      {l.sample && ` · ${m("sampleTag")}`}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0">
+                    <Button variant="ghost" size="sm" onClick={() => openLog(l)}>{m("edit")}</Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (window.confirm(m("removeConfirm"))) removeLoggedVisit(l.id);
+                      }}
+                    >
+                      {m("remove")}
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <LogVisitDialog open={open} onOpenChange={setOpen} editing={editing} />
+    </>
   );
 }

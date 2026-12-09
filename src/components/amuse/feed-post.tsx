@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Globe, Heart, Lock, Users } from "lucide-react";
 import { useState } from "react";
 
@@ -11,6 +12,8 @@ import { ArtworkImage } from "./artwork-image";
 export interface FeedPostData {
   id: string;
   author: string;
+  /** Sample person ID; links the author name to their profile. */
+  authorId?: string;
   initials: string;
   date: string;
   audience: Post["audience"];
@@ -62,7 +65,13 @@ export function FeedPost({
           {post.initials}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-bold">{post.author}</p>
+          {post.authorId ? (
+            <Link to="/people/$personId" params={{ personId: post.authorId }} className="text-[15px] font-bold hover:text-cobalt">
+              {post.author}
+            </Link>
+          ) : (
+            <p className="text-[15px] font-bold">{post.author}</p>
+          )}
           <p className="flex items-center gap-1 text-[13px] text-ink-muted">
             {date} · <AudienceIcon aria-hidden className="size-3.5" /> {audienceLabel}
           </p>

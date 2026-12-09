@@ -76,6 +76,7 @@ function Feed() {
             post={{
               id: samplePost.id,
               author: samplePost.author,
+              authorId: samplePost.authorId,
               initials: samplePost.initials,
               date: samplePost.date,
               audience: samplePost.audience,

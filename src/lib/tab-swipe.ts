@@ -7,7 +7,7 @@ export function tabOf(pathname: string): TabPath | null {
   if (pathname === "/" || pathname.startsWith("/discover") || pathname.startsWith("/collections")) return "/";
   if (pathname.startsWith("/feed")) return "/feed";
   if (pathname === "/plan" || pathname.startsWith("/suggestions")) return "/plan";
-  if (pathname.startsWith("/friends")) return "/friends";
+  if (pathname.startsWith("/friends") || pathname.startsWith("/people")) return "/friends";
   if (pathname.startsWith("/profile") || pathname.startsWith("/visits")) return "/profile";
   return null;
 }

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Users } from "lucide-react";
 import { useState } from "react";
 
@@ -80,7 +80,7 @@ function Friends() {
                       {p.initials}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[16px] font-bold">{p.name}</span>
+                      <Link to="/people/$personId" params={{ personId: p.id }} className="block truncate text-[16px] font-bold hover:text-cobalt">{p.name}</Link>
                       <span className="block truncate text-[13px] text-ink-muted">{loc(p.note)}</span>
                     </span>
                     <Button

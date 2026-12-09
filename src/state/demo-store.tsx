@@ -16,6 +16,27 @@ import {
 
 import { defaultDraft } from "@/data/survey-config";
 import type { Lang, Post, RoutePlan, StopStatus, SurveyDraft, Visit } from "@/domain/types";
+import type { ManualMuseum } from "@/data/museum-places";
+import { isValidRating } from "@/domain/museum-map";
+
+/** A visit logged from Profile → Log a past visit (no route, stops or duration needed). */
+export interface LoggedVisit {
+  id: string;
+  /** One record per form submission: a double tap or retry never creates a second visit. */
+  submissionId: string;
+  collectionId: string | null;
+  manual: ManualMuseum | null;
+  visitedOn: string | null;
+  createdAt: string;
+  rating: number | null;
+  /** Private journal note; never shared unless copied into a caption by the visitor. */
+  note: string;
+  shared: boolean;
+  postId: string | null;
+  sample: boolean;
+}
+
+export type LogInput = Pick<LoggedVisit, "collectionId" | "manual" | "visitedOn" | "rating" | "note" | "shared">;
 
 const STORAGE_KEY = "amuse-demo-v2";
 
@@ -29,6 +50,7 @@ export interface DemoState {
   savedArtworkIds: string[];
   visits: Record<string, Visit>;
   posts: Record<string, Post>;
+  museumLog: Record<string, LoggedVisit>;
   demoProfile: boolean;
   noticeDismissed: boolean;
   showSampleFeed: boolean;
@@ -49,6 +71,7 @@ const initialState: DemoState = {
   savedArtworkIds: [],
   visits: {},
   posts: {},
+  museumLog: {},
   demoProfile: false,
   noticeDismissed: false,
   showSampleFeed: false,
@@ -106,6 +129,13 @@ export interface DemoStore {
   saveVisit(visitId: string, patch: { reflection: string; rating: number | null }): Promise<void>;
   createPost(post: Omit<Post, "id" | "createdAt" | "sample">): Promise<string>;
   toggleAppreciate(postId: string): void;
+  /** Save (or update) a logged visit; same submissionId returns the existing record. */
+  logVisit(submissionId: string, input: LogInput): Promise<string>;
+  updateLoggedVisit(id: string, input: LogInput): Promise<void>;
+  removeLoggedVisit(id: string): void;
+  /** Publish a logged visit to friends; reuses the visit ID. Rejects on simulated failure. */
+  publishLoggedVisit(id: string, post: { title: string; caption: string }): Promise<void>;
+  loadSampleMap(): void;
   loadSampleJourney(): void;
   setShowSampleFeed(v: boolean): void;
   toggleFollow(personId: string): void;
@@ -306,6 +336,104 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         }));
         return id;
       },
+      logVisit: async (submissionId, input) => {
+        const existing = Object.values(ref.current.museumLog).find((l) => l.submissionId === submissionId);
+        if (existing) return existing.id;
+        if (input.rating !== null && !isValidRating(input.rating)) throw new Error("invalid rating");
+        await delay(300);
+        const again = Object.values(ref.current.museumLog).find((l) => l.submissionId === submissionId);
+        if (again) return again.id;
+        const id = nextId("lv");
+        update((s) => ({
+          ...s,
+          demoProfile: true,
+          museumLog: {
+            ...s.museumLog,
+            [id]: { ...input, shared: false, id, submissionId, createdAt: new Date().toISOString(), postId: null, sample: false },
+          },
+        }));
+        return id;
+      },
+      updateLoggedVisit: async (id, input) => {
+        if (input.rating !== null && !isValidRating(input.rating)) throw new Error("invalid rating");
+        await delay(200);
+        update((s) => {
+          const cur = s.museumLog[id];
+          if (!cur) return s;
+          const posts = { ...s.posts };
+          if (!input.shared && cur.postId) delete posts[cur.postId];
+          return {
+            ...s,
+            posts,
+            museumLog: { ...s.museumLog, [id]: { ...cur, ...input, postId: input.shared ? cur.postId : null } },
+          };
+        });
+      },
+      removeLoggedVisit: (id) =>
+        update((s) => {
+          const cur = s.museumLog[id];
+          if (!cur) return s;
+          const museumLog = { ...s.museumLog };
+          delete museumLog[id];
+          const posts = { ...s.posts };
+          if (cur.postId) delete posts[cur.postId];
+          return { ...s, museumLog, posts };
+        }),
+      publishLoggedVisit: async (id, post) => {
+        await delay(400);
+        failIfFlagged();
+        const cur = ref.current.museumLog[id];
+        if (!cur) return;
+        const postId = cur.postId ?? nextId("p");
+        update((s) => {
+          const log = s.museumLog[id];
+          if (!log) return s;
+          return {
+            ...s,
+            posts: {
+              ...s.posts,
+              [postId]: {
+                id: postId,
+                visitId: id,
+                title: post.title,
+                caption: post.caption,
+                coverArtworkId: null,
+                showDuration: false,
+                showWorks: false,
+                audience: "followers",
+                createdAt: s.posts[postId]?.createdAt ?? new Date().toISOString(),
+                sample: log.sample,
+              },
+            },
+            museumLog: { ...s.museumLog, [id]: { ...log, shared: true, postId } },
+          };
+        });
+      },
+      loadSampleMap: () =>
+        update((s) => {
+          const mk = (id: string, collectionId: string | null, manual: ManualMuseum | null, rating: number | null, visitedOn: string | null, shared = false): LoggedVisit => ({
+            id, submissionId: id, collectionId, manual, rating, visitedOn, shared, note: "", createdAt: "2026-12-01T10:00:00.000Z", postId: shared ? `${id}-post` : null, sample: true,
+          });
+          const sample = [
+            mk("sm-1", "mad-2058", null, 10, "2026-03-14"),
+            mk("sm-2", "mad-2058", null, 9, "2026-10-02", true),
+            mk("sm-3", "madrid-reina-sofia", null, 9, null, true),
+            mk("sm-4", "mad-2050", null, 8, "2025-11-20"),
+            mk("sm-5", null, { name: "Louvre", city: "Paris", countryCode: "FR", category: "art" }, 9, "2024-06-01", true),
+            mk("sm-6", null, { name: "Tate Modern", city: "London", countryCode: "GB", category: "art" }, null, null),
+            mk("sm-7", null, { name: "Museum of Modern Art", city: "New York", countryCode: "US", category: "art" }, 8, "2023-09-09"),
+          ];
+          const posts = { ...s.posts };
+          for (const l of sample) {
+            if (!l.postId) continue;
+            posts[l.postId] = {
+              id: l.postId, visitId: l.id, title: l.id === "sm-5" ? "Louvre, finally" : "Sample: a morning in Madrid",
+              caption: "Sample post shared with friends.", coverArtworkId: null, showDuration: false, showWorks: false,
+              audience: "followers", createdAt: l.visitedOn ? `${l.visitedOn}T18:00:00.000Z` : l.createdAt, sample: true,
+            };
+          }
+          return { ...s, demoProfile: true, posts, museumLog: { ...s.museumLog, ...Object.fromEntries(sample.map((l) => [l.id, l])) } };
+        }),
       toggleAppreciate: (postId) =>
         update((s) => ({
           ...s,

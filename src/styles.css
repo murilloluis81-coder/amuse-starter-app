@@ -279,3 +279,21 @@
 .fold-wipe .fold-wipe-band { left: 0; animation: fold-sweep 650ms cubic-bezier(.6,.05,.3,1) forwards; }
 .fold-wipe .fold-wipe-cover { animation: fold-reveal 650ms cubic-bezier(.6,.05,.3,1) forwards; }
 @media (prefers-reduced-motion: reduce) { .fold-wipe { display: none; } }
+
+/* Museum map: country dot pops, then bursts into paint droplets (~600 ms). */
+@keyframes museum-dot-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.9); }
+  100% { transform: scale(0); opacity: 0; }
+}
+@keyframes museum-drop {
+  0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) * 1.15 + 6px)) scale(0.6); opacity: 0; }
+}
+.museum-dot-pop { animation: museum-dot-pop 260ms ease-out forwards; }
+.museum-drop { animation: museum-drop 560ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .museum-dot-pop, .museum-drop { animation: none; }
+}

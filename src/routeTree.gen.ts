@@ -20,11 +20,14 @@ import { Route as SuggestionsRouteImport } from './routes/suggestions'
 import { Route as VisitRouteImport } from './routes/visit'
 import { Route as ArtworksArtworkIdRouteImport } from './routes/artworks/$artworkId'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
+import { Route as PeoplePersonIdRouteImport } from './routes/people.$personId'
 import { Route as SharedTokenRouteImport } from './routes/shared/$token'
 import { Route as RoutesRouteIdIndexRouteImport } from './routes/routes/$routeId/index'
 import { Route as VisitsVisitIdIndexRouteImport } from './routes/visits/$visitId/index'
 import { Route as VisitsVisitIdPostRouteImport } from './routes/visits/$visitId/post'
+import { Route as ProfileCityCountryCodeCityRouteImport } from './routes/profile_.city.$countryCode.$city'
 import { Route as RoutesRouteIdStopsStopIdRouteImport } from './routes/routes/$routeId/stops/$stopId'
+import { Route as PeoplePersonIdCityCountryCodeCityRouteImport } from './routes/people.$personId_.city.$countryCode.$city'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +84,11 @@ const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   path: '/collections/$collectionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PeoplePersonIdRoute = PeoplePersonIdRouteImport.update({
+  id: '/people/$personId',
+  path: '/people/$personId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SharedTokenRoute = SharedTokenRouteImport.update({
   id: '/shared/$token',
   path: '/shared/$token',
@@ -101,10 +109,22 @@ const VisitsVisitIdPostRoute = VisitsVisitIdPostRouteImport.update({
   path: '/visits/$visitId/post',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileCityCountryCodeCityRoute =
+  ProfileCityCountryCodeCityRouteImport.update({
+    id: '/profile_/city/$countryCode/$city',
+    path: '/profile/city/$countryCode/$city',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RoutesRouteIdStopsStopIdRoute =
   RoutesRouteIdStopsStopIdRouteImport.update({
     id: '/routes/$routeId/stops/$stopId',
     path: '/routes/$routeId/stops/$stopId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PeoplePersonIdCityCountryCodeCityRoute =
+  PeoplePersonIdCityCountryCodeCityRouteImport.update({
+    id: '/people/$personId_/city/$countryCode/$city',
+    path: '/people/$personId/city/$countryCode/$city',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -120,11 +140,14 @@ export interface FileRoutesByFullPath {
   '/visit': typeof VisitRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/people/$personId': typeof PeoplePersonIdRoute
   '/shared/$token': typeof SharedTokenRoute
   '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
   '/routes/$routeId/': typeof RoutesRouteIdIndexRoute
   '/visits/$visitId/': typeof VisitsVisitIdIndexRoute
+  '/profile/city/$countryCode/$city': typeof ProfileCityCountryCodeCityRoute
   '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
+  '/people/$personId/city/$countryCode/$city': typeof PeoplePersonIdCityCountryCodeCityRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -138,11 +161,14 @@ export interface FileRoutesByTo {
   '/visit': typeof VisitRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/people/$personId': typeof PeoplePersonIdRoute
   '/shared/$token': typeof SharedTokenRoute
   '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
   '/routes/$routeId': typeof RoutesRouteIdIndexRoute
   '/visits/$visitId': typeof VisitsVisitIdIndexRoute
+  '/profile/city/$countryCode/$city': typeof ProfileCityCountryCodeCityRoute
   '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
+  '/people/$personId/city/$countryCode/$city': typeof PeoplePersonIdCityCountryCodeCityRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -157,11 +183,14 @@ export interface FileRoutesById {
   '/visit': typeof VisitRoute
   '/artworks/$artworkId': typeof ArtworksArtworkIdRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/people/$personId': typeof PeoplePersonIdRoute
   '/shared/$token': typeof SharedTokenRoute
   '/visits/$visitId/post': typeof VisitsVisitIdPostRoute
   '/routes/$routeId/': typeof RoutesRouteIdIndexRoute
   '/visits/$visitId/': typeof VisitsVisitIdIndexRoute
+  '/profile_/city/$countryCode/$city': typeof ProfileCityCountryCodeCityRoute
   '/routes/$routeId/stops/$stopId': typeof RoutesRouteIdStopsStopIdRoute
+  '/people/$personId_/city/$countryCode/$city': typeof PeoplePersonIdCityCountryCodeCityRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,11 +206,14 @@ export interface FileRouteTypes {
     | '/visit'
     | '/artworks/$artworkId'
     | '/collections/$collectionId'
+    | '/people/$personId'
     | '/shared/$token'
     | '/visits/$visitId/post'
     | '/routes/$routeId/'
     | '/visits/$visitId/'
+    | '/profile/city/$countryCode/$city'
     | '/routes/$routeId/stops/$stopId'
+    | '/people/$personId/city/$countryCode/$city'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -195,11 +227,14 @@ export interface FileRouteTypes {
     | '/visit'
     | '/artworks/$artworkId'
     | '/collections/$collectionId'
+    | '/people/$personId'
     | '/shared/$token'
     | '/visits/$visitId/post'
     | '/routes/$routeId'
     | '/visits/$visitId'
+    | '/profile/city/$countryCode/$city'
     | '/routes/$routeId/stops/$stopId'
+    | '/people/$personId/city/$countryCode/$city'
   id:
     | '__root__'
     | '/'
@@ -213,11 +248,14 @@ export interface FileRouteTypes {
     | '/visit'
     | '/artworks/$artworkId'
     | '/collections/$collectionId'
+    | '/people/$personId'
     | '/shared/$token'
     | '/visits/$visitId/post'
     | '/routes/$routeId/'
     | '/visits/$visitId/'
+    | '/profile_/city/$countryCode/$city'
     | '/routes/$routeId/stops/$stopId'
+    | '/people/$personId_/city/$countryCode/$city'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -232,11 +270,14 @@ export interface RootRouteChildren {
   VisitRoute: typeof VisitRoute
   ArtworksArtworkIdRoute: typeof ArtworksArtworkIdRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
+  PeoplePersonIdRoute: typeof PeoplePersonIdRoute
   SharedTokenRoute: typeof SharedTokenRoute
   VisitsVisitIdPostRoute: typeof VisitsVisitIdPostRoute
   RoutesRouteIdIndexRoute: typeof RoutesRouteIdIndexRoute
   VisitsVisitIdIndexRoute: typeof VisitsVisitIdIndexRoute
+  ProfileCityCountryCodeCityRoute: typeof ProfileCityCountryCodeCityRoute
   RoutesRouteIdStopsStopIdRoute: typeof RoutesRouteIdStopsStopIdRoute
+  PeoplePersonIdCityCountryCodeCityRoute: typeof PeoplePersonIdCityCountryCodeCityRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -318,6 +359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsCollectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/people/$personId': {
+      id: '/people/$personId'
+      path: '/people/$personId'
+      fullPath: '/people/$personId'
+      preLoaderRoute: typeof PeoplePersonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shared/$token': {
       id: '/shared/$token'
       path: '/shared/$token'
@@ -346,11 +394,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisitsVisitIdPostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile_/city/$countryCode/$city': {
+      id: '/profile_/city/$countryCode/$city'
+      path: '/profile/city/$countryCode/$city'
+      fullPath: '/profile/city/$countryCode/$city'
+      preLoaderRoute: typeof ProfileCityCountryCodeCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/routes/$routeId/stops/$stopId': {
       id: '/routes/$routeId/stops/$stopId'
       path: '/routes/$routeId/stops/$stopId'
       fullPath: '/routes/$routeId/stops/$stopId'
       preLoaderRoute: typeof RoutesRouteIdStopsStopIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/people/$personId_/city/$countryCode/$city': {
+      id: '/people/$personId_/city/$countryCode/$city'
+      path: '/people/$personId/city/$countryCode/$city'
+      fullPath: '/people/$personId/city/$countryCode/$city'
+      preLoaderRoute: typeof PeoplePersonIdCityCountryCodeCityRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -368,11 +430,15 @@ const rootRouteChildren: RootRouteChildren = {
   VisitRoute: VisitRoute,
   ArtworksArtworkIdRoute: ArtworksArtworkIdRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
+  PeoplePersonIdRoute: PeoplePersonIdRoute,
   SharedTokenRoute: SharedTokenRoute,
   VisitsVisitIdPostRoute: VisitsVisitIdPostRoute,
   RoutesRouteIdIndexRoute: RoutesRouteIdIndexRoute,
   VisitsVisitIdIndexRoute: VisitsVisitIdIndexRoute,
+  ProfileCityCountryCodeCityRoute: ProfileCityCountryCodeCityRoute,
   RoutesRouteIdStopsStopIdRoute: RoutesRouteIdStopsStopIdRoute,
+  PeoplePersonIdCityCountryCodeCityRoute:
+    PeoplePersonIdCityCountryCodeCityRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
