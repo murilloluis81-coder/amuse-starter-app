@@ -54,37 +54,40 @@ export function WorldMap({ countries, onOpen }: { countries: MapCountry[]; onOpe
       <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} className="block h-auto w-full" aria-hidden>
         <path d={LAND_PATH} className="fill-surface stroke-line" strokeWidth={0.6} />
       </svg>
-      {countries.map((c) => {
-        const pt = countryPoint(c.code);
-        if (!pt) return null;
-        const { x, y } = project(pt.lat, pt.lng);
-        const left = ((x - vb.x) / vb.w) * 100;
-        const top = ((y - vb.y) / vb.h) * 100;
+      {spread(countries, vb).map(({ c, left, top, ax, ay }) => {
         const name = countryName(c.code, lang);
         const active = burst?.code === c.code;
+        const moved = Math.abs(ax - left) > 0.5 || Math.abs(ay - top) > 0.5;
         return (
-          <button
-            key={c.code}
-            type="button"
-            onClick={() => select(c.code, left, top)}
-            aria-label={m("dot", { country: name, n: c.museumCount })}
-            className="group absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ink"
-            style={{ left: `${left}%`, top: `${top}%` }}
-          >
-            <span
-              aria-hidden
-              className={cn(
-                "block size-3 rounded-full bg-cobalt ring-2 ring-surface transition-transform duration-150 group-hover:scale-125",
-                active && "museum-dot-pop",
-              )}
-            />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-full -mt-1 hidden whitespace-nowrap rounded-[4px] bg-ink px-1.5 py-0.5 text-[11px] font-bold text-surface group-hover:block group-focus-visible:block"
+          <span key={c.code}>
+            {moved && (
+              <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
+                <line x1={`${ax}%`} y1={`${ay}%`} x2={`${left}%`} y2={`${top}%`} className="stroke-cobalt" strokeWidth={1} />
+                <circle cx={`${ax}%`} cy={`${ay}%`} r={2} className="fill-cobalt" />
+              </svg>
+            )}
+            <button
+              type="button"
+              onClick={() => select(c.code, left, top)}
+              aria-label={m("dot", { country: name, n: c.museumCount })}
+              className="group absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ink sm:size-11"
+              style={{ left: `${left}%`, top: `${top}%` }}
             >
-              {name}
-            </span>
-          </button>
+              <span
+                aria-hidden
+                className={cn(
+                  "block size-3 rounded-full bg-cobalt ring-2 ring-surface transition-transform duration-150 group-hover:scale-125",
+                  active && "museum-dot-pop",
+                )}
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-full z-10 -mt-1 hidden whitespace-nowrap rounded-[4px] bg-ink px-1.5 py-0.5 text-[11px] font-bold text-surface group-hover:block group-focus-visible:block"
+              >
+                {name}
+              </span>
+            </button>
+          </span>
         );
       })}
       {burst && (
@@ -134,6 +137,43 @@ function frame(countries: MapCountry[]) {
   const x = Math.min(Math.max(0, (minX + maxX) / 2 - w / 2), MAP_W - w);
   const y = Math.min(Math.max(0, (minY + maxY) / 2 - h / 2), MAP_H - h);
   return { x, y, w, h };
+}
+
+/**
+ * Dot positions in % of the map box. Dots closer than one tap target are pushed apart
+ * (a thin line keeps them tied to the real spot), so every country stays tappable on phones;
+ * the Countries list is the second way in.
+ */
+function spread(countries: MapCountry[], vb: { x: number; y: number; w: number; h: number }) {
+  const ratio = vb.w / vb.h;
+  const MIN = 10; // % of width ≈ 36 px on a 360 px phone map
+  const dots = countries.flatMap((c) => {
+    const pt = countryPoint(c.code);
+    if (!pt) return [];
+    const { x, y } = project(pt.lat, pt.lng);
+    const ax = ((x - vb.x) / vb.w) * 100;
+    const ay = ((y - vb.y) / vb.h) * 100;
+    return [{ c, ax, ay, left: ax, top: ay }];
+  });
+  for (let it = 0; it < 40; it++) {
+    for (let i = 0; i < dots.length; i++)
+      for (let j = i + 1; j < dots.length; j++) {
+        const a = dots[i]!, b = dots[j]!;
+        const dx = b.left - a.left;
+        const dy = (b.top - a.top) / ratio; // same units as width %
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d >= MIN) continue;
+        const push = (MIN - d) / 2;
+        const ux = dx / d || 1, uy = dy / d;
+        a.left -= ux * push; b.left += ux * push;
+        a.top -= uy * push * ratio; b.top += uy * push * ratio;
+      }
+    for (const d of dots) {
+      d.left = Math.min(95, Math.max(5, d.left));
+      d.top = Math.min(90, Math.max(10, d.top));
+    }
+  }
+  return dots;
 }
 
 /** Small paint accent left near a destination heading. */

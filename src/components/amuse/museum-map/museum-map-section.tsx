@@ -153,7 +153,7 @@ export function MuseumMapSection({
 
           <div className="mt-8">
             <h3 className="text-[20px] leading-[1.25]">{owner ? m("yourRankings") : m("rankings")}</h3>
-            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <div className="mt-3 grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div role="tablist" aria-label={owner ? m("yourRankings") : m("rankings")} className="flex gap-1 overflow-x-auto">
                 {(["categories", "cities", "countries"] as const).map((tab) => (
                   <button

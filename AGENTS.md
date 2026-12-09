@@ -62,3 +62,9 @@ use the editor.
 
 ## Discover guided-visit covers
 - Cover image + focal point per collection lives in `src/data/discover-covers.ts` (`coverFor`), falling back to the collection's own image, then a neutral frame; keeps card imagery consistent and credited.
+
+## Museum map (Profile)
+- Visibility and ranking rules live only in `src/domain/museum-map.ts` (filter visits the viewer may see first, then aggregate; museum = mean of rated visits, groups = mean of museum scores), with tests; every map, ranking and city view calls it so numbers never disagree.
+- Past visits are `museumLog` records in the demo store; guided visits are converted to map visits by `src/state/museum-map-data.ts` instead of being migrated, so old saved visits keep working untouched.
+- Owner and friend views share the components in `src/components/amuse/museum-map/`; friend data comes from labelled sample people, and following a sample person stands in for an approved friendship until real accounts exist.
+- The world outline is a pre-generated path (`src/data/world/land-path.ts`, Natural Earth 110m); no map service or map library is loaded at runtime.
